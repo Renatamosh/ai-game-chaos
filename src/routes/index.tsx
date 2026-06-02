@@ -116,20 +116,20 @@ function Home() {
           </p>
           <p>
             The site is built around a simple bet: the best entertainment in your browser isn't a 30-hour epic, it's a
-            sharp little game you can play once, send to a friend, and beat in a minute. Our <a href="/games/would-you-rather" className="text-primary underline">Would You Rather Infinite</Link> generator
+            sharp little game you can play once, send to a friend, and beat in a minute. Our <a href="/games/would-you-rather" className="text-primary underline">Would You Rather Infinite</a> generator
             keeps spitting out new dilemmas — funny, moral, weird, and occasionally unhinged — and shows you how
             the rest of the internet voted. It's a perfect derail for any group chat.
           </p>
           <p>
-            For something more cinematic, the <a href="/games/ai-game-master" className="text-primary underline">AI Game Master</Link> is
+            For something more cinematic, the <a href="/games/ai-game-master" className="text-primary underline">AI Game Master</a> is
             a text adventure narrated entirely by AI. Pick a scenario — zombie apocalypse, office drama, deep-space
             mission — and the AI writes the next chapter based on what you do. It's interactive fiction without the
             commitment of a novel.
           </p>
           <p>
-            On the brain-game side, the <a href="/games/daily-challenge" className="text-primary underline">Daily Challenge Arena</Link> rotates
+            On the brain-game side, the <a href="/games/daily-challenge" className="text-primary underline">Daily Challenge Arena</a> rotates
             a new bite-sized puzzle every 24 hours. Build a streak, compare results, share your card. And when
-            you've got friends in the room, <a href="/games/truth-or-chaos" className="text-primary underline">Truth or Chaos</Link> takes
+            you've got friends in the room, <a href="/games/truth-or-chaos" className="text-primary underline">Truth or Chaos</a> takes
             the party game format to its logical extreme — three chaos levels, mild to unhinged, pass-and-play.
           </p>
           <p>
