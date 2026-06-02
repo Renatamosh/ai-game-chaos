@@ -21,12 +21,12 @@ export function SiteHeader() {
           <Link to="/blog" className="rounded-md px-2 py-1 text-foreground/80 hover:text-foreground">
             Blog
           </Link>
-          <Link
-            to="/games/daily-challenge"
+          <a
+            href="/games/daily-challenge"
             className="rounded-md bg-gradient-acid px-3 py-1.5 font-semibold text-acid-foreground shadow-acid"
           >
             Daily ⚡
-          </Link>
+          </a>
         </nav>
       </div>
     </header>
@@ -50,9 +50,7 @@ export function SiteFooter() {
           <ul className="space-y-2 text-sm">
             {GAMES.map((g) => (
               <li key={g.slug}>
-                <Link to="/games/$slug" params={{ slug: g.slug }} className="hover:text-primary">
-                  {g.title}
-                </Link>
+                <a href={`/games/${g.slug}`} className="hover:text-primary">{g.title}</a>
               </li>
             ))}
           </ul>

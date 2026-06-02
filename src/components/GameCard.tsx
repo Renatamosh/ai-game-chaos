@@ -1,11 +1,9 @@
-import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/data/games";
 
 export function GameCard({ game }: { game: GameMeta }) {
   return (
-    <Link
-      to="/games/$slug"
-      params={{ slug: game.slug }}
+    <a
+      href={`/games/${game.slug}`}
       className="card-tilt group relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm"
     >
       <div className="flex items-center justify-between">
@@ -22,6 +20,6 @@ export function GameCard({ game }: { game: GameMeta }) {
         <span className="text-muted-foreground">{game.time}</span>
         <span className="font-semibold text-primary group-hover:underline">Play Now →</span>
       </div>
-    </Link>
+    </a>
   );
 }
