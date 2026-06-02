@@ -9,13 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as GamesWouldYouRatherRouteImport } from './routes/games.would-you-rather'
 import { Route as GamesTruthOrChaosRouteImport } from './routes/games.truth-or-chaos'
 import { Route as GamesDailyChallengeRouteImport } from './routes/games.daily-challenge'
 import { Route as GamesAiGameMasterRouteImport } from './routes/games.ai-game-master'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -24,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 const GamesIndexRoute = GamesIndexRouteImport.update({
   id: '/games/',
   path: '/games/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesWouldYouRatherRoute = GamesWouldYouRatherRouteImport.update({
@@ -46,70 +59,103 @@ const GamesAiGameMasterRoute = GamesAiGameMasterRouteImport.update({
   path: '/games/ai-game-master',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
+  '/blog/': typeof BlogIndexRoute
   '/games/': typeof GamesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
+  '/blog': typeof BlogIndexRoute
   '/games': typeof GamesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
+  '/blog/': typeof BlogIndexRoute
   '/games/': typeof GamesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/sitemap.xml'
+    | '/blog/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/truth-or-chaos'
     | '/games/would-you-rather'
+    | '/blog/'
     | '/games/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/sitemap.xml'
+    | '/blog/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/truth-or-chaos'
     | '/games/would-you-rather'
+    | '/blog'
     | '/games'
   id:
     | '__root__'
     | '/'
+    | '/sitemap.xml'
+    | '/blog/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/truth-or-chaos'
     | '/games/would-you-rather'
+    | '/blog/'
     | '/games/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   GamesAiGameMasterRoute: typeof GamesAiGameMasterRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
   GamesTruthOrChaosRoute: typeof GamesTruthOrChaosRoute
   GamesWouldYouRatherRoute: typeof GamesWouldYouRatherRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -122,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/games'
       fullPath: '/games/'
       preLoaderRoute: typeof GamesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/would-you-rather': {
@@ -152,15 +205,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesAiGameMasterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  BlogSlugRoute: BlogSlugRoute,
   GamesAiGameMasterRoute: GamesAiGameMasterRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,
   GamesTruthOrChaosRoute: GamesTruthOrChaosRoute,
   GamesWouldYouRatherRoute: GamesWouldYouRatherRoute,
+  BlogIndexRoute: BlogIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
 }
 export const routeTree = rootRouteImport
