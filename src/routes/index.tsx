@@ -53,7 +53,7 @@ function Home() {
             </Link>
             <a href="/games/daily-challenge" className="rounded-xl border border-border bg-card px-6 py-3 font-bold hover:bg-secondary">
               Today's Challenge ⚡
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -78,7 +78,7 @@ function Home() {
           </div>
           <a href="/games/daily-challenge" className="rounded-xl bg-foreground px-6 py-3 font-bold text-background">
             Play today →
-          </Link>
+          </a>
         </div>
       </section>
 
@@ -88,9 +88,8 @@ function Home() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {GAMES.map((g, i) => (
             <li key={g.slug}>
-              <Link
-                to="/games/$slug"
-                params={{ slug: g.slug }}
+              <a
+                href={`/games/${g.slug}`}
                 className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 hover:border-primary/50"
               >
                 <span className="text-2xl font-black text-muted-foreground">#{i + 1}</span>
@@ -100,7 +99,7 @@ function Home() {
                   <div className="truncate text-sm text-muted-foreground">{g.tagline}</div>
                 </div>
                 <span className="text-primary">→</span>
-              </Link>
+              </a>
             </li>
           ))}
         </ul>
