@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
+import { Route as GamesWouldYouRatherRouteImport } from './routes/games.would-you-rather'
+import { Route as GamesTruthOrChaosRouteImport } from './routes/games.truth-or-chaos'
+import { Route as GamesDailyChallengeRouteImport } from './routes/games.daily-challenge'
+import { Route as GamesAiGameMasterRouteImport } from './routes/games.ai-game-master'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,30 +26,85 @@ const GamesIndexRoute = GamesIndexRouteImport.update({
   path: '/games/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesWouldYouRatherRoute = GamesWouldYouRatherRouteImport.update({
+  id: '/games/would-you-rather',
+  path: '/games/would-you-rather',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesTruthOrChaosRoute = GamesTruthOrChaosRouteImport.update({
+  id: '/games/truth-or-chaos',
+  path: '/games/truth-or-chaos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesDailyChallengeRoute = GamesDailyChallengeRouteImport.update({
+  id: '/games/daily-challenge',
+  path: '/games/daily-challenge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesAiGameMasterRoute = GamesAiGameMasterRouteImport.update({
+  id: '/games/ai-game-master',
+  path: '/games/ai-game-master',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/games/ai-game-master': typeof GamesAiGameMasterRoute
+  '/games/daily-challenge': typeof GamesDailyChallengeRoute
+  '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
+  '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/games/': typeof GamesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/games/ai-game-master': typeof GamesAiGameMasterRoute
+  '/games/daily-challenge': typeof GamesDailyChallengeRoute
+  '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
+  '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/games': typeof GamesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/games/ai-game-master': typeof GamesAiGameMasterRoute
+  '/games/daily-challenge': typeof GamesDailyChallengeRoute
+  '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
+  '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/games/': typeof GamesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/games/'
+  fullPaths:
+    | '/'
+    | '/games/ai-game-master'
+    | '/games/daily-challenge'
+    | '/games/truth-or-chaos'
+    | '/games/would-you-rather'
+    | '/games/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/games'
-  id: '__root__' | '/' | '/games/'
+  to:
+    | '/'
+    | '/games/ai-game-master'
+    | '/games/daily-challenge'
+    | '/games/truth-or-chaos'
+    | '/games/would-you-rather'
+    | '/games'
+  id:
+    | '__root__'
+    | '/'
+    | '/games/ai-game-master'
+    | '/games/daily-challenge'
+    | '/games/truth-or-chaos'
+    | '/games/would-you-rather'
+    | '/games/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GamesAiGameMasterRoute: typeof GamesAiGameMasterRoute
+  GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
+  GamesTruthOrChaosRoute: typeof GamesTruthOrChaosRoute
+  GamesWouldYouRatherRoute: typeof GamesWouldYouRatherRoute
   GamesIndexRoute: typeof GamesIndexRoute
 }
 
@@ -65,13 +124,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/would-you-rather': {
+      id: '/games/would-you-rather'
+      path: '/games/would-you-rather'
+      fullPath: '/games/would-you-rather'
+      preLoaderRoute: typeof GamesWouldYouRatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/truth-or-chaos': {
+      id: '/games/truth-or-chaos'
+      path: '/games/truth-or-chaos'
+      fullPath: '/games/truth-or-chaos'
+      preLoaderRoute: typeof GamesTruthOrChaosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/daily-challenge': {
+      id: '/games/daily-challenge'
+      path: '/games/daily-challenge'
+      fullPath: '/games/daily-challenge'
+      preLoaderRoute: typeof GamesDailyChallengeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/ai-game-master': {
+      id: '/games/ai-game-master'
+      path: '/games/ai-game-master'
+      fullPath: '/games/ai-game-master'
+      preLoaderRoute: typeof GamesAiGameMasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GamesAiGameMasterRoute: GamesAiGameMasterRoute,
+  GamesDailyChallengeRoute: GamesDailyChallengeRoute,
+  GamesTruthOrChaosRoute: GamesTruthOrChaosRoute,
+  GamesWouldYouRatherRoute: GamesWouldYouRatherRoute,
   GamesIndexRoute: GamesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
