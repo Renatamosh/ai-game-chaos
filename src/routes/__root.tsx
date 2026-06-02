@@ -84,6 +84,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@omggames" },
+      { property: "og:title", content: "OMG Games" },
+      { name: "twitter:title", content: "OMG Games" },
+      { property: "og:description", content: "Instant fun, AI-powered browser games. No installs, just play." },
+      { name: "twitter:description", content: "Instant fun, AI-powered browser games. No installs, just play." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ace1c01f-a481-4088-8e81-192b1848e7a5/id-preview-6fe9eaa2--b6c6d0c4-6b6b-465a-a11c-a37a4e7cdd89.lovable.app-1780435236825.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ace1c01f-a481-4088-8e81-192b1848e7a5/id-preview-6fe9eaa2--b6c6d0c4-6b6b-465a-a11c-a37a4e7cdd89.lovable.app-1780435236825.png" },
     ],
     links: [
       {
