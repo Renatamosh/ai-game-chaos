@@ -54,6 +54,50 @@ export const GAMES: GameMeta[] = [
     emoji: "🔥",
     keywords: ["party truth or dare online", "random dare generator", "party games online"],
   },
+  {
+    slug: "red-flag-green-flag",
+    title: "Red Flag or Green Flag",
+    tagline: "Swipe-judge dating, friendship & roommate chaos.",
+    description:
+      "We show you a behaviour. You decide: red flag or green flag. See how your radar compares to everyone else.",
+    category: "Party",
+    time: "2 min",
+    emoji: "🚩",
+    keywords: ["red flag green flag game online", "dating red flags quiz", "swipe judgement game"],
+  },
+  {
+    slug: "hot-take-roulette",
+    title: "Hot Take Roulette",
+    tagline: "Spicy opinions. Agree or recoil.",
+    description:
+      "Random spicy takes about food, internet, life and relationships. Tap agree or recoil and see the global split.",
+    category: "Party",
+    time: "2 min",
+    emoji: "🌶️",
+    keywords: ["hot take generator", "unpopular opinions quiz", "spicy opinion game online"],
+  },
+  {
+    slug: "emoji-movie-decoder",
+    title: "Emoji Movie Decoder",
+    tagline: "Guess the movie from the emoji.",
+    description:
+      "Decode a string of emoji into the movie it represents. 10 rounds, multiple choice, streaks, no signup.",
+    category: "Brain",
+    time: "3 min",
+    emoji: "🎬",
+    keywords: ["emoji movie quiz", "guess the movie from emojis", "emoji puzzle game online"],
+  },
+  {
+    slug: "vibe-check",
+    title: "Vibe Check Quiz",
+    tagline: "Answer 6 questions. Get your vibe.",
+    description:
+      "A 6-question quiz that diagnoses your exact vibe — from feral gremlin to cottagecore oracle. Share your result.",
+    category: "Party",
+    time: "1 min",
+    emoji: "✨",
+    keywords: ["vibe check quiz online", "what is my vibe quiz", "aesthetic personality quiz"],
+  },
 ];
 
 export function getGame(slug: string): GameMeta | undefined {
