@@ -14,7 +14,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as GamesWouldYouRatherRouteImport } from './routes/games.would-you-rather'
+import { Route as GamesVibeCheckRouteImport } from './routes/games.vibe-check'
 import { Route as GamesTruthOrChaosRouteImport } from './routes/games.truth-or-chaos'
+import { Route as GamesRedFlagGreenFlagRouteImport } from './routes/games.red-flag-green-flag'
+import { Route as GamesHotTakeRouletteRouteImport } from './routes/games.hot-take-roulette'
+import { Route as GamesEmojiMovieDecoderRouteImport } from './routes/games.emoji-movie-decoder'
 import { Route as GamesDailyChallengeRouteImport } from './routes/games.daily-challenge'
 import { Route as GamesAiGameMasterRouteImport } from './routes/games.ai-game-master'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -44,9 +48,29 @@ const GamesWouldYouRatherRoute = GamesWouldYouRatherRouteImport.update({
   path: '/games/would-you-rather',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesVibeCheckRoute = GamesVibeCheckRouteImport.update({
+  id: '/games/vibe-check',
+  path: '/games/vibe-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamesTruthOrChaosRoute = GamesTruthOrChaosRouteImport.update({
   id: '/games/truth-or-chaos',
   path: '/games/truth-or-chaos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesRedFlagGreenFlagRoute = GamesRedFlagGreenFlagRouteImport.update({
+  id: '/games/red-flag-green-flag',
+  path: '/games/red-flag-green-flag',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesHotTakeRouletteRoute = GamesHotTakeRouletteRouteImport.update({
+  id: '/games/hot-take-roulette',
+  path: '/games/hot-take-roulette',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesEmojiMovieDecoderRoute = GamesEmojiMovieDecoderRouteImport.update({
+  id: '/games/emoji-movie-decoder',
+  path: '/games/emoji-movie-decoder',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesDailyChallengeRoute = GamesDailyChallengeRouteImport.update({
@@ -71,7 +95,11 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
+  '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
+  '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
+  '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
+  '/games/vibe-check': typeof GamesVibeCheckRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog/': typeof BlogIndexRoute
   '/games/': typeof GamesIndexRoute
@@ -82,7 +110,11 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
+  '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
+  '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
+  '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
+  '/games/vibe-check': typeof GamesVibeCheckRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog': typeof BlogIndexRoute
   '/games': typeof GamesIndexRoute
@@ -94,7 +126,11 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
+  '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
+  '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
+  '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
+  '/games/vibe-check': typeof GamesVibeCheckRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog/': typeof BlogIndexRoute
   '/games/': typeof GamesIndexRoute
@@ -107,7 +143,11 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
+    | '/games/emoji-movie-decoder'
+    | '/games/hot-take-roulette'
+    | '/games/red-flag-green-flag'
     | '/games/truth-or-chaos'
+    | '/games/vibe-check'
     | '/games/would-you-rather'
     | '/blog/'
     | '/games/'
@@ -118,7 +158,11 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
+    | '/games/emoji-movie-decoder'
+    | '/games/hot-take-roulette'
+    | '/games/red-flag-green-flag'
     | '/games/truth-or-chaos'
+    | '/games/vibe-check'
     | '/games/would-you-rather'
     | '/blog'
     | '/games'
@@ -129,7 +173,11 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
+    | '/games/emoji-movie-decoder'
+    | '/games/hot-take-roulette'
+    | '/games/red-flag-green-flag'
     | '/games/truth-or-chaos'
+    | '/games/vibe-check'
     | '/games/would-you-rather'
     | '/blog/'
     | '/games/'
@@ -141,7 +189,11 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   GamesAiGameMasterRoute: typeof GamesAiGameMasterRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
+  GamesEmojiMovieDecoderRoute: typeof GamesEmojiMovieDecoderRoute
+  GamesHotTakeRouletteRoute: typeof GamesHotTakeRouletteRoute
+  GamesRedFlagGreenFlagRoute: typeof GamesRedFlagGreenFlagRoute
   GamesTruthOrChaosRoute: typeof GamesTruthOrChaosRoute
+  GamesVibeCheckRoute: typeof GamesVibeCheckRoute
   GamesWouldYouRatherRoute: typeof GamesWouldYouRatherRoute
   BlogIndexRoute: typeof BlogIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
@@ -184,11 +236,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesWouldYouRatherRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/vibe-check': {
+      id: '/games/vibe-check'
+      path: '/games/vibe-check'
+      fullPath: '/games/vibe-check'
+      preLoaderRoute: typeof GamesVibeCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/truth-or-chaos': {
       id: '/games/truth-or-chaos'
       path: '/games/truth-or-chaos'
       fullPath: '/games/truth-or-chaos'
       preLoaderRoute: typeof GamesTruthOrChaosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/red-flag-green-flag': {
+      id: '/games/red-flag-green-flag'
+      path: '/games/red-flag-green-flag'
+      fullPath: '/games/red-flag-green-flag'
+      preLoaderRoute: typeof GamesRedFlagGreenFlagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/hot-take-roulette': {
+      id: '/games/hot-take-roulette'
+      path: '/games/hot-take-roulette'
+      fullPath: '/games/hot-take-roulette'
+      preLoaderRoute: typeof GamesHotTakeRouletteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/emoji-movie-decoder': {
+      id: '/games/emoji-movie-decoder'
+      path: '/games/emoji-movie-decoder'
+      fullPath: '/games/emoji-movie-decoder'
+      preLoaderRoute: typeof GamesEmojiMovieDecoderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/daily-challenge': {
@@ -221,7 +301,11 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   GamesAiGameMasterRoute: GamesAiGameMasterRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,
+  GamesEmojiMovieDecoderRoute: GamesEmojiMovieDecoderRoute,
+  GamesHotTakeRouletteRoute: GamesHotTakeRouletteRoute,
+  GamesRedFlagGreenFlagRoute: GamesRedFlagGreenFlagRoute,
   GamesTruthOrChaosRoute: GamesTruthOrChaosRoute,
+  GamesVibeCheckRoute: GamesVibeCheckRoute,
   GamesWouldYouRatherRoute: GamesWouldYouRatherRoute,
   BlogIndexRoute: BlogIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
