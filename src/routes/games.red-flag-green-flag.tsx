@@ -1,31 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
 import { FLAG_ITEMS } from "@/data/extra-games";
 
 export const Route = createFileRoute("/games/red-flag-green-flag")({
-  head: () => ({
-    meta: [
-      { title: "Red Flag or Green Flag — Free Swipe Judgement Game | OMG Games" },
-      { name: "description", content: "Swipe-judge dating, friendship and roommate scenarios. Decide: red flag or green flag. See how your radar compares to the crowd." },
-      { property: "og:title", content: "Red Flag or Green Flag" },
-      { property: "og:description", content: "Swipe through scenarios. Red flag or green flag? See how you score." },
-      { property: "og:url", content: "/games/red-flag-green-flag" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/games/red-flag-green-flag" }],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Game",
-        name: "Red Flag or Green Flag",
-        genre: "Party",
-        gamePlatform: "Web Browser",
-      }),
-    }],
-  }),
+  loader: () => loadGamePage("red-flag-green-flag"),
+  head: gameHead("red-flag-green-flag", { title: 'Red Flag or Green Flag — Free Swipe Judgement Game | OMG Games', description: 'Swipe-judge dating, friendship and roommate scenarios.' }),
   component: Page,
 });
 

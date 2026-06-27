@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { PageShell } from "@/components/Layout";
@@ -12,27 +13,8 @@ const SCENARIOS = [
 ] as const;
 
 export const Route = createFileRoute("/games/ai-game-master")({
-  head: () => ({
-    meta: [
-      { title: "AI Game Master — Interactive AI Story Game | OMG Games" },
-      { name: "description", content: "Play an AI-narrated text adventure online. Pick a scenario, make choices, and watch the AI write your story turn by turn." },
-      { property: "og:title", content: "AI Game Master — Interactive AI Story Game" },
-      { property: "og:description", content: "An AI-narrated text adventure. Pick a scenario, choose your actions, get a unique story every time." },
-      { property: "og:url", content: "/games/ai-game-master" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/games/ai-game-master" }],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Game",
-        name: "AI Game Master",
-        genre: "Interactive Fiction",
-        gamePlatform: "Web Browser",
-      }),
-    }],
-  }),
+  loader: () => loadGamePage("ai-game-master"),
+  head: gameHead("ai-game-master", { title: 'AI Game Master — Interactive AI Story Game | OMG Games', description: 'Play an AI-narrated text adventure online.' }),
   component: GM,
   errorComponent: ({ error }) => (
     <PageShell>

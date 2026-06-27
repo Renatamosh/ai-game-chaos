@@ -1,31 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
 import { EMOJI_PUZZLES } from "@/data/extra-games";
 
 export const Route = createFileRoute("/games/emoji-movie-decoder")({
-  head: () => ({
-    meta: [
-      { title: "Emoji Movie Decoder — Guess the Movie From Emoji | OMG Games" },
-      { name: "description", content: "Free emoji movie quiz. Decode 10 emoji puzzles into the movie they represent. Multiple choice, streaks, no signup." },
-      { property: "og:title", content: "Emoji Movie Decoder" },
-      { property: "og:description", content: "Guess the movie from the emoji. 10 rounds. Free." },
-      { property: "og:url", content: "/games/emoji-movie-decoder" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/games/emoji-movie-decoder" }],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Game",
-        name: "Emoji Movie Decoder",
-        genre: "Brain",
-        gamePlatform: "Web Browser",
-      }),
-    }],
-  }),
+  loader: () => loadGamePage("emoji-movie-decoder"),
+  head: gameHead("emoji-movie-decoder", { title: 'Emoji Movie Decoder — Guess the Film | OMG Games', description: 'Decode movies from emoji clues.' }),
   component: Page,
 });
 

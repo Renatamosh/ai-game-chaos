@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
@@ -7,29 +8,8 @@ import { DILEMMAS, type DilemmaCategory } from "@/data/dilemmas";
 const CATS: ("all" | DilemmaCategory)[] = ["all", "funny", "extreme", "moral", "weird"];
 
 export const Route = createFileRoute("/games/would-you-rather")({
-  head: () => ({
-    meta: [
-      { title: "Would You Rather Infinite — Free Online Dilemma Game | OMG Games" },
-      { name: "description", content: "Vote on endless Would You Rather dilemmas online — funny, moral, extreme, weird. See how the world voted. Free, no signup." },
-      { property: "og:title", content: "Would You Rather Infinite" },
-      { property: "og:description", content: "Endless online Would You Rather dilemmas. Vote and see global splits." },
-      { property: "og:url", content: "/games/would-you-rather" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "/games/would-you-rather" }],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Game",
-        name: "Would You Rather Infinite",
-        genre: "Party",
-        gamePlatform: "Web Browser",
-        applicationCategory: "Game",
-      }),
-    }],
-  }),
+  loader: () => loadGamePage("would-you-rather"),
+  head: gameHead("would-you-rather", { title: 'Would You Rather Infinite — Free Online Dilemma Game | OMG Games', description: 'Vote on endless Would You Rather dilemmas online — funny, moral, extreme, weird.' }),
   component: WYR,
 });
 
