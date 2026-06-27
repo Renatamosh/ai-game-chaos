@@ -1,0 +1,19 @@
+import { createFileRoute } from "@tanstack/react-router";
+import type {} from "@tanstack/react-start";
+import { fetchSiteSettings } from "@/lib/cms";
+
+export const Route = createFileRoute("/robots.txt")({
+  server: {
+    handlers: {
+      GET: async () => {
+        const settings = await fetchSiteSettings();
+        const body =
+          (settings.robots_txt && settings.robots_txt.trim()) ||
+          "User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: /sitemap.xml";
+        return new Response(body, {
+          headers: { "Content-Type": "text/plain", "Cache-Control": "public, max-age=3600" },
+        });
+      },
+    },
+  },
+});

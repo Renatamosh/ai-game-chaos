@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { GAMES } from "@/data/games";
-import { POSTS } from "@/data/blog";
+import { fetchGames, fetchBlogPosts, fetchCategories, fetchClusters, fetchClusterPages } from "@/lib/cms";
 
 const BASE_URL = "";
 
@@ -9,18 +8,34 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
+        const [games, posts, categories, clusters] = await Promise.all([
+          fetchGames(),
+          fetchBlogPosts(),
+          fetchCategories(),
+          fetchClusters(),
+        ]);
+
+        const clusterPages = (
+          await Promise.all(clusters.map((c) => fetchClusterPages(c.id).then((pages) => ({ c, pages }))))
+        ).flatMap(({ c, pages }) =>
+          pages.filter((p) => p.published !== false).map((p) => ({ path: `/clusters/${c.slug}/${p.slug}` })),
+        );
+
         const entries = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/games", changefreq: "weekly", priority: "0.9" },
           { path: "/blog", changefreq: "weekly", priority: "0.8" },
-          ...GAMES.map((g) => ({ path: `/games/${g.slug}`, changefreq: "weekly", priority: "0.9" })),
-          ...POSTS.map((p) => ({ path: `/blog/${p.slug}`, changefreq: "monthly", priority: "0.7" })),
+          ...games.map((g) => ({ path: `/games/${g.slug}`, changefreq: "weekly", priority: "0.9" })),
+          ...posts.map((p) => ({ path: `/blog/${p.slug}`, changefreq: "monthly", priority: "0.7" })),
+          ...categories.map((c) => ({ path: `/categories/${c.slug}`, changefreq: "monthly", priority: "0.6" })),
+          ...clusters.map((c) => ({ path: `/clusters/${c.slug}`, changefreq: "monthly", priority: "0.6" })),
+          ...clusterPages.map((p) => ({ ...p, changefreq: "monthly", priority: "0.5" })),
         ];
 
         const urls = entries
           .map(
             (e) =>
-              `  <url>\n    <loc>${BASE_URL}${e.path}</loc>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
+              `  <url>\n    <loc>${BASE_URL}${e.path}</loc>\n    <changefreq>${e.changefreq ?? "monthly"}</changefreq>\n    <priority>${e.priority ?? "0.5"}</priority>\n  </url>`,
           )
           .join("\n");
 

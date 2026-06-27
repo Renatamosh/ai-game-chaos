@@ -2,39 +2,63 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { GameCard } from "@/components/GameCard";
-import { GAMES } from "@/data/games";
-
-const CATEGORIES = ["All", "Party", "AI", "Brain", "Multiplayer"] as const;
+import {
+  fetchGames,
+  fetchSections,
+  getSection,
+  type Game,
+  type PageSection,
+} from "@/lib/cms";
 
 export const Route = createFileRoute("/games/")({
-  head: () => ({
-    meta: [
-      { title: "All Games — Free Online Browser Games | OMG Games" },
-      { name: "description", content: "Browse every OMG Games title — party games, AI adventures, brain teasers, and multiplayer chaos. All free, all in your browser." },
-      { property: "og:title", content: "All Games — OMG Games" },
-      { property: "og:description", content: "Every OMG Games title. Free. In your browser." },
-      { property: "og:url", content: "/games" },
-    ],
-    links: [{ rel: "canonical", href: "/games" }],
-  }),
+  loader: async () => {
+    const [games, sections] = await Promise.all([fetchGames(), fetchSections("games-index")]);
+    return { games, sections };
+  },
+  head: ({ loaderData }) => {
+    const seo = getSection(loaderData?.sections ?? [], "seo");
+    const hero = getSection(loaderData?.sections ?? [], "hero");
+    const title = seo?.title || hero?.title || "All Games — Free Online Browser Games | OMG Games";
+    const desc = seo?.body || hero?.subtitle || "Browse every OMG Games title — party games, AI adventures, brain teasers.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:url", content: "/games" },
+      ],
+      links: [{ rel: "canonical", href: "/games" }],
+    };
+  },
   component: GamesIndex,
 });
 
 function GamesIndex() {
-  const [cat, setCat] = useState<(typeof CATEGORIES)[number]>("All");
+  const { games, sections } = Route.useLoaderData() as { games: Game[]; sections: PageSection[] };
+  const hero = getSection(sections, "hero");
+  const categories = useMemo(() => {
+    const set = new Set<string>(["All"]);
+    games.forEach((g) => set.add(g.category));
+    return Array.from(set);
+  }, [games]);
+  const [cat, setCat] = useState("All");
   const filtered = useMemo(
-    () => (cat === "All" ? GAMES : GAMES.filter((g) => g.category === cat)),
-    [cat],
+    () => (cat === "All" ? games : games.filter((g) => g.category === cat)),
+    [cat, games],
   );
+
   return (
     <PageShell>
       <section className="mx-auto max-w-6xl px-4 pt-16">
-        <h1 className="text-4xl font-extrabold sm:text-5xl">All <span className="text-gradient-chaos">OMG</span> Games</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Every game on the platform — small, fast, designed to send to a friend. Filter by what kind of chaos you want.
-        </p>
+        <h1 className="text-4xl font-extrabold sm:text-5xl">
+          {hero?.title ?? (<>All <span className="text-gradient-chaos">OMG</span> Games</>)}
+        </h1>
+        {hero?.subtitle && (
+          <p className="mt-3 max-w-2xl text-muted-foreground">{hero.subtitle}</p>
+        )}
         <div className="mt-6 flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <button
               key={c}
               onClick={() => setCat(c)}

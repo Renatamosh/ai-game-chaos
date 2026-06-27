@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { GAMES } from "@/data/games";
+import { useQuery } from "@tanstack/react-query";
+import { fetchGames, fetchSiteSettings, fetchSections, getSection } from "@/lib/cms";
 
 export function SiteHeader() {
+  const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: fetchSiteSettings });
+  const name = settings?.site_name ?? "OMG Games";
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
@@ -11,7 +14,7 @@ export function SiteHeader() {
             🎮
           </span>
           <span className="text-lg">
-            <span className="text-gradient-chaos">OMG</span> Games
+            <span className="text-gradient-chaos">{name.split(" ")[0]}</span> {name.split(" ").slice(1).join(" ") || "Games"}
           </span>
         </Link>
         <nav className="flex items-center gap-1 text-sm sm:gap-4">
@@ -34,21 +37,25 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: fetchSiteSettings });
+  const { data: games } = useQuery({ queryKey: ["nav-games"], queryFn: fetchGames });
+  const { data: footerSections } = useQuery({ queryKey: ["sections", "footer"], queryFn: () => fetchSections("footer") });
+  const intro = getSection(footerSections ?? [], "intro");
+  const tagline = intro?.body || settings?.site_tagline || "Instant fun, AI-powered browser games. No installs. No nonsense.";
+  const name = settings?.site_name ?? "OMG Games";
   return (
     <footer className="mt-24 border-t border-border/60 bg-background/60">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3">
         <div>
           <div className="font-extrabold text-lg">
-            <span className="text-gradient-chaos">OMG</span> Games
+            <span className="text-gradient-chaos">{name.split(" ")[0]}</span> {name.split(" ").slice(1).join(" ") || "Games"}
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Instant fun, AI-powered browser games. No installs. No nonsense.
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{tagline}</p>
         </div>
         <div>
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Games</h3>
           <ul className="space-y-2 text-sm">
-            {GAMES.map((g) => (
+            {(games ?? []).map((g) => (
               <li key={g.slug}>
                 <a href={`/games/${g.slug}`} className="hover:text-primary">{g.title}</a>
               </li>
@@ -61,11 +68,12 @@ export function SiteFooter() {
             <li><Link to="/blog" className="hover:text-primary">Blog</Link></li>
             <li><Link to="/games" className="hover:text-primary">All games</Link></li>
             <li><Link to="/" className="hover:text-primary">Home</Link></li>
+            <li><a href="/admin" className="hover:text-primary opacity-60">Admin</a></li>
           </ul>
         </div>
       </div>
       <div className="border-t border-border/60 py-4 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} OMG Games. Built for chaos.
+        © {new Date().getFullYear()} {name}. Built for chaos.
       </div>
     </footer>
   );

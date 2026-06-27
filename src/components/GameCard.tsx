@@ -1,6 +1,6 @@
-import type { GameMeta } from "@/data/games";
+import type { Game } from "@/lib/cms";
 
-export function GameCard({ game }: { game: GameMeta }) {
+export function GameCard({ game }: { game: Game }) {
   return (
     <a
       href={`/games/${game.slug}`}
@@ -17,7 +17,7 @@ export function GameCard({ game }: { game: GameMeta }) {
         <p className="mt-1 text-sm text-muted-foreground">{game.tagline}</p>
       </div>
       <div className="mt-auto flex items-center justify-between pt-2 text-sm">
-        <span className="text-muted-foreground">{game.time}</span>
+        <span className="text-muted-foreground">{game.time_label}</span>
         <span className="font-semibold text-primary group-hover:underline">Play Now →</span>
       </div>
     </a>
