@@ -1,30 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
 
 export const Route = createFileRoute("/games/daily-challenge")({
-  head: () => ({
-    meta: [
-      { title: "Daily Challenge Arena — A New Browser Mini-Game Every Day | OMG Games" },
-      { name: "description", content: "One new mini-game every 24 hours. Build your streak, beat your best, share your result. Free daily browser games." },
-      { property: "og:title", content: "Daily Challenge Arena" },
-      { property: "og:description", content: "A new browser mini-game every day. Streaks, leaderboards, shareable cards." },
-      { property: "og:url", content: "/games/daily-challenge" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/games/daily-challenge" }],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Game",
-        name: "Daily Challenge Arena",
-        genre: "Puzzle",
-        gamePlatform: "Web Browser",
-      }),
-    }],
-  }),
+  loader: () => loadGamePage("daily-challenge"),
+  head: gameHead("daily-challenge", { title: 'Daily Challenge Arena — A New Browser Mini-Game Every Day | OMG Games', description: 'One new mini-game every 24 hours.' }),
   component: Daily,
 });
 

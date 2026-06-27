@@ -1,31 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
 import { HOT_TAKES } from "@/data/extra-games";
 
 export const Route = createFileRoute("/games/hot-take-roulette")({
-  head: () => ({
-    meta: [
-      { title: "Hot Take Roulette — Spicy Opinion Generator | OMG Games" },
-      { name: "description", content: "A random hot take generator. Tap agree or recoil, then see how the rest of the internet voted. Free, fast, no signup." },
-      { property: "og:title", content: "Hot Take Roulette" },
-      { property: "og:description", content: "Spicy random opinions. Agree or recoil. See the global split." },
-      { property: "og:url", content: "/games/hot-take-roulette" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/games/hot-take-roulette" }],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Game",
-        name: "Hot Take Roulette",
-        genre: "Party",
-        gamePlatform: "Web Browser",
-      }),
-    }],
-  }),
+  loader: () => loadGamePage("hot-take-roulette"),
+  head: gameHead("hot-take-roulette", { title: 'Hot Take Roulette — Spicy Opinion Generator | OMG Games', description: 'A random hot take generator.' }),
   component: Page,
 });
 

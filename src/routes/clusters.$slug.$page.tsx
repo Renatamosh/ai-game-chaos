@@ -1,0 +1,49 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { marked } from "marked";
+import { PageShell } from "@/components/Layout";
+import { fetchClusterBySlug, fetchClusterPage, type Cluster, type ClusterPage } from "@/lib/cms";
+
+export const Route = createFileRoute("/clusters/$slug/$page")({
+  loader: async ({ params }) => {
+    const cluster = await fetchClusterBySlug(params.slug);
+    if (!cluster || cluster.published === false) throw notFound();
+    const page = await fetchClusterPage(cluster.id, params.page);
+    if (!page || page.published === false) throw notFound();
+    return { cluster, page };
+  },
+  head: ({ loaderData, params }) => {
+    const p = loaderData?.page;
+    const title = p?.seo_title || p?.title || "Article | OMG Games";
+    const desc = p?.seo_description || "";
+    const url = `/clusters/${params.slug}/${params.page}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "article" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
+  notFoundComponent: () => (
+    <PageShell><div className="mx-auto max-w-xl p-12 text-center"><h1 className="text-2xl font-bold">Not found</h1></div></PageShell>
+  ),
+  component: ClusterPageView,
+});
+
+function ClusterPageView() {
+  const { cluster, page } = Route.useLoaderData() as { cluster: Cluster; page: ClusterPage };
+  const html = marked.parse(page.body_markdown ?? "", { async: false }) as string;
+  return (
+    <PageShell>
+      <article className="mx-auto max-w-3xl px-4 pt-16">
+        <a href={`/clusters/${cluster.slug}`} className="text-sm text-muted-foreground hover:text-primary">← {cluster.title}</a>
+        <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">{page.title}</h1>
+        <div className="prose prose-invert mt-10 max-w-none text-foreground/85 leading-relaxed" dangerouslySetInnerHTML={{ __html: html }} />
+      </article>
+    </PageShell>
+  );
+}

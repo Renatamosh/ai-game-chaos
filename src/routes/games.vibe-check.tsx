@@ -1,31 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
 import { VIBE_QUESTIONS, VIBES } from "@/data/extra-games";
 
 export const Route = createFileRoute("/games/vibe-check")({
-  head: () => ({
-    meta: [
-      { title: "Vibe Check Quiz — What Is My Vibe? | OMG Games" },
-      { name: "description", content: "A 6-question vibe check quiz that diagnoses your exact vibe — from feral gremlin to cottagecore oracle. Free, fast, shareable." },
-      { property: "og:title", content: "Vibe Check Quiz" },
-      { property: "og:description", content: "Answer 6 questions. Get your vibe. Share it. No signup." },
-      { property: "og:url", content: "/games/vibe-check" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/games/vibe-check" }],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Game",
-        name: "Vibe Check Quiz",
-        genre: "Party",
-        gamePlatform: "Web Browser",
-      }),
-    }],
-  }),
+  loader: () => loadGamePage("vibe-check"),
+  head: gameHead("vibe-check", { title: 'Vibe Check — Personality Quiz | OMG Games', description: 'Six questions, infinite vibes.' }),
   component: Page,
 });
 

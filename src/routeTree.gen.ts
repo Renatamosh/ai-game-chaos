@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -21,11 +23,24 @@ import { Route as GamesHotTakeRouletteRouteImport } from './routes/games.hot-tak
 import { Route as GamesEmojiMovieDecoderRouteImport } from './routes/games.emoji-movie-decoder'
 import { Route as GamesDailyChallengeRouteImport } from './routes/games.daily-challenge'
 import { Route as GamesAiGameMasterRouteImport } from './routes/games.ai-game-master'
+import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as ClustersSlugIndexRouteImport } from './routes/clusters.$slug.index'
+import { Route as ClustersSlugPageRouteImport } from './routes/clusters.$slug.$page'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -83,16 +98,34 @@ const GamesAiGameMasterRoute = GamesAiGameMasterRouteImport.update({
   path: '/games/ai-game-master',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CategoriesSlugRoute = CategoriesSlugRouteImport.update({
+  id: '/categories/$slug',
+  path: '/categories/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClustersSlugIndexRoute = ClustersSlugIndexRouteImport.update({
+  id: '/clusters/$slug/',
+  path: '/clusters/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClustersSlugPageRoute = ClustersSlugPageRouteImport.update({
+  id: '/clusters/$slug/$page',
+  path: '/clusters/$slug/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/categories/$slug': typeof CategoriesSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -103,11 +136,16 @@ export interface FileRoutesByFullPath {
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog/': typeof BlogIndexRoute
   '/games/': typeof GamesIndexRoute
+  '/clusters/$slug/$page': typeof ClustersSlugPageRoute
+  '/clusters/$slug/': typeof ClustersSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/categories/$slug': typeof CategoriesSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -118,12 +156,17 @@ export interface FileRoutesByTo {
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog': typeof BlogIndexRoute
   '/games': typeof GamesIndexRoute
+  '/clusters/$slug/$page': typeof ClustersSlugPageRoute
+  '/clusters/$slug': typeof ClustersSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/categories/$slug': typeof CategoriesSlugRoute
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -134,13 +177,18 @@ export interface FileRoutesById {
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog/': typeof BlogIndexRoute
   '/games/': typeof GamesIndexRoute
+  '/clusters/$slug/$page': typeof ClustersSlugPageRoute
+  '/clusters/$slug/': typeof ClustersSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
+    | '/categories/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -151,11 +199,16 @@ export interface FileRouteTypes {
     | '/games/would-you-rather'
     | '/blog/'
     | '/games/'
+    | '/clusters/$slug/$page'
+    | '/clusters/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
+    | '/categories/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -166,11 +219,16 @@ export interface FileRouteTypes {
     | '/games/would-you-rather'
     | '/blog'
     | '/games'
+    | '/clusters/$slug/$page'
+    | '/clusters/$slug'
   id:
     | '__root__'
     | '/'
+    | '/admin'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
+    | '/categories/$slug'
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -181,12 +239,17 @@ export interface FileRouteTypes {
     | '/games/would-you-rather'
     | '/blog/'
     | '/games/'
+    | '/clusters/$slug/$page'
+    | '/clusters/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CategoriesSlugRoute: typeof CategoriesSlugRoute
   GamesAiGameMasterRoute: typeof GamesAiGameMasterRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
   GamesEmojiMovieDecoderRoute: typeof GamesEmojiMovieDecoderRoute
@@ -197,6 +260,8 @@ export interface RootRouteChildren {
   GamesWouldYouRatherRoute: typeof GamesWouldYouRatherRoute
   BlogIndexRoute: typeof BlogIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
+  ClustersSlugPageRoute: typeof ClustersSlugPageRoute
+  ClustersSlugIndexRoute: typeof ClustersSlugIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,6 +271,20 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -285,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesAiGameMasterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/categories/$slug': {
+      id: '/categories/$slug'
+      path: '/categories/$slug'
+      fullPath: '/categories/$slug'
+      preLoaderRoute: typeof CategoriesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/$slug': {
       id: '/blog/$slug'
       path: '/blog/$slug'
@@ -292,13 +378,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clusters/$slug/': {
+      id: '/clusters/$slug/'
+      path: '/clusters/$slug'
+      fullPath: '/clusters/$slug/'
+      preLoaderRoute: typeof ClustersSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clusters/$slug/$page': {
+      id: '/clusters/$slug/$page'
+      path: '/clusters/$slug/$page'
+      fullPath: '/clusters/$slug/$page'
+      preLoaderRoute: typeof ClustersSlugPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CategoriesSlugRoute: CategoriesSlugRoute,
   GamesAiGameMasterRoute: GamesAiGameMasterRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,
   GamesEmojiMovieDecoderRoute: GamesEmojiMovieDecoderRoute,
@@ -309,17 +412,9 @@ const rootRouteChildren: RootRouteChildren = {
   GamesWouldYouRatherRoute: GamesWouldYouRatherRoute,
   BlogIndexRoute: BlogIndexRoute,
   GamesIndexRoute: GamesIndexRoute,
+  ClustersSlugPageRoute: ClustersSlugPageRoute,
+  ClustersSlugIndexRoute: ClustersSlugIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

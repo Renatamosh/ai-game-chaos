@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
@@ -7,27 +8,8 @@ import { TRUTHS, DARES, type ChaosLevel } from "@/data/prompts";
 const LEVELS: ChaosLevel[] = ["mild", "spicy", "unhinged"];
 
 export const Route = createFileRoute("/games/truth-or-chaos")({
-  head: () => ({
-    meta: [
-      { title: "Truth or Chaos — Online Truth or Dare Generator | OMG Games" },
-      { name: "description", content: "A random truth or dare generator with three chaos levels. Pass-and-play with friends, in a browser tab. Free, no signup." },
-      { property: "og:title", content: "Truth or Chaos — Online Truth or Dare" },
-      { property: "og:description", content: "Random truth or dare prompts. Mild, spicy, or unhinged. Pass-and-play." },
-      { property: "og:url", content: "/games/truth-or-chaos" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/games/truth-or-chaos" }],
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Game",
-        name: "Truth or Chaos",
-        genre: "Party",
-        gamePlatform: "Web Browser",
-      }),
-    }],
-  }),
+  loader: () => loadGamePage("truth-or-chaos"),
+  head: gameHead("truth-or-chaos", { title: 'Truth or Chaos — Online Truth or Dare Generator | OMG Games', description: 'A random truth or dare generator with three chaos levels.' }),
   component: TOC,
 });
 
