@@ -44,6 +44,7 @@ import {
   upsertGameContent,
   upsertSection,
 } from "@/lib/cms-admin";
+import { MediaLibraryPanel, MediaPicker } from "@/components/admin/MediaLibrary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
