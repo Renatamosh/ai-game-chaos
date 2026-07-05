@@ -20,6 +20,7 @@ export function gameHead(slug: string, fallback: { title: string; description: s
     const title = g?.seo_title || (g?.title ? `${g.title} | OMG Games` : fallback.title);
     const desc = g?.seo_description || g?.description || fallback.description;
     const url = `/games/${slug}`;
+    const img = g?.image_url;
     return {
       meta: [
         { title },
@@ -28,6 +29,7 @@ export function gameHead(slug: string, fallback: { title: string; description: s
         { property: "og:description", content: desc },
         { property: "og:url", content: url },
         { property: "og:type", content: "website" },
+        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : []),
         { name: "twitter:card", content: "summary_large_image" },
       ],
       links: [{ rel: "canonical", href: url }],

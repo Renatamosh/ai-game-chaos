@@ -236,6 +236,7 @@ export type Database = {
           emoji: string
           game_kind: string
           id: string
+          image_url: string
           intro: string
           keywords: string[]
           outro: string
@@ -256,6 +257,7 @@ export type Database = {
           emoji?: string
           game_kind: string
           id?: string
+          image_url?: string
           intro?: string
           keywords?: string[]
           outro?: string
@@ -276,6 +278,7 @@ export type Database = {
           emoji?: string
           game_kind?: string
           id?: string
+          image_url?: string
           intro?: string
           keywords?: string[]
           outro?: string
@@ -321,12 +324,55 @@ export type Database = {
           },
         ]
       }
+      media_assets: {
+        Row: {
+          created_at: string
+          height: number | null
+          id: string
+          kind: string
+          mime_type: string | null
+          size_bytes: number | null
+          storage_path: string
+          title: string
+          updated_at: string
+          url: string
+          width: number | null
+        }
+        Insert: {
+          created_at?: string
+          height?: number | null
+          id?: string
+          kind: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path: string
+          title?: string
+          updated_at?: string
+          url: string
+          width?: number | null
+        }
+        Update: {
+          created_at?: string
+          height?: number | null
+          id?: string
+          kind?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path?: string
+          title?: string
+          updated_at?: string
+          url?: string
+          width?: number | null
+        }
+        Relationships: []
+      }
       page_sections: {
         Row: {
           body: string
           cta_href: string
           cta_label: string
           id: string
+          image_url: string
           page_key: string
           slot_key: string
           sort_order: number
@@ -339,6 +385,7 @@ export type Database = {
           cta_href?: string
           cta_label?: string
           id?: string
+          image_url?: string
           page_key: string
           slot_key: string
           sort_order?: number
@@ -351,6 +398,7 @@ export type Database = {
           cta_href?: string
           cta_label?: string
           id?: string
+          image_url?: string
           page_key?: string
           slot_key?: string
           sort_order?: number

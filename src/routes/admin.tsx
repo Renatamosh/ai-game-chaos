@@ -44,6 +44,7 @@ import {
   upsertGameContent,
   upsertSection,
 } from "@/lib/cms-admin";
+import { MediaLibraryPanel, MediaPicker } from "@/components/admin/MediaLibrary";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -67,6 +68,7 @@ type Tab =
   | "blog"
   | "categories"
   | "clusters"
+  | "media"
   | "settings";
 
 function AdminPage() {
@@ -192,6 +194,7 @@ function Dashboard() {
             ["blog", "Blog posts"],
             ["categories", "Categories"],
             ["clusters", "SEO clusters"],
+            ["media", "Media library"],
             ["settings", "Site settings"],
           ] as [Tab, string][]).map(([id, label]) => (
             <button
@@ -213,6 +216,7 @@ function Dashboard() {
           {tab === "blog" && <BlogPanel />}
           {tab === "categories" && <CategoriesPanel />}
           {tab === "clusters" && <ClustersPanel />}
+          {tab === "media" && <MediaLibraryPanel />}
           {tab === "settings" && <SettingsPanel />}
         </div>
       </div>
@@ -254,7 +258,7 @@ async function withToast<T>(label: string, fn: () => Promise<T>): Promise<T | un
 function SectionsPanel() {
   const { data } = useQuery({ queryKey: ["sections-all"], queryFn: fetchAllSections });
   const invalidate = useInvalidator([["sections-all"], ["sections", "home"], ["sections", "games-index"], ["sections", "blog-index"], ["sections", "footer"]]);
-  const [draft, setDraft] = useState<Partial<PageSection>>({ page_key: "home", slot_key: "", title: "", subtitle: "", body: "", cta_label: "", cta_href: "", sort_order: 0 });
+  const [draft, setDraft] = useState<Partial<PageSection>>({ page_key: "home", slot_key: "", title: "", subtitle: "", body: "", cta_label: "", cta_href: "", sort_order: 0, image_url: "" });
 
   const grouped = useMemo(() => {
     const m: Record<string, PageSection[]> = {};
@@ -290,6 +294,9 @@ function SectionsPanel() {
             <Field label="Body"><Textarea rows={4} value={draft.body ?? ""} onChange={(e) => setDraft({ ...draft, body: e.target.value })} /></Field>
           </div>
           <Field label="Sort order"><Input type="number" value={draft.sort_order ?? 0} onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })} /></Field>
+          <div className="sm:col-span-2">
+            <MediaPicker label="Image" value={draft.image_url ?? ""} onChange={(url) => setDraft({ ...draft, image_url: url })} />
+          </div>
         </div>
         <Button
           className="mt-4"
@@ -305,6 +312,7 @@ function SectionsPanel() {
                 cta_label: draft.cta_label ?? "",
                 cta_href: draft.cta_href ?? "",
                 sort_order: draft.sort_order ?? 0,
+                image_url: draft.image_url ?? "",
               }),
             );
             invalidate();
@@ -341,6 +349,9 @@ function SectionRow({ s, onChange }: { s: PageSection; onChange: () => void }) {
         <Field label="Sort order"><Input type="number" value={row.sort_order} onChange={(e) => setRow({ ...row, sort_order: Number(e.target.value) })} /></Field>
         <div className="sm:col-span-2">
           <Field label="Body"><Textarea rows={3} value={row.body} onChange={(e) => setRow({ ...row, body: e.target.value })} /></Field>
+        </div>
+        <div className="sm:col-span-2">
+          <MediaPicker label="Image" value={row.image_url ?? ""} onChange={(url) => setRow({ ...row, image_url: url })} />
         </div>
       </div>
       <div className="mt-3 flex gap-2">
@@ -413,6 +424,7 @@ function GameEdit({ game, onSaved }: { game: Game; onSaved: () => void }) {
       <div className="sm:col-span-2"><Field label="Description"><Textarea rows={3} value={row.description} onChange={(e) => setRow({ ...row, description: e.target.value })} /></Field></div>
       <div className="sm:col-span-2"><Field label="Intro (on-page top copy)"><Textarea rows={3} value={row.intro} onChange={(e) => setRow({ ...row, intro: e.target.value })} /></Field></div>
       <div className="sm:col-span-2"><Field label="Outro (on-page bottom copy)"><Textarea rows={3} value={row.outro} onChange={(e) => setRow({ ...row, outro: e.target.value })} /></Field></div>
+      <div className="sm:col-span-2"><MediaPicker label="Cover image" value={row.image_url ?? ""} onChange={(url) => setRow({ ...row, image_url: url })} /></div>
       <Field label="Published"><input type="checkbox" checked={row.published} onChange={(e) => setRow({ ...row, published: e.target.checked })} /></Field>
       <div className="sm:col-span-2 flex gap-2">
         <Button onClick={async () => { await withToast("Saved", () => upsertGame(row)); onSaved(); }}>Save game</Button>

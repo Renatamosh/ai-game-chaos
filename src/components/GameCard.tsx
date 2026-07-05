@@ -4,8 +4,11 @@ export function GameCard({ game }: { game: Game }) {
   return (
     <a
       href={`/games/${game.slug}`}
-      className="card-tilt group relative flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm"
+      className="card-tilt group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm"
     >
+      {game.image_url && (
+        <img src={game.image_url} alt={game.title} className="-mx-5 -mt-5 mb-1 h-32 w-[calc(100%+2.5rem)] object-cover" />
+      )}
       <div className="flex items-center justify-between">
         <span className="text-4xl">{game.emoji}</span>
         <span className="rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">

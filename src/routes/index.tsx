@@ -90,6 +90,13 @@ function Home() {
           {hero?.body && (
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">{hero.body}</p>
           )}
+          {hero?.image_url && (
+            <img
+              src={hero.image_url}
+              alt={hero.title || "Hero"}
+              className="mx-auto mt-8 w-full max-w-3xl rounded-3xl border border-border object-cover shadow-glow"
+            />
+          )}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/games" className="rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow">
               Browse Games
@@ -116,7 +123,10 @@ function Home() {
       {daily && (
         <section className="mx-auto max-w-6xl px-4 py-10">
           <div className="flex flex-col items-start gap-6 rounded-3xl border border-border bg-gradient-acid p-8 text-acid-foreground sm:flex-row sm:items-center sm:justify-between">
-            <div>
+            {daily.image_url && (
+              <img src={daily.image_url} alt={daily.title} className="h-32 w-32 rounded-2xl object-cover" />
+            )}
+            <div className="flex-1">
               <h2 className="text-2xl font-extrabold sm:text-3xl">{daily.title}</h2>
               {daily.body && <p className="mt-2 max-w-md opacity-80">{daily.body}</p>}
             </div>
@@ -153,6 +163,9 @@ function Home() {
       {/* SEO long-form */}
       {longform && (
         <section className="mx-auto max-w-3xl px-4 py-16">
+          {longform.image_url && (
+            <img src={longform.image_url} alt={longform.title} className="mb-6 w-full rounded-2xl object-cover" />
+          )}
           <h2 className="text-3xl font-extrabold">{longform.title}</h2>
           <div className="prose prose-invert mt-6 space-y-4 text-foreground/85 whitespace-pre-wrap">
             {longform.body}
