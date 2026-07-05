@@ -424,6 +424,7 @@ function GameEdit({ game, onSaved }: { game: Game; onSaved: () => void }) {
       <div className="sm:col-span-2"><Field label="Description"><Textarea rows={3} value={row.description} onChange={(e) => setRow({ ...row, description: e.target.value })} /></Field></div>
       <div className="sm:col-span-2"><Field label="Intro (on-page top copy)"><Textarea rows={3} value={row.intro} onChange={(e) => setRow({ ...row, intro: e.target.value })} /></Field></div>
       <div className="sm:col-span-2"><Field label="Outro (on-page bottom copy)"><Textarea rows={3} value={row.outro} onChange={(e) => setRow({ ...row, outro: e.target.value })} /></Field></div>
+      <div className="sm:col-span-2"><MediaPicker label="Cover image" value={row.image_url ?? ""} onChange={(url) => setRow({ ...row, image_url: url })} /></div>
       <Field label="Published"><input type="checkbox" checked={row.published} onChange={(e) => setRow({ ...row, published: e.target.checked })} /></Field>
       <div className="sm:col-span-2 flex gap-2">
         <Button onClick={async () => { await withToast("Saved", () => upsertGame(row)); onSaved(); }}>Save game</Button>
