@@ -294,6 +294,9 @@ function SectionsPanel() {
             <Field label="Body"><Textarea rows={4} value={draft.body ?? ""} onChange={(e) => setDraft({ ...draft, body: e.target.value })} /></Field>
           </div>
           <Field label="Sort order"><Input type="number" value={draft.sort_order ?? 0} onChange={(e) => setDraft({ ...draft, sort_order: Number(e.target.value) })} /></Field>
+          <div className="sm:col-span-2">
+            <MediaPicker label="Image" value={draft.image_url ?? ""} onChange={(url) => setDraft({ ...draft, image_url: url })} />
+          </div>
         </div>
         <Button
           className="mt-4"
@@ -309,6 +312,7 @@ function SectionsPanel() {
                 cta_label: draft.cta_label ?? "",
                 cta_href: draft.cta_href ?? "",
                 sort_order: draft.sort_order ?? 0,
+                image_url: draft.image_url ?? "",
               }),
             );
             invalidate();
