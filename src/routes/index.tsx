@@ -90,6 +90,13 @@ function Home() {
           {hero?.body && (
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">{hero.body}</p>
           )}
+          {hero?.image_url && (
+            <img
+              src={hero.image_url}
+              alt={hero.title || "Hero"}
+              className="mx-auto mt-8 w-full max-w-3xl rounded-3xl border border-border object-cover shadow-glow"
+            />
+          )}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/games" className="rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow">
               Browse Games
