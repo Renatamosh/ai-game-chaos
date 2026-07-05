@@ -53,6 +53,7 @@ export interface PageSection {
   cta_label: string;
   cta_href: string;
   sort_order: number;
+  image_url: string;
 }
 export interface Category {
   id: string;
