@@ -194,6 +194,7 @@ function Dashboard() {
             ["blog", "Blog posts"],
             ["categories", "Categories"],
             ["clusters", "SEO clusters"],
+            ["media", "Media library"],
             ["settings", "Site settings"],
           ] as [Tab, string][]).map(([id, label]) => (
             <button
@@ -215,6 +216,7 @@ function Dashboard() {
           {tab === "blog" && <BlogPanel />}
           {tab === "categories" && <CategoriesPanel />}
           {tab === "clusters" && <ClustersPanel />}
+          {tab === "media" && <MediaLibraryPanel />}
           {tab === "settings" && <SettingsPanel />}
         </div>
       </div>
