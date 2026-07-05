@@ -21,6 +21,7 @@ export interface Game {
   outro: string;
   sort_order: number;
   published: boolean;
+  image_url: string;
 }
 export interface GameContent {
   id: string;
