@@ -258,7 +258,7 @@ async function withToast<T>(label: string, fn: () => Promise<T>): Promise<T | un
 function SectionsPanel() {
   const { data } = useQuery({ queryKey: ["sections-all"], queryFn: fetchAllSections });
   const invalidate = useInvalidator([["sections-all"], ["sections", "home"], ["sections", "games-index"], ["sections", "blog-index"], ["sections", "footer"]]);
-  const [draft, setDraft] = useState<Partial<PageSection>>({ page_key: "home", slot_key: "", title: "", subtitle: "", body: "", cta_label: "", cta_href: "", sort_order: 0 });
+  const [draft, setDraft] = useState<Partial<PageSection>>({ page_key: "home", slot_key: "", title: "", subtitle: "", body: "", cta_label: "", cta_href: "", sort_order: 0, image_url: "" });
 
   const grouped = useMemo(() => {
     const m: Record<string, PageSection[]> = {};
