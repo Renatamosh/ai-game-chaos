@@ -350,6 +350,9 @@ function SectionRow({ s, onChange }: { s: PageSection; onChange: () => void }) {
         <div className="sm:col-span-2">
           <Field label="Body"><Textarea rows={3} value={row.body} onChange={(e) => setRow({ ...row, body: e.target.value })} /></Field>
         </div>
+        <div className="sm:col-span-2">
+          <MediaPicker label="Image" value={row.image_url ?? ""} onChange={(url) => setRow({ ...row, image_url: url })} />
+        </div>
       </div>
       <div className="mt-3 flex gap-2">
         <Button size="sm" onClick={async () => { await withToast("Saved", () => upsertSection(row)); onChange(); }}>Save</Button>
