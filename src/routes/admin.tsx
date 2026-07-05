@@ -68,6 +68,7 @@ type Tab =
   | "blog"
   | "categories"
   | "clusters"
+  | "media"
   | "settings";
 
 function AdminPage() {
