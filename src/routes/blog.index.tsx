@@ -16,17 +16,39 @@ export const Route = createFileRoute("/blog/")({
   head: ({ loaderData }) => {
     const seo = getSection(loaderData?.sections ?? [], "seo");
     const hero = getSection(loaderData?.sections ?? [], "hero");
+    const posts = loaderData?.posts ?? [];
     const title = seo?.title || hero?.title || "Blog — Browser Games, AI, and Party Game Strategy | OMG Games";
     const desc = seo?.body || hero?.subtitle || "Essays, strategy guides, and dispatches on browser games and AI entertainment.";
+    const url = "https://omg-games.com/blog";
     return {
       meta: [
         { title },
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
-        { property: "og:url", content: "/blog" },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [{ rel: "canonical", href: "/blog" }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Blog",
+            name: title,
+            url,
+            blogPost: posts.slice(0, 20).map((p) => ({
+              "@type": "BlogPosting",
+              headline: p.title,
+              description: p.description,
+              url: `https://omg-games.com/blog/${p.slug}`,
+              datePublished: p.published_at,
+            })),
+          }),
+        },
+      ],
     };
   },
   component: BlogIndex,
