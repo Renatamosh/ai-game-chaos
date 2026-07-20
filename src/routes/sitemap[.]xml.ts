@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { fetchGames, fetchBlogPosts, fetchCategories, fetchClusters, fetchClusterPages } from "@/lib/cms";
 
-const BASE_URL = "";
+const BASE_URL = "https://omg-games.com";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

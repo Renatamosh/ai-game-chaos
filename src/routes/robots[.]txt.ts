@@ -9,7 +9,7 @@ export const Route = createFileRoute("/robots.txt")({
         const settings = await fetchSiteSettings();
         const body =
           (settings.robots_txt && settings.robots_txt.trim()) ||
-          "User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: /sitemap.xml";
+          "User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: https://omg-games.com/sitemap.xml";
         return new Response(body, {
           headers: { "Content-Type": "text/plain", "Cache-Control": "public, max-age=3600" },
         });

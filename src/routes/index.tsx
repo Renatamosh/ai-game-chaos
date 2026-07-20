@@ -25,8 +25,10 @@ export const Route = createFileRoute("/")({
     const seo = getSection(s, "seo");
     const hero = getSection(s, "hero");
     const settings = loaderData?.settings;
+    const games = loaderData?.games ?? [];
     const title = seo?.title || hero?.title || settings?.site_name || "OMG Games — Instant Fun, AI-Powered Browser Games";
     const desc = seo?.body || hero?.subtitle || settings?.default_description || "Play free online party games, AI story adventures, and daily challenges.";
+    const url = "https://omg-games.com/";
     return {
       meta: [
         { title },
@@ -34,20 +36,55 @@ export const Route = createFileRoute("/")({
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
         { property: "og:type", content: "website" },
-        { property: "og:url", content: "/" },
+        { property: "og:url", content: url },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: desc },
       ],
-      links: [{ rel: "canonical", href: "/" }],
+      links: [{ rel: "canonical", href: url }],
       scripts: [
         {
           type: "application/ld+json",
           children: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: settings?.site_name ?? "OMG Games",
-            url: "https://omg-games.com/",
+            "@graph": [
+              {
+                "@type": "CollectionPage",
+                name: title,
+                description: desc,
+                url,
+              },
+              {
+                "@type": "ItemList",
+                name: "Featured browser games",
+                itemListElement: games.slice(0, 10).map((g, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: `https://omg-games.com/games/${g.slug}`,
+                  name: g.title,
+                })),
+              },
+              {
+                "@type": "FAQPage",
+                mainEntity: [
+                  {
+                    "@type": "Question",
+                    name: "Are OMG Games free to play?",
+                    acceptedAnswer: { "@type": "Answer", text: "Yes. Every game on OMG Games is free, runs in your browser, and requires no download or signup." },
+                  },
+                  {
+                    "@type": "Question",
+                    name: "Do I need to install anything?",
+                    acceptedAnswer: { "@type": "Answer", text: "No installs. Games load instantly in any modern browser on desktop or mobile." },
+                  },
+                  {
+                    "@type": "Question",
+                    name: "What kind of games are on OMG Games?",
+                    acceptedAnswer: { "@type": "Answer", text: "Party games, would you rather, AI story adventures, hot take generators, personality quizzes, and daily challenges." },
+                  },
+                ],
+              },
+            ],
           }),
         },
       ],

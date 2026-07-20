@@ -14,7 +14,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const post = loaderData?.post;
     const title = post ? `${post.seo_title ?? post.title} | OMG Games` : "OMG Games Blog";
     const desc = post?.seo_description ?? post?.description ?? "Read the OMG Games blog.";
-    const url = `/blog/${params.slug}`;
+    const url = `https://omg-games.com/blog/${params.slug}`;
     return {
       meta: [
         { title },
@@ -23,7 +23,10 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:description", content: desc },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
+        ...(post?.published_at ? [{ property: "article:published_time", content: post.published_at }] : []),
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: post?.title ?? title },
+        { name: "twitter:description", content: desc },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: post
@@ -32,11 +35,32 @@ export const Route = createFileRoute("/blog/$slug")({
               type: "application/ld+json",
               children: JSON.stringify({
                 "@context": "https://schema.org",
-                "@type": "Article",
-                headline: post.title,
-                description: post.description,
-                datePublished: post.published_at,
-                author: { "@type": "Organization", name: "OMG Games" },
+                "@graph": [
+                  {
+                    "@type": "Article",
+                    headline: post.title,
+                    description: post.description,
+                    datePublished: post.published_at,
+                    dateModified: post.published_at,
+                    mainEntityOfPage: url,
+                    url,
+                    articleSection: post.category,
+                    author: { "@type": "Organization", name: "OMG Games", url: "https://omg-games.com/" },
+                    publisher: {
+                      "@type": "Organization",
+                      name: "OMG Games",
+                      logo: { "@type": "ImageObject", url: "https://omg-games.com/favicon.ico" },
+                    },
+                  },
+                  {
+                    "@type": "BreadcrumbList",
+                    itemListElement: [
+                      { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
+                      { "@type": "ListItem", position: 2, name: "Blog", item: "https://omg-games.com/blog" },
+                      { "@type": "ListItem", position: 3, name: post.title, item: url },
+                    ],
+                  },
+                ],
               }),
             },
           ]

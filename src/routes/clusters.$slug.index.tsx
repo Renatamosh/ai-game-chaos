@@ -13,13 +13,17 @@ export const Route = createFileRoute("/clusters/$slug/")({
     const c = loaderData?.cluster;
     const title = c?.seo_title || c?.title || "Cluster | OMG Games";
     const desc = c?.seo_description || c?.hero_copy || "";
+    const url = `https://omg-games.com/clusters/${params.slug}`;
     return {
       meta: [
         { title },
         { name: "description", content: desc },
-        { property: "og:url", content: `/clusters/${params.slug}` },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
       ],
-      links: [{ rel: "canonical", href: `/clusters/${params.slug}` }],
+      links: [{ rel: "canonical", href: url }],
     };
   },
   notFoundComponent: () => (

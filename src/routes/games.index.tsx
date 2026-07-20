@@ -18,17 +18,55 @@ export const Route = createFileRoute("/games/")({
   head: ({ loaderData }) => {
     const seo = getSection(loaderData?.sections ?? [], "seo");
     const hero = getSection(loaderData?.sections ?? [], "hero");
+    const games = loaderData?.games ?? [];
     const title = seo?.title || hero?.title || "All Games — Free Online Browser Games | OMG Games";
     const desc = seo?.body || hero?.subtitle || "Browse every OMG Games title — party games, AI adventures, brain teasers.";
+    const url = "https://omg-games.com/games";
     return {
       meta: [
         { title },
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
-        { property: "og:url", content: "/games" },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: desc },
       ],
-      links: [{ rel: "canonical", href: "/games" }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "CollectionPage",
+                name: title,
+                description: desc,
+                url,
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
+                  { "@type": "ListItem", position: 2, name: "Games", item: url },
+                ],
+              },
+              {
+                "@type": "ItemList",
+                itemListElement: games.map((g, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: `https://omg-games.com/games/${g.slug}`,
+                  name: g.title,
+                })),
+              },
+            ],
+          }),
+        },
+      ],
     };
   },
   component: GamesIndex,

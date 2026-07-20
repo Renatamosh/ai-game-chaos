@@ -13,9 +13,10 @@ export const Route = createFileRoute("/clusters/$slug/$page")({
   },
   head: ({ loaderData, params }) => {
     const p = loaderData?.page;
+    const c = loaderData?.cluster;
     const title = p?.seo_title || p?.title || "Article | OMG Games";
     const desc = p?.seo_description || "";
-    const url = `/clusters/${params.slug}/${params.page}`;
+    const url = `https://omg-games.com/clusters/${params.slug}/${params.page}`;
     return {
       meta: [
         { title },
@@ -26,6 +27,35 @@ export const Route = createFileRoute("/clusters/$slug/$page")({
         { property: "og:type", content: "article" },
       ],
       links: [{ rel: "canonical", href: url }],
+      scripts: p
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@graph": [
+                  {
+                    "@type": "Article",
+                    headline: p.title,
+                    description: desc,
+                    url,
+                    mainEntityOfPage: url,
+                    author: { "@type": "Organization", name: "OMG Games" },
+                    publisher: { "@type": "Organization", name: "OMG Games" },
+                  },
+                  {
+                    "@type": "BreadcrumbList",
+                    itemListElement: [
+                      { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
+                      { "@type": "ListItem", position: 2, name: c?.title ?? "Guides", item: `https://omg-games.com/clusters/${params.slug}` },
+                      { "@type": "ListItem", position: 3, name: p.title, item: url },
+                    ],
+                  },
+                ],
+              }),
+            },
+          ]
+        : [],
     };
   },
   notFoundComponent: () => (
