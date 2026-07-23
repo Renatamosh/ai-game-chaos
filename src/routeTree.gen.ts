@@ -19,6 +19,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as GamesWouldYouRatherRouteImport } from './routes/games.would-you-rather'
 import { Route as GamesVibeCheckRouteImport } from './routes/games.vibe-check'
 import { Route as GamesTruthOrChaosRouteImport } from './routes/games.truth-or-chaos'
+import { Route as GamesThisOrThatRouteImport } from './routes/games.this-or-that'
 import { Route as GamesRedFlagGreenFlagRouteImport } from './routes/games.red-flag-green-flag'
 import { Route as GamesHotTakeRouletteRouteImport } from './routes/games.hot-take-roulette'
 import { Route as GamesEmojiMovieDecoderRouteImport } from './routes/games.emoji-movie-decoder'
@@ -77,6 +78,11 @@ const GamesVibeCheckRoute = GamesVibeCheckRouteImport.update({
 const GamesTruthOrChaosRoute = GamesTruthOrChaosRouteImport.update({
   id: '/games/truth-or-chaos',
   path: '/games/truth-or-chaos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesThisOrThatRoute = GamesThisOrThatRouteImport.update({
+  id: '/games/this-or-that',
+  path: '/games/this-or-that',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesRedFlagGreenFlagRoute = GamesRedFlagGreenFlagRouteImport.update({
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
   '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
+  '/games/this-or-that': typeof GamesThisOrThatRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/vibe-check': typeof GamesVibeCheckRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
   '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
+  '/games/this-or-that': typeof GamesThisOrThatRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/vibe-check': typeof GamesVibeCheckRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
   '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
+  '/games/this-or-that': typeof GamesThisOrThatRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/vibe-check': typeof GamesVibeCheckRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/games/emoji-movie-decoder'
     | '/games/hot-take-roulette'
     | '/games/red-flag-green-flag'
+    | '/games/this-or-that'
     | '/games/truth-or-chaos'
     | '/games/vibe-check'
     | '/games/would-you-rather'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/games/emoji-movie-decoder'
     | '/games/hot-take-roulette'
     | '/games/red-flag-green-flag'
+    | '/games/this-or-that'
     | '/games/truth-or-chaos'
     | '/games/vibe-check'
     | '/games/would-you-rather'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/games/emoji-movie-decoder'
     | '/games/hot-take-roulette'
     | '/games/red-flag-green-flag'
+    | '/games/this-or-that'
     | '/games/truth-or-chaos'
     | '/games/vibe-check'
     | '/games/would-you-rather'
@@ -268,6 +280,7 @@ export interface RootRouteChildren {
   GamesEmojiMovieDecoderRoute: typeof GamesEmojiMovieDecoderRoute
   GamesHotTakeRouletteRoute: typeof GamesHotTakeRouletteRoute
   GamesRedFlagGreenFlagRoute: typeof GamesRedFlagGreenFlagRoute
+  GamesThisOrThatRoute: typeof GamesThisOrThatRoute
   GamesTruthOrChaosRoute: typeof GamesTruthOrChaosRoute
   GamesVibeCheckRoute: typeof GamesVibeCheckRoute
   GamesWouldYouRatherRoute: typeof GamesWouldYouRatherRoute
@@ -349,6 +362,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesTruthOrChaosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/this-or-that': {
+      id: '/games/this-or-that'
+      path: '/games/this-or-that'
+      fullPath: '/games/this-or-that'
+      preLoaderRoute: typeof GamesThisOrThatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/red-flag-green-flag': {
       id: '/games/red-flag-green-flag'
       path: '/games/red-flag-green-flag'
@@ -428,6 +448,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesEmojiMovieDecoderRoute: GamesEmojiMovieDecoderRoute,
   GamesHotTakeRouletteRoute: GamesHotTakeRouletteRoute,
   GamesRedFlagGreenFlagRoute: GamesRedFlagGreenFlagRoute,
+  GamesThisOrThatRoute: GamesThisOrThatRoute,
   GamesTruthOrChaosRoute: GamesTruthOrChaosRoute,
   GamesVibeCheckRoute: GamesVibeCheckRoute,
   GamesWouldYouRatherRoute: GamesWouldYouRatherRoute,
