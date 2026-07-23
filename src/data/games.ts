@@ -98,6 +98,50 @@ export const GAMES: GameMeta[] = [
     emoji: "✨",
     keywords: ["vibe check quiz online", "what is my vibe quiz", "aesthetic personality quiz"],
   },
+  {
+    slug: "this-or-that",
+    title: "This or That",
+    tagline: "Two options. One tap. Endless.",
+    description:
+      "The classic 'this or that' game online — tap your pick and see how the world split. Food, life, chaos rounds.",
+    category: "Party",
+    time: "2 min",
+    emoji: "🅰️",
+    keywords: ["this or that questions online", "this or that game", "would you rather alternative"],
+  },
+  {
+    slug: "never-have-i-ever",
+    title: "Never Have I Ever",
+    tagline: "Ten fingers. Countless secrets.",
+    description:
+      "A free never have I ever online generator with mild, spicy and unhinged rounds. No signup, no download.",
+    category: "Party",
+    time: "5 min+",
+    emoji: "🖐️",
+    keywords: ["never have i ever online", "never have i ever generator", "party question game"],
+  },
+  {
+    slug: "two-truths-and-a-lie",
+    title: "Two Truths and a Lie",
+    tagline: "Spot the fib. Feel smug.",
+    description:
+      "A two truths and a lie generator with wild trivia — pick the lie, learn the reveal, keep the streak going.",
+    category: "Brain",
+    time: "3 min",
+    emoji: "🤥",
+    keywords: ["two truths and a lie generator", "two truths and a lie game online", "trivia lie game"],
+  },
+  {
+    slug: "guess-the-decade",
+    title: "Guess the Decade",
+    tagline: "Three clues. Which decade?",
+    description:
+      "We give you three pop-culture clues, you pick the decade. Nostalgia trivia, streak-based, deceptively hard.",
+    category: "Brain",
+    time: "3 min",
+    emoji: "📻",
+    keywords: ["guess the decade game", "decade trivia online", "pop culture quiz online"],
+  },
 ];
 
 export function getGame(slug: string): GameMeta | undefined {
