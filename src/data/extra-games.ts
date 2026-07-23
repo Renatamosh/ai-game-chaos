@@ -170,3 +170,183 @@ export const VIBES: Record<string, { name: string; emoji: string; blurb: string 
     blurb: "You started 4 group chats today. Two are already drama. We love watching.",
   },
 };
+
+// ============ New games ============
+
+export interface ThisOrThat {
+  a: string;
+  b: string;
+  // % who pick A
+  aPct: number;
+  category: "Food" | "Life" | "Vibes" | "Chaos";
+}
+
+export const THIS_OR_THAT: ThisOrThat[] = [
+  { a: "Pizza forever", b: "Tacos forever", aPct: 58, category: "Food" },
+  { a: "Beach day", b: "Mountain hike", aPct: 62, category: "Life" },
+  { a: "Read the book", b: "Watch the movie", aPct: 47, category: "Vibes" },
+  { a: "Never use TikTok", b: "Never use Instagram", aPct: 41, category: "Life" },
+  { a: "Coffee", b: "Tea", aPct: 66, category: "Food" },
+  { a: "Cats", b: "Dogs", aPct: 39, category: "Vibes" },
+  { a: "Own a private jet, no friends", b: "Broke with 6 best friends", aPct: 28, category: "Chaos" },
+  { a: "Always be 10 minutes early", b: "Always be 10 minutes late", aPct: 82, category: "Life" },
+  { a: "Summer forever", b: "Winter forever", aPct: 61, category: "Vibes" },
+  { a: "Text", b: "Call", aPct: 79, category: "Life" },
+  { a: "Sweet", b: "Savoury", aPct: 44, category: "Food" },
+  { a: "iPhone", b: "Android", aPct: 57, category: "Life" },
+  { a: "City apartment", b: "Cabin in the woods", aPct: 52, category: "Vibes" },
+  { a: "Read minds", b: "Be invisible", aPct: 43, category: "Chaos" },
+  { a: "Movie theatre", b: "Home streaming", aPct: 31, category: "Vibes" },
+  { a: "Fly", b: "Teleport", aPct: 24, category: "Chaos" },
+  { a: "Truth", b: "Dare", aPct: 63, category: "Vibes" },
+  { a: "Karaoke solo", b: "Public speech", aPct: 55, category: "Chaos" },
+  { a: "Cheese pizza", b: "Pepperoni", aPct: 34, category: "Food" },
+  { a: "Live 200 years, mid life", b: "Live 60 years, best life", aPct: 37, category: "Chaos" },
+  { a: "Cook every meal", b: "Order every meal", aPct: 71, category: "Life" },
+  { a: "Wake at 5am", b: "Sleep til noon", aPct: 46, category: "Life" },
+  { a: "Books", b: "Podcasts", aPct: 58, category: "Vibes" },
+  { a: "Emoji only texts", b: "No emojis ever", aPct: 41, category: "Chaos" },
+  { a: "Perfect memory", b: "Perfect sleep", aPct: 33, category: "Chaos" },
+];
+
+export interface NHIEPrompt {
+  text: string;
+  spice: 1 | 2 | 3; // 1 mild, 2 spicy, 3 unhinged
+}
+
+export const NHIE_PROMPTS: NHIEPrompt[] = [
+  { text: "Never have I ever fallen asleep in a meeting.", spice: 1 },
+  { text: "Never have I ever eaten cereal for dinner.", spice: 1 },
+  { text: "Never have I ever ghosted a group chat.", spice: 1 },
+  { text: "Never have I ever pretended to have read a book.", spice: 1 },
+  { text: "Never have I ever cried at a Pixar movie.", spice: 1 },
+  { text: "Never have I ever waved back at someone not waving at me.", spice: 1 },
+  { text: "Never have I ever pretended my phone was dead.", spice: 1 },
+  { text: "Never have I ever lied about my age.", spice: 2 },
+  { text: "Never have I ever stalked an ex on socials in the last month.", spice: 2 },
+  { text: "Never have I ever screenshotted a DM to a friend.", spice: 2 },
+  { text: "Never have I ever ordered food for one person but eaten like four.", spice: 2 },
+  { text: "Never have I ever texted the wrong person something spicy.", spice: 2 },
+  { text: "Never have I ever fake-liked a gift on camera.", spice: 2 },
+  { text: "Never have I ever hidden something from my roommate.", spice: 2 },
+  { text: "Never have I ever told a first date I was 'in tech'.", spice: 2 },
+  { text: "Never have I ever taken credit for someone else's idea at work.", spice: 3 },
+  { text: "Never have I ever kissed someone in this room.", spice: 3 },
+  { text: "Never have I ever lied on a job application.", spice: 3 },
+  { text: "Never have I ever ended a relationship over text.", spice: 3 },
+  { text: "Never have I ever pretended to be sick to skip plans I RSVPed to.", spice: 3 },
+  { text: "Never have I ever regifted a wedding present.", spice: 3 },
+  { text: "Never have I ever kept the change when a cashier gave me too much.", spice: 3 },
+];
+
+export interface TTALSet {
+  statements: [string, string, string];
+  lieIndex: 0 | 1 | 2;
+  hint?: string;
+}
+
+export const TTAL_SETS: TTALSet[] = [
+  {
+    statements: [
+      "Honey never spoils — 3000-year-old jars are still edible.",
+      "Octopuses have three hearts and blue blood.",
+      "Goldfish have a 3-second memory.",
+    ],
+    lieIndex: 2,
+    hint: "Goldfish actually remember things for months.",
+  },
+  {
+    statements: [
+      "Bananas are berries, but strawberries aren't.",
+      "A group of flamingos is called a 'flamboyance'.",
+      "Humans and giraffes have a different number of neck vertebrae.",
+    ],
+    lieIndex: 2,
+    hint: "Both have 7 vertebrae — giraffes' are just huge.",
+  },
+  {
+    statements: [
+      "The shortest war in history lasted 38 minutes.",
+      "Napoleon was actually of average height for his era.",
+      "The Great Wall of China is visible from the moon with the naked eye.",
+    ],
+    lieIndex: 2,
+    hint: "It's not — astronauts have confirmed this.",
+  },
+  {
+    statements: [
+      "There are more possible chess games than atoms in the observable universe.",
+      "Sharks existed before trees.",
+      "You lose most of your body heat through your head.",
+    ],
+    lieIndex: 2,
+  },
+  {
+    statements: [
+      "Cows have best friends and get stressed when apart.",
+      "You swallow 8 spiders a year in your sleep.",
+      "A cloud can weigh more than a million pounds.",
+    ],
+    lieIndex: 1,
+    hint: "The spider myth is completely made up.",
+  },
+  {
+    statements: [
+      "Wombats poop cubes.",
+      "The unicorn is Scotland's national animal.",
+      "Bulls charge because they hate the colour red.",
+    ],
+    lieIndex: 2,
+    hint: "Bulls are colour-blind to red — they react to movement.",
+  },
+  {
+    statements: [
+      "Water can boil and freeze at the same time (triple point).",
+      "The inventor of the frisbee was turned into one after death.",
+      "Humans share 99% of their DNA with bananas.",
+    ],
+    lieIndex: 2,
+    hint: "It's about 50–60%.",
+  },
+  {
+    statements: [
+      "Hot water freezes faster than cold water under some conditions (Mpemba effect).",
+      "Sound travels faster in water than in air.",
+      "The Eiffel Tower gets shorter in the winter.",
+    ],
+    lieIndex: 2,
+    hint: "It grows taller in summer — metal expands with heat.",
+  },
+  {
+    statements: [
+      "There's a species of jellyfish that is biologically immortal.",
+      "Slugs have four noses.",
+      "Owls can rotate their heads a full 360 degrees.",
+    ],
+    lieIndex: 2,
+    hint: "It's about 270°.",
+  },
+  {
+    statements: [
+      "Venus is the hottest planet in our solar system.",
+      "A day on Venus is longer than its year.",
+      "Mercury is the hottest planet because it's closest to the Sun.",
+    ],
+    lieIndex: 2,
+  },
+];
+
+export interface DecadeClue {
+  clues: [string, string, string];
+  decade: "1950s" | "1960s" | "1970s" | "1980s" | "1990s" | "2000s" | "2010s";
+}
+
+export const DECADE_CLUES: DecadeClue[] = [
+  { clues: ["Poodle skirts.", "Elvis on Ed Sullivan.", "First McDonald's franchise opens."], decade: "1950s" },
+  { clues: ["Moon landing.", "Woodstock.", "Beatles on tour."], decade: "1960s" },
+  { clues: ["Disco balls.", "First Star Wars film.", "Punk rock hits the UK."], decade: "1970s" },
+  { clues: ["Walkmans everywhere.", "MTV launches.", "Reagan is president."], decade: "1980s" },
+  { clues: ["Dial-up modems.", "Friends premieres.", "Furbies are a menace."], decade: "1990s" },
+  { clues: ["Low-rise jeans.", "iPod ads with silhouettes.", "MySpace top 8."], decade: "2000s" },
+  { clues: ["Instagram launches.", "The Dab.", "'Damn Daniel' goes viral."], decade: "2010s" },
+];
