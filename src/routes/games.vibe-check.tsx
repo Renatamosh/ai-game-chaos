@@ -7,7 +7,7 @@ import { VIBE_QUESTIONS, VIBES } from "@/data/extra-games";
 
 export const Route = createFileRoute("/games/vibe-check")({
   loader: () => loadGamePage("vibe-check"),
-  head: gameHead("vibe-check", { title: 'Vibe Check — Personality Quiz | OMG Games', description: 'Six questions, infinite vibes.' }),
+  head: gameHead("vibe-check", { title: 'Vibe Check Quiz — Free Online | OMG Games', description: 'Take the free Vibe Check quiz: six quick questions diagnose your exact vibe, from feral gremlin to cottagecore oracle. Share your result.' }),
   component: Page,
 });
 
