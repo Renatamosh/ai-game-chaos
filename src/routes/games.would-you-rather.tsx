@@ -9,7 +9,7 @@ const CATS: ("all" | DilemmaCategory)[] = ["all", "funny", "extreme", "moral", "
 
 export const Route = createFileRoute("/games/would-you-rather")({
   loader: () => loadGamePage("would-you-rather"),
-  head: gameHead("would-you-rather", { title: 'Would You Rather Infinite — Free Online Dilemma Game | OMG Games', description: 'Vote on endless Would You Rather dilemmas online — funny, moral, extreme, weird.' }),
+  head: gameHead("would-you-rather", { title: 'Would You Rather Infinite — Free Game | OMG Games', description: 'Vote on endless Would You Rather dilemmas online — funny, moral, extreme and weird — and see how the world split. Free, no signup, plays instantly.' }),
   component: WYR,
 });
 
