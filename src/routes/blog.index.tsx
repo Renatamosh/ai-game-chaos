@@ -17,7 +17,7 @@ export const Route = createFileRoute("/blog/")({
     const seo = getSection(loaderData?.sections ?? [], "seo");
     const hero = getSection(loaderData?.sections ?? [], "hero");
     const posts = loaderData?.posts ?? [];
-    const title = seo?.title || hero?.title || "Blog — Browser Games, AI, and Party Game Strategy | OMG Games";
+    const title = seo?.title || hero?.title || "Blog — Browser Games & AI Play | OMG Games";
     const desc = seo?.body || hero?.subtitle || "Essays, strategy guides, and dispatches on browser games and AI entertainment.";
     const url = "https://omg-games.com/blog";
     return {
