@@ -13,8 +13,14 @@ export const Route = createFileRoute("/categories/$slug")({
   head: ({ loaderData, params }) => {
     const c = loaderData?.cat;
     const games = loaderData?.games ?? [];
-    const title = c?.seo_title || c?.title || "Category | OMG Games";
-    const desc = c?.seo_description || c?.description || c?.tagline || "";
+    const prettySlug = params.slug.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+    const name = c?.title || prettySlug;
+    const title = c?.seo_title || `${name} Games — Free Online Browser Games | OMG Games`.slice(0, 60);
+    const desc =
+      c?.seo_description ||
+      c?.description ||
+      c?.tagline ||
+      `Play free ${name.toLowerCase()} games online in your browser — no downloads, no signup. Browse every ${name.toLowerCase()} title on OMG Games and start playing instantly.`;
     const url = `https://omg-games.com/categories/${params.slug}`;
     return {
       meta: [
