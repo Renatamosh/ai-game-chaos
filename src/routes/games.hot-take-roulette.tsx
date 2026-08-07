@@ -7,7 +7,7 @@ import { HOT_TAKES } from "@/data/extra-games";
 
 export const Route = createFileRoute("/games/hot-take-roulette")({
   loader: () => loadGamePage("hot-take-roulette"),
-  head: gameHead("hot-take-roulette", { title: 'Hot Take Roulette — Spicy Opinion Generator | OMG Games', description: 'A random hot take generator.' }),
+  head: gameHead("hot-take-roulette", { title: 'Hot Take Roulette — Opinion Generator | OMG Games', description: 'Spin random spicy takes about food, the internet, life and relationships. Tap agree or recoil and see how the global split compares to yours.' }),
   component: Page,
 });
 
