@@ -20,6 +20,7 @@ export const Route = createFileRoute("/blog/")({
     const title = seo?.title || hero?.title || "Blog — Browser Games & AI Play | OMG Games";
     const desc = seo?.body || hero?.subtitle || "Essays, strategy guides, and dispatches on browser games and AI entertainment.";
     const url = "https://omg-games.com/blog";
+    const img = posts.find((p) => p.image_url?.startsWith("https://"))?.image_url;
     return {
       meta: [
         { title },
@@ -29,6 +30,9 @@ export const Route = createFileRoute("/blog/")({
         { property: "og:url", content: url },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: desc },
+        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : []),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [

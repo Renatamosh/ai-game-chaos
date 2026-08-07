@@ -22,6 +22,7 @@ export const Route = createFileRoute("/games/")({
     const title = seo?.title || hero?.title || "All Games — Free Online Browser Games | OMG Games";
     const desc = seo?.body || hero?.subtitle || "Browse every OMG Games title — party games, AI adventures, brain teasers.";
     const url = "https://omg-games.com/games";
+    const img = games.find((g) => g.image_url?.startsWith("https://"))?.image_url;
     return {
       meta: [
         { title },
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/games/")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: desc },
+        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : []),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
