@@ -13,8 +13,14 @@ export const Route = createFileRoute("/categories/$slug")({
   head: ({ loaderData, params }) => {
     const c = loaderData?.cat;
     const games = loaderData?.games ?? [];
-    const title = c?.seo_title || c?.title || "Category | OMG Games";
-    const desc = c?.seo_description || c?.description || c?.tagline || "";
+    const prettySlug = params.slug.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+    const name = c?.title || prettySlug;
+    const title = c?.seo_title || `${name} Games — Free Online Browser Games | OMG Games`.slice(0, 60);
+    const desc =
+      c?.seo_description ||
+      c?.description ||
+      c?.tagline ||
+      `Play free ${name.toLowerCase()} games online in your browser — no downloads, no signup. Browse every ${name.toLowerCase()} title on OMG Games and start playing instantly.`;
     const url = `https://omg-games.com/categories/${params.slug}`;
     return {
       meta: [
@@ -76,6 +82,7 @@ function CategoryPage() {
         {cat.description && <p className="mt-4 max-w-3xl text-foreground/85 whitespace-pre-wrap">{cat.description}</p>}
       </section>
       <section className="mx-auto max-w-6xl px-4 py-10">
+        <h2 className="mb-6 text-2xl font-bold">All {cat.title} games</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {games.map((g) => <GameCard key={g.slug} game={g} />)}
         </div>

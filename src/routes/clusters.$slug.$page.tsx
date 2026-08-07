@@ -14,8 +14,11 @@ export const Route = createFileRoute("/clusters/$slug/$page")({
   head: ({ loaderData, params }) => {
     const p = loaderData?.page;
     const c = loaderData?.cluster;
-    const title = p?.seo_title || p?.title || "Article | OMG Games";
-    const desc = p?.seo_description || "";
+    const prettySlug = params.page.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+    const title = p?.seo_title || p?.title || `${prettySlug} | OMG Games`;
+    const desc =
+      p?.seo_description ||
+      `A practical guide to ${(p?.title || prettySlug).toLowerCase()} from OMG Games, with tips, examples and free browser games you can play instantly — no downloads or signup.`;
     const url = `https://omg-games.com/clusters/${params.slug}/${params.page}`;
     return {
       meta: [

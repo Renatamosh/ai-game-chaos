@@ -14,7 +14,7 @@ const SCENARIOS = [
 
 export const Route = createFileRoute("/games/ai-game-master")({
   loader: () => loadGamePage("ai-game-master"),
-  head: gameHead("ai-game-master", { title: 'AI Game Master — Interactive AI Story Game | OMG Games', description: 'Play an AI-narrated text adventure online.' }),
+  head: gameHead("ai-game-master", { title: 'AI Game Master — AI Story Game | OMG Games', description: 'Play a free AI-narrated text adventure online. Pick a scenario — zombie apocalypse, office drama, space mission — and shape the story turn by turn.' }),
   component: GM,
   errorComponent: ({ error }) => (
     <PageShell>

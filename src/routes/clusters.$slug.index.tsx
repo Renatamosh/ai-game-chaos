@@ -11,8 +11,14 @@ export const Route = createFileRoute("/clusters/$slug/")({
   },
   head: ({ loaderData, params }) => {
     const c = loaderData?.cluster;
-    const title = c?.seo_title || c?.title || "Cluster | OMG Games";
-    const desc = c?.seo_description || c?.hero_copy || "";
+    const pages = loaderData?.pages ?? [];
+    const prettySlug = params.slug.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+    const name = c?.title || prettySlug;
+    const title = c?.seo_title || `${name} — Guides & Tips | OMG Games`;
+    const desc =
+      c?.seo_description ||
+      c?.hero_copy ||
+      `Guides, tips and ideas about ${name.toLowerCase()} — plus the free browser games on OMG Games that go with them. Read the collection and start playing instantly.`;
     const url = `https://omg-games.com/clusters/${params.slug}`;
     return {
       meta: [
@@ -22,8 +28,39 @@ export const Route = createFileRoute("/clusters/$slug/")({
         { property: "og:description", content: desc },
         { property: "og:url", content: url },
         { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: desc },
       ],
       links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              { "@type": "CollectionPage", name: title, description: desc, url },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
+                  { "@type": "ListItem", position: 2, name: name, item: url },
+                ],
+              },
+              {
+                "@type": "ItemList",
+                name,
+                itemListElement: pages.map((p, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  name: p.title,
+                  url: `${url}/${p.slug}`,
+                })),
+              },
+            ],
+          }),
+        },
+      ],
     };
   },
   notFoundComponent: () => (

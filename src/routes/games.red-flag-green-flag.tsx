@@ -7,7 +7,7 @@ import { FLAG_ITEMS } from "@/data/extra-games";
 
 export const Route = createFileRoute("/games/red-flag-green-flag")({
   loader: () => loadGamePage("red-flag-green-flag"),
-  head: gameHead("red-flag-green-flag", { title: 'Red Flag or Green Flag — Free Swipe Judgement Game | OMG Games', description: 'Swipe-judge dating, friendship and roommate scenarios.' }),
+  head: gameHead("red-flag-green-flag", { title: 'Red Flag or Green Flag — Free Game | OMG Games', description: 'We show you a behaviour, you decide: red flag or green flag. Judge dating, friendship and roommate scenarios and see how your radar compares.' }),
   component: Page,
 });
 

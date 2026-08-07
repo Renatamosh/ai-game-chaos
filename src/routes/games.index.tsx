@@ -22,6 +22,7 @@ export const Route = createFileRoute("/games/")({
     const title = seo?.title || hero?.title || "All Games — Free Online Browser Games | OMG Games";
     const desc = seo?.body || hero?.subtitle || "Browse every OMG Games title — party games, AI adventures, brain teasers.";
     const url = "https://omg-games.com/games";
+    const img = games.find((g) => g.image_url?.startsWith("https://"))?.image_url;
     return {
       meta: [
         { title },
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/games/")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: desc },
+        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : []),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
@@ -112,6 +114,9 @@ function GamesIndex() {
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-4 py-10">
+        <h2 className="mb-6 text-2xl font-bold">
+          {cat === "All" ? "Every OMG game" : `${cat} games`}
+        </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((g) => <GameCard key={g.slug} game={g} />)}
         </div>

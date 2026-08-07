@@ -7,7 +7,7 @@ import { EMOJI_PUZZLES } from "@/data/extra-games";
 
 export const Route = createFileRoute("/games/emoji-movie-decoder")({
   loader: () => loadGamePage("emoji-movie-decoder"),
-  head: gameHead("emoji-movie-decoder", { title: 'Emoji Movie Decoder — Guess the Film | OMG Games', description: 'Decode movies from emoji clues.' }),
+  head: gameHead("emoji-movie-decoder", { title: 'Emoji Movie Decoder — Guess the Film | OMG Games', description: 'Decode a string of emoji into the movie it represents. 10 multiple-choice rounds, streaks and high scores — free in your browser, no signup.' }),
   component: Page,
 });
 
