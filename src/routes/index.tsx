@@ -117,13 +117,14 @@ function Home() {
           )}
           <h1 className="mt-5 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl">
             <span className="text-gradient-chaos">{hero?.title ?? settings.site_name ?? "OMG Games"}</span>
-            {hero?.subtitle && (
-              <>
-                <br />
-                <span className="text-foreground">{hero.subtitle}</span>
-              </>
-            )}
+            <>
+              <br />
+              <span className="text-foreground">
+                {hero?.subtitle ?? "AI-Powered Free Browser Games"}
+              </span>
+            </>
           </h1>
+
           {hero?.body && (
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">{hero.body}</p>
           )}
