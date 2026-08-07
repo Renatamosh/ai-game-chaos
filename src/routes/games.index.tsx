@@ -112,6 +112,9 @@ function GamesIndex() {
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-4 py-10">
+        <h2 className="mb-6 text-2xl font-bold">
+          {cat === "All" ? "Every OMG game" : `${cat} games`}
+        </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((g) => <GameCard key={g.slug} game={g} />)}
         </div>
