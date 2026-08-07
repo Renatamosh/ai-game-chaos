@@ -130,7 +130,7 @@ function Home() {
           {hero?.image_url && (
             <img
               src={hero.image_url}
-              alt={hero.title || "Hero"}
+              alt={hero.title ? `${hero.title} — OMG Games browser games` : "Colourful OMG Games browser game collage"}
               className="mx-auto mt-8 w-full max-w-3xl rounded-3xl border border-border object-cover shadow-glow"
             />
           )}
