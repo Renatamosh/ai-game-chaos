@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchGames, fetchSiteSettings, fetchSections, getSection } from "@/lib/cms";
+import { InlineEditor } from "@/components/InlineEditor";
 
 export function SiteHeader() {
   const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: fetchSiteSettings });
