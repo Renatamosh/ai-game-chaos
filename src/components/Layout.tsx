@@ -85,6 +85,7 @@ export function PageShell({ children }: { children: ReactNode }) {
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <InlineEditor />
     </div>
   );
 }
