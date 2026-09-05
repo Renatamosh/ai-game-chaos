@@ -168,12 +168,6 @@ function AuthScreen() {
             {busy ? "…" : mode === "signup" ? "Sign up" : "Sign in"}
           </Button>
         </form>
-        <button
-          className="mt-4 text-sm text-primary hover:underline"
-          onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
-        >
-          {mode === "signup" ? "Have an account? Sign in" : "Need an account? Sign up"}
-        </button>
       </div>
     </Shell>
   );
