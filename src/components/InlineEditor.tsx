@@ -280,18 +280,174 @@ export function InlineEditor() {
     }
   }
 
+  // ---- Click-to-edit mode ----
+  const [pickMode, setPickMode] = useState(false);
+  const [target, setTarget] = useState<{
+    groupId: string;
+    field: FieldDef;
+    value: string;
+    x: number;
+    y: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (pickMode && !groups) void load();
+  }, [pickMode, groups, load]);
+
+  useEffect(() => {
+    if (!pickMode) return;
+    document.body.style.cursor = "crosshair";
+    const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+
+    const findMatch = (el: HTMLElement) => {
+      const all = (groups ?? []).flatMap((g) =>
+        g.fields.map((f) => ({ groupId: g.id, field: f, value: (draft[g.id]?.[f.key] ?? g.values[f.key] ?? "") })),
+      ).filter((x) => norm(x.value).length > 1);
+      let node: HTMLElement | null = el;
+      for (let i = 0; i < 6 && node; i++) {
+        const text = norm(node.innerText ?? node.textContent ?? "");
+        if (text) {
+          const exact = all.find((x) => norm(x.value) === text);
+          if (exact) return exact;
+          const partial = all.find((x) => text.includes(norm(x.value)) && norm(x.value).length > text.length * 0.5);
+          if (partial) return partial;
+        }
+        node = node.parentElement;
+      }
+      return null;
+    };
+
+    const onOver = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      document.querySelectorAll("[data-omg-hover]").forEach((n) => {
+        (n as HTMLElement).style.outline = "";
+        n.removeAttribute("data-omg-hover");
+      });
+      if (el.closest("[data-omg-editor]")) return;
+      const m = findMatch(el);
+      if (!m) return;
+      let node: HTMLElement | null = el;
+      for (let i = 0; i < 6 && node; i++) {
+        if (norm(node.innerText ?? "").includes(norm(m.value))) break;
+        node = node.parentElement;
+      }
+      if (node) {
+        node.setAttribute("data-omg-hover", "1");
+        node.style.outline = "2px dashed hsl(var(--primary))";
+      }
+    };
+
+    const onClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.closest("[data-omg-editor]")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const m = findMatch(el);
+      if (!m) {
+        toast.error("That text isn't editable yet — use “Edit page” for the full list.");
+        return;
+      }
+      setTarget({ ...m, x: e.clientX, y: e.clientY });
+    };
+
+    document.addEventListener("mouseover", onOver, true);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.body.style.cursor = "";
+      document.removeEventListener("mouseover", onOver, true);
+      document.removeEventListener("click", onClick, true);
+      document.querySelectorAll("[data-omg-hover]").forEach((n) => {
+        (n as HTMLElement).style.outline = "";
+        n.removeAttribute("data-omg-hover");
+      });
+    };
+  }, [pickMode, groups, draft]);
+
+  async function saveOne() {
+    if (!target) return;
+    const group = (groups ?? []).find((g) => g.id === target.groupId);
+    if (!group) return;
+    setSaving(true);
+    try {
+      await group.save({ ...group.values, ...(draft[group.id] ?? {}), [target.field.key]: target.value });
+      await queryClient.invalidateQueries();
+      await router.invalidate();
+      toast.success("Saved.");
+      setTarget(null);
+      await load();
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (!isAdmin || pathname.startsWith("/admin")) return null;
 
   return (
     <>
       {!open && (
-        <button
-          onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-50 rounded-full bg-gradient-chaos px-5 py-3 text-sm font-bold text-primary-foreground shadow-glow"
-        >
-          ✏️ Edit page
-        </button>
+        <div data-omg-editor className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
+          <button
+            onClick={() => {
+              setPickMode((p) => !p);
+              setTarget(null);
+            }}
+            title={pickMode ? "Stop editing text" : "Click any text to edit it"}
+            aria-label="Edit text on the page"
+            className={`h-12 w-12 rounded-full border border-border text-lg font-black shadow-glow ${
+              pickMode ? "bg-primary text-primary-foreground" : "bg-card text-foreground"
+            }`}
+          >
+            T
+          </button>
+          <button
+            onClick={() => {
+              setPickMode(false);
+              setOpen(true);
+            }}
+            className="rounded-full bg-gradient-chaos px-5 py-3 text-sm font-bold text-primary-foreground shadow-glow"
+          >
+            ✏️ Edit page
+          </button>
+        </div>
       )}
+      {pickMode && !open && (
+        <div
+          data-omg-editor
+          className="fixed bottom-20 right-5 z-50 max-w-xs rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground shadow-xl"
+        >
+          {groups === null ? "Loading editable text…" : "Click any highlighted text to edit it."}
+        </div>
+      )}
+      {target && (
+        <div
+          data-omg-editor
+          className="fixed z-[60] w-80 rounded-xl border border-border bg-card p-3 shadow-xl"
+          style={{
+            left: Math.min(Math.max(target.x - 160, 12), (typeof window !== "undefined" ? window.innerWidth : 1200) - 332),
+            top: Math.min(target.y + 16, (typeof window !== "undefined" ? window.innerHeight : 800) - 220),
+          }}
+        >
+          <Label className="text-xs text-muted-foreground">{target.field.label}</Label>
+          <Textarea
+            autoFocus
+            rows={target.field.kind === "long" ? 6 : 2}
+            className="mt-1"
+            value={target.value}
+            onChange={(e) => setTarget((t) => (t ? { ...t, value: e.target.value } : t))}
+          />
+          <div className="mt-2 flex justify-end gap-2">
+            <Button size="sm" variant="outline" onClick={() => setTarget(null)}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={saveOne} disabled={saving}>
+              {saving ? "Saving…" : "Save"}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {open && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <button
