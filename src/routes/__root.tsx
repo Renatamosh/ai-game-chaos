@@ -80,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "OMG Games — Instant Fun, AI-Powered Browser Games" },
       { name: "description", content: "Play free online party games, AI story adventures, would you rather, and daily challenges. No installs — just instant browser games you can share." },
       { name: "author", content: "OMG Games" },
+      { name: "google-site-verification", content: "Q-26Sg_faQSGQpBV3Xo1M9hE9b4XlVGrG5Rby7Ypyd4" },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
       { name: "theme-color", content: "#0f0f14" },
       { property: "og:site_name", content: "OMG Games" },
