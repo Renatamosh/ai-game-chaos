@@ -135,7 +135,23 @@ function AuthScreen() {
   return (
     <Shell>
       <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-border bg-card p-6">
-        <h1 className="text-2xl font-extrabold">{mode === "signup" ? "Create admin" : "Admin sign in"}</h1>
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+          <button
+            type="button"
+            onClick={() => setMode("signin")}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold ${mode === "signin" ? "bg-background shadow" : "text-muted-foreground"}`}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("signup")}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold ${mode === "signup" ? "bg-background shadow" : "text-muted-foreground"}`}
+          >
+            Create account
+          </button>
+        </div>
+        <h1 className="text-2xl font-extrabold">{mode === "signup" ? "Create admin account" : "Admin sign in"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           The first account to sign up becomes the site admin automatically.
         </p>
