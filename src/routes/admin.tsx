@@ -157,7 +157,7 @@ function AuthScreen() {
         </p>
         <form className="mt-6 space-y-3" onSubmit={submit}>
           <div>
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">Emfail</Label>
             <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div>
