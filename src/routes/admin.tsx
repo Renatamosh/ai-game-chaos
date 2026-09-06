@@ -108,10 +108,14 @@ function AuthScreen() {
   const [email, setEmail] = useState("");
   const [pwd, setPwd] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setError(null);
+    setNotice(null);
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const auth = (supabase as any).auth;
@@ -119,14 +123,26 @@ function AuthScreen() {
         const redirectTo = `${window.location.origin}/admin`;
         const { error } = await auth.signUp({ email, password: pwd, options: { emailRedirectTo: redirectTo } });
         if (error) throw error;
-        toast.success("Signed up. The first user is auto-admin.");
+        setNotice("Account created. Check your email for the confirmation link, then sign in.");
+        toast.success("Account created. Check your email to confirm it.");
       } else {
         const { error } = await auth.signInWithPassword({ email, password: pwd });
         if (error) throw error;
         toast.success("Signed in.");
       }
     } catch (err) {
-      toast.error((err as Error).message);
+      const raw = (err as Error).message || "Something went wrong.";
+      const friendly = /invalid login credentials/i.test(raw)
+        ? "That email and password don't match an account. Check them, or create an account."
+        : /weak|pwned|known to be weak/i.test(raw)
+          ? "That password is too common. Pick a longer, less obvious one."
+          : /already registered|user already/i.test(raw)
+            ? "An account with that email already exists — switch to Sign in."
+            : /email not confirmed/i.test(raw)
+              ? "Confirm your email first — check your inbox for the link."
+              : raw;
+      setError(friendly);
+      toast.error(friendly);
     } finally {
       setBusy(false);
     }
@@ -157,13 +173,23 @@ function AuthScreen() {
         </p>
         <form className="mt-6 space-y-3" onSubmit={submit}>
           <div>
-            <Label htmlFor="email">Emfail</Label>
+            <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div>
             <Label htmlFor="pwd">Password</Label>
             <Input id="pwd" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} required minLength={6} />
           </div>
+          {error && (
+            <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm text-foreground">
+              {notice}
+            </p>
+          )}
           <Button type="submit" disabled={busy} className="w-full">
             {busy ? "…" : mode === "signup" ? "Sign up" : "Sign in"}
           </Button>
