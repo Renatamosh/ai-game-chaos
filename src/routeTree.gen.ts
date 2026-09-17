@@ -23,9 +23,13 @@ import { Route as GamesTwoTruthsAndALieRouteImport } from './routes/games.two-tr
 import { Route as GamesTruthOrChaosRouteImport } from './routes/games.truth-or-chaos'
 import { Route as GamesThisOrThatRouteImport } from './routes/games.this-or-that'
 import { Route as GamesRedFlagGreenFlagRouteImport } from './routes/games.red-flag-green-flag'
+import { Route as GamesParanoiaQuestionsRouteImport } from './routes/games.paranoia-questions'
 import { Route as GamesNeverHaveIEverRouteImport } from './routes/games.never-have-i-ever'
+import { Route as GamesMostLikelyToRouteImport } from './routes/games.most-likely-to'
+import { Route as GamesKissMarryKillRouteImport } from './routes/games.kiss-marry-kill'
 import { Route as GamesHotTakeRouletteRouteImport } from './routes/games.hot-take-roulette'
 import { Route as GamesGuessTheDecadeRouteImport } from './routes/games.guess-the-decade'
+import { Route as GamesFinishTheLyricRouteImport } from './routes/games.finish-the-lyric'
 import { Route as GamesEmojiMovieDecoderRouteImport } from './routes/games.emoji-movie-decoder'
 import { Route as GamesDailyChallengeRouteImport } from './routes/games.daily-challenge'
 import { Route as GamesAiGameMasterRouteImport } from './routes/games.ai-game-master'
@@ -104,9 +108,24 @@ const GamesRedFlagGreenFlagRoute = GamesRedFlagGreenFlagRouteImport.update({
   path: '/games/red-flag-green-flag',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesParanoiaQuestionsRoute = GamesParanoiaQuestionsRouteImport.update({
+  id: '/games/paranoia-questions',
+  path: '/games/paranoia-questions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamesNeverHaveIEverRoute = GamesNeverHaveIEverRouteImport.update({
   id: '/games/never-have-i-ever',
   path: '/games/never-have-i-ever',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesMostLikelyToRoute = GamesMostLikelyToRouteImport.update({
+  id: '/games/most-likely-to',
+  path: '/games/most-likely-to',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesKissMarryKillRoute = GamesKissMarryKillRouteImport.update({
+  id: '/games/kiss-marry-kill',
+  path: '/games/kiss-marry-kill',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesHotTakeRouletteRoute = GamesHotTakeRouletteRouteImport.update({
@@ -117,6 +136,11 @@ const GamesHotTakeRouletteRoute = GamesHotTakeRouletteRouteImport.update({
 const GamesGuessTheDecadeRoute = GamesGuessTheDecadeRouteImport.update({
   id: '/games/guess-the-decade',
   path: '/games/guess-the-decade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesFinishTheLyricRoute = GamesFinishTheLyricRouteImport.update({
+  id: '/games/finish-the-lyric',
+  path: '/games/finish-the-lyric',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesEmojiMovieDecoderRoute = GamesEmojiMovieDecoderRouteImport.update({
@@ -167,9 +191,13 @@ export interface FileRoutesByFullPath {
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
+  '/games/finish-the-lyric': typeof GamesFinishTheLyricRoute
   '/games/guess-the-decade': typeof GamesGuessTheDecadeRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
+  '/games/kiss-marry-kill': typeof GamesKissMarryKillRoute
+  '/games/most-likely-to': typeof GamesMostLikelyToRoute
   '/games/never-have-i-ever': typeof GamesNeverHaveIEverRoute
+  '/games/paranoia-questions': typeof GamesParanoiaQuestionsRoute
   '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
   '/games/this-or-that': typeof GamesThisOrThatRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
@@ -193,9 +221,13 @@ export interface FileRoutesByTo {
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
+  '/games/finish-the-lyric': typeof GamesFinishTheLyricRoute
   '/games/guess-the-decade': typeof GamesGuessTheDecadeRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
+  '/games/kiss-marry-kill': typeof GamesKissMarryKillRoute
+  '/games/most-likely-to': typeof GamesMostLikelyToRoute
   '/games/never-have-i-ever': typeof GamesNeverHaveIEverRoute
+  '/games/paranoia-questions': typeof GamesParanoiaQuestionsRoute
   '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
   '/games/this-or-that': typeof GamesThisOrThatRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
@@ -220,9 +252,13 @@ export interface FileRoutesById {
   '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
+  '/games/finish-the-lyric': typeof GamesFinishTheLyricRoute
   '/games/guess-the-decade': typeof GamesGuessTheDecadeRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
+  '/games/kiss-marry-kill': typeof GamesKissMarryKillRoute
+  '/games/most-likely-to': typeof GamesMostLikelyToRoute
   '/games/never-have-i-ever': typeof GamesNeverHaveIEverRoute
+  '/games/paranoia-questions': typeof GamesParanoiaQuestionsRoute
   '/games/red-flag-green-flag': typeof GamesRedFlagGreenFlagRoute
   '/games/this-or-that': typeof GamesThisOrThatRoute
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
@@ -248,9 +284,13 @@ export interface FileRouteTypes {
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
+    | '/games/finish-the-lyric'
     | '/games/guess-the-decade'
     | '/games/hot-take-roulette'
+    | '/games/kiss-marry-kill'
+    | '/games/most-likely-to'
     | '/games/never-have-i-ever'
+    | '/games/paranoia-questions'
     | '/games/red-flag-green-flag'
     | '/games/this-or-that'
     | '/games/truth-or-chaos'
@@ -274,9 +314,13 @@ export interface FileRouteTypes {
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
+    | '/games/finish-the-lyric'
     | '/games/guess-the-decade'
     | '/games/hot-take-roulette'
+    | '/games/kiss-marry-kill'
+    | '/games/most-likely-to'
     | '/games/never-have-i-ever'
+    | '/games/paranoia-questions'
     | '/games/red-flag-green-flag'
     | '/games/this-or-that'
     | '/games/truth-or-chaos'
@@ -300,9 +344,13 @@ export interface FileRouteTypes {
     | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
+    | '/games/finish-the-lyric'
     | '/games/guess-the-decade'
     | '/games/hot-take-roulette'
+    | '/games/kiss-marry-kill'
+    | '/games/most-likely-to'
     | '/games/never-have-i-ever'
+    | '/games/paranoia-questions'
     | '/games/red-flag-green-flag'
     | '/games/this-or-that'
     | '/games/truth-or-chaos'
@@ -327,9 +375,13 @@ export interface RootRouteChildren {
   GamesAiGameMasterRoute: typeof GamesAiGameMasterRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
   GamesEmojiMovieDecoderRoute: typeof GamesEmojiMovieDecoderRoute
+  GamesFinishTheLyricRoute: typeof GamesFinishTheLyricRoute
   GamesGuessTheDecadeRoute: typeof GamesGuessTheDecadeRoute
   GamesHotTakeRouletteRoute: typeof GamesHotTakeRouletteRoute
+  GamesKissMarryKillRoute: typeof GamesKissMarryKillRoute
+  GamesMostLikelyToRoute: typeof GamesMostLikelyToRoute
   GamesNeverHaveIEverRoute: typeof GamesNeverHaveIEverRoute
+  GamesParanoiaQuestionsRoute: typeof GamesParanoiaQuestionsRoute
   GamesRedFlagGreenFlagRoute: typeof GamesRedFlagGreenFlagRoute
   GamesThisOrThatRoute: typeof GamesThisOrThatRoute
   GamesTruthOrChaosRoute: typeof GamesTruthOrChaosRoute
@@ -442,11 +494,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesRedFlagGreenFlagRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/paranoia-questions': {
+      id: '/games/paranoia-questions'
+      path: '/games/paranoia-questions'
+      fullPath: '/games/paranoia-questions'
+      preLoaderRoute: typeof GamesParanoiaQuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/never-have-i-ever': {
       id: '/games/never-have-i-ever'
       path: '/games/never-have-i-ever'
       fullPath: '/games/never-have-i-ever'
       preLoaderRoute: typeof GamesNeverHaveIEverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/most-likely-to': {
+      id: '/games/most-likely-to'
+      path: '/games/most-likely-to'
+      fullPath: '/games/most-likely-to'
+      preLoaderRoute: typeof GamesMostLikelyToRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/kiss-marry-kill': {
+      id: '/games/kiss-marry-kill'
+      path: '/games/kiss-marry-kill'
+      fullPath: '/games/kiss-marry-kill'
+      preLoaderRoute: typeof GamesKissMarryKillRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/hot-take-roulette': {
@@ -461,6 +534,13 @@ declare module '@tanstack/react-router' {
       path: '/games/guess-the-decade'
       fullPath: '/games/guess-the-decade'
       preLoaderRoute: typeof GamesGuessTheDecadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/finish-the-lyric': {
+      id: '/games/finish-the-lyric'
+      path: '/games/finish-the-lyric'
+      fullPath: '/games/finish-the-lyric'
+      preLoaderRoute: typeof GamesFinishTheLyricRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/emoji-movie-decoder': {
@@ -527,9 +607,13 @@ const rootRouteChildren: RootRouteChildren = {
   GamesAiGameMasterRoute: GamesAiGameMasterRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,
   GamesEmojiMovieDecoderRoute: GamesEmojiMovieDecoderRoute,
+  GamesFinishTheLyricRoute: GamesFinishTheLyricRoute,
   GamesGuessTheDecadeRoute: GamesGuessTheDecadeRoute,
   GamesHotTakeRouletteRoute: GamesHotTakeRouletteRoute,
+  GamesKissMarryKillRoute: GamesKissMarryKillRoute,
+  GamesMostLikelyToRoute: GamesMostLikelyToRoute,
   GamesNeverHaveIEverRoute: GamesNeverHaveIEverRoute,
+  GamesParanoiaQuestionsRoute: GamesParanoiaQuestionsRoute,
   GamesRedFlagGreenFlagRoute: GamesRedFlagGreenFlagRoute,
   GamesThisOrThatRoute: GamesThisOrThatRoute,
   GamesTruthOrChaosRoute: GamesTruthOrChaosRoute,
