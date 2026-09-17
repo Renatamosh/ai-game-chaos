@@ -142,6 +142,50 @@ export const GAMES: GameMeta[] = [
     emoji: "📻",
     keywords: ["guess the decade game", "decade trivia online", "pop culture quiz online"],
   },
+  {
+    slug: "paranoia-questions",
+    title: "Paranoia Questions",
+    tagline: "Whisper. Point. Panic.",
+    description:
+      "A free paranoia game questions generator with mild, spicy and unhinged modes. Whisper, answer, flip the coin.",
+    category: "Party",
+    time: "10 min+",
+    emoji: "👀",
+    keywords: ["paranoia game questions", "paranoia questions generator", "paranoia party game online"],
+  },
+  {
+    slug: "kiss-marry-kill",
+    title: "Kiss, Marry, Kill",
+    tagline: "Three things. Three fates.",
+    description:
+      "The kiss marry kill game online with random trios of everyday things. Assign all three roles, no dodging.",
+    category: "Party",
+    time: "2 min",
+    emoji: "💋",
+    keywords: ["kiss marry kill game", "kiss marry kill generator", "kiss marry kill online"],
+  },
+  {
+    slug: "finish-the-lyric",
+    title: "Finish the Lyric",
+    tagline: "One word missing. Don't choke.",
+    description:
+      "A free finish the lyric game — fill in the missing word from famous lines and build the longest streak.",
+    category: "Brain",
+    time: "3 min",
+    emoji: "🎤",
+    keywords: ["finish the lyric game", "finish the lyrics quiz online", "music lyric quiz"],
+  },
+  {
+    slug: "most-likely-to",
+    title: "Most Likely To",
+    tagline: "Read it. Point at someone.",
+    description:
+      "Play Most Likely To online free — endless who's-most-likely prompts for groups, no cards and no signup.",
+    category: "Party",
+    time: "5 min+",
+    emoji: "👉",
+    keywords: ["most likely to game online", "most likely to questions", "who is most likely to game"],
+  },
 ];
 
 export function getGame(slug: string): GameMeta | undefined {
