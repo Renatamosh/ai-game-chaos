@@ -42,6 +42,7 @@ export interface BlogPost {
   seo_title: string | null;
   seo_description: string | null;
   published: boolean;
+  image_url: string;
 }
 export interface PageSection {
   id: string;
