@@ -565,31 +565,84 @@ function GameContentRow({ c, onChange }: { c: GameContent; onChange: () => void 
   );
 }
 
+function slugify(s: string) {
+  return s
+    .toLowerCase()
+    .trim()
+    .replace(/['’"]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 70);
+}
+
 function BlogPanel() {
   const { data } = useQuery({ queryKey: ["blog-all"], queryFn: fetchAllBlogPosts });
   const invalidate = useInvalidator([["blog-all"]]);
   const [open, setOpen] = useState<string | null>(null);
+  const [draftTitle, setDraftTitle] = useState("");
   const [draftSlug, setDraftSlug] = useState("");
+  const [slugTouched, setSlugTouched] = useState(false);
 
   return (
     <div className="space-y-4">
       <Card>
-        <div className="flex items-end gap-3">
-          <Field label="New post slug"><Input value={draftSlug} onChange={(e) => setDraftSlug(e.target.value)} placeholder="my-post" /></Field>
+        <div className="text-sm font-bold">New post</div>
+        <div className="mt-3 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+          <Field label="Title">
+            <Input
+              value={draftTitle}
+              onChange={(e) => {
+                setDraftTitle(e.target.value);
+                if (!slugTouched) setDraftSlug(slugify(e.target.value));
+              }}
+              placeholder="10 party games that ruin friendships"
+            />
+          </Field>
+          <Field label="Slug (web address)">
+            <Input
+              value={draftSlug}
+              onChange={(e) => { setSlugTouched(true); setDraftSlug(slugify(e.target.value)); }}
+              placeholder="my-post"
+            />
+          </Field>
           <Button onClick={async () => {
-            if (!draftSlug) return;
-            await withToast("Created", () => upsertBlogPost({ slug: draftSlug, title: draftSlug, description: "", category: "general", body_markdown: "# " + draftSlug, read_time: "3 min", published_at: new Date().toISOString(), seo_title: null, seo_description: null, published: false }));
+            const slug = draftSlug || slugify(draftTitle);
+            if (!slug) return toast.error("Add a title first");
+            await withToast("Created as draft", () => upsertBlogPost({
+              slug,
+              title: draftTitle || slug,
+              description: "",
+              category: "general",
+              body_markdown: "",
+              read_time: "3 min read",
+              published_at: new Date().toISOString().slice(0, 10),
+              seo_title: null,
+              seo_description: null,
+              image_url: "",
+              published: false,
+            }));
+            setDraftTitle("");
             setDraftSlug("");
+            setSlugTouched(false);
             invalidate();
-          }}>Create</Button>
+          }}>Create draft</Button>
         </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          New posts start as drafts — they stay off the site until you switch them to Published.
+        </p>
       </Card>
       {(data ?? []).map((p) => (
         <Card key={p.id}>
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-lg font-bold">{p.title} <span className="text-sm text-muted-foreground">/{p.slug}</span></div>
-              <div className="text-sm text-muted-foreground">{p.description}</div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {p.image_url ? <img src={p.image_url} alt="" className="h-12 w-12 rounded-md object-cover" /> : null}
+              <div>
+                <div className="text-lg font-bold">
+                  {p.title} <span className="text-sm text-muted-foreground">/{p.slug}</span>
+                  {!p.published && <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">Draft</span>}
+                </div>
+                <div className="text-sm text-muted-foreground">{p.description}</div>
+              </div>
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? "Close" : "Edit"}</Button>
@@ -603,21 +656,87 @@ function BlogPanel() {
   );
 }
 
+function CharCount({ value, min, max }: { value: string; min: number; max: number }) {
+  const n = value.length;
+  const ok = n >= min && n <= max;
+  return (
+    <span className={ok ? "text-xs text-muted-foreground" : "text-xs text-primary"}>
+      {n} characters (aim for {min}–{max})
+    </span>
+  );
+}
+
 function BlogEdit({ post, onSaved }: { post: BlogPost; onSaved: () => void }) {
   const [row, setRow] = useState<BlogPost>(post);
+  const metaTitle = row.seo_title || row.title;
+  const metaDesc = row.seo_description || row.description;
+
   return (
-    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-      <Field label="Title"><Input value={row.title} onChange={(e) => setRow({ ...row, title: e.target.value })} /></Field>
-      <Field label="Slug (URL)"><Input value={row.slug} onChange={(e) => setRow({ ...row, slug: e.target.value })} /></Field>
-      <Field label="Category"><Input value={row.category} onChange={(e) => setRow({ ...row, category: e.target.value })} /></Field>
-      <Field label="Read time"><Input value={row.read_time} onChange={(e) => setRow({ ...row, read_time: e.target.value })} /></Field>
-      <Field label="Published at (ISO)"><Input value={row.published_at} onChange={(e) => setRow({ ...row, published_at: e.target.value })} /></Field>
-      <Field label="SEO title"><Input value={row.seo_title ?? ""} onChange={(e) => setRow({ ...row, seo_title: e.target.value })} /></Field>
-      <div className="sm:col-span-2"><Field label="Description"><Textarea rows={2} value={row.description} onChange={(e) => setRow({ ...row, description: e.target.value })} /></Field></div>
-      <div className="sm:col-span-2"><Field label="SEO description"><Textarea rows={2} value={row.seo_description ?? ""} onChange={(e) => setRow({ ...row, seo_description: e.target.value })} /></Field></div>
-      <div className="sm:col-span-2"><Field label="Body (markdown)"><Textarea rows={16} value={row.body_markdown} onChange={(e) => setRow({ ...row, body_markdown: e.target.value })} className="font-mono text-sm" /></Field></div>
-      <Field label="Published"><input type="checkbox" checked={row.published} onChange={(e) => setRow({ ...row, published: e.target.checked })} /></Field>
-      <div className="sm:col-span-2"><Button onClick={async () => { await withToast("Saved", () => upsertBlogPost(row)); onSaved(); }}>Save post</Button></div>
+    <div className="mt-4 space-y-6">
+      <section className="space-y-3">
+        <div className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Basics</div>
+        <Field label="Main title (shown as the page's H1)">
+          <Input value={row.title} onChange={(e) => setRow({ ...row, title: e.target.value })} />
+        </Field>
+        <Field label="Short summary (shown under the title)">
+          <Textarea rows={2} value={row.description} onChange={(e) => setRow({ ...row, description: e.target.value })} />
+        </Field>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field label="Slug (web address)"><Input value={row.slug} onChange={(e) => setRow({ ...row, slug: slugify(e.target.value) })} /></Field>
+          <Field label="Category"><Input value={row.category} onChange={(e) => setRow({ ...row, category: e.target.value })} /></Field>
+          <Field label="Read time"><Input value={row.read_time} onChange={(e) => setRow({ ...row, read_time: e.target.value })} /></Field>
+        </div>
+        <p className="text-xs text-muted-foreground">Live at /blog/{row.slug || "…"}</p>
+      </section>
+
+      <section className="space-y-2">
+        <div className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Cover image</div>
+        <MediaPicker value={row.image_url} onChange={(url) => setRow({ ...row, image_url: url })} label="Cover image" />
+        <p className="text-xs text-muted-foreground">Shown at the top of the post and used as the sharing picture.</p>
+      </section>
+
+      <section>
+        <div className="mb-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">Content</div>
+        <MarkdownEditor value={row.body_markdown} onChange={(v) => setRow({ ...row, body_markdown: v })} label="Post text" />
+      </section>
+
+      <section className="space-y-3">
+        <div className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Search engines</div>
+        <Field label="Meta title (leave empty to reuse the main title)">
+          <Input value={row.seo_title ?? ""} onChange={(e) => setRow({ ...row, seo_title: e.target.value || null })} />
+        </Field>
+        <CharCount value={metaTitle} min={30} max={60} />
+        <Field label="Meta description (leave empty to reuse the summary)">
+          <Textarea rows={2} value={row.seo_description ?? ""} onChange={(e) => setRow({ ...row, seo_description: e.target.value || null })} />
+        </Field>
+        <CharCount value={metaDesc} min={70} max={160} />
+        <div className="rounded-xl border border-border bg-background/40 p-3">
+          <div className="text-xs text-muted-foreground">omg-games.com/blog/{row.slug}</div>
+          <div className="truncate text-base text-primary">{metaTitle} | OMG Games</div>
+          <div className="line-clamp-2 text-sm text-muted-foreground">{metaDesc}</div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <div className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Publishing</div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Publish date (YYYY-MM-DD)">
+            <Input value={row.published_at} onChange={(e) => setRow({ ...row, published_at: e.target.value })} />
+          </Field>
+          <Field label="Published (visible on the site)">
+            <label className="flex h-10 items-center gap-2 text-sm">
+              <input type="checkbox" checked={row.published} onChange={(e) => setRow({ ...row, published: e.target.checked })} />
+              {row.published ? "Live" : "Draft"}
+            </label>
+          </Field>
+        </div>
+      </section>
+
+      <Button onClick={async () => {
+        if (!row.slug) return toast.error("A slug is required");
+        await withToast("Saved", () => upsertBlogPost(row));
+        onSaved();
+      }}>Save post</Button>
     </div>
   );
 }
