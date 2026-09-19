@@ -44,6 +44,7 @@ export const Route = createFileRoute("/blog/$slug")({
                     description: post.description,
                     datePublished: post.published_at,
                     dateModified: post.published_at,
+                    ...(post.image_url && /^https?:\/\//.test(post.image_url) ? { image: post.image_url } : {}),
                     mainEntityOfPage: url,
                     url,
                     articleSection: post.category,
