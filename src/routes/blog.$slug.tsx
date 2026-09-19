@@ -12,9 +12,10 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   head: ({ loaderData, params }) => {
     const post = loaderData?.post;
-    const title = post ? `${post.seo_title ?? post.title} | OMG Games` : "OMG Games Blog";
-    const desc = post?.seo_description ?? post?.description ?? "Read the OMG Games blog.";
+    const title = post ? `${post.seo_title || post.title} | OMG Games` : "OMG Games Blog";
+    const desc = post?.seo_description || post?.description || "Read the OMG Games blog.";
     const url = `https://omg-games.com/blog/${params.slug}`;
+    const image = post?.image_url && /^https?:\/\//.test(post.image_url) ? post.image_url : null;
     return {
       meta: [
         { title },
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:description", content: desc },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
         ...(post?.published_at ? [{ property: "article:published_time", content: post.published_at }] : []),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: post?.title ?? title },
@@ -42,6 +44,7 @@ export const Route = createFileRoute("/blog/$slug")({
                     description: post.description,
                     datePublished: post.published_at,
                     dateModified: post.published_at,
+                    ...(post.image_url && /^https?:\/\//.test(post.image_url) ? { image: post.image_url } : {}),
                     mainEntityOfPage: url,
                     url,
                     articleSection: post.category,
@@ -92,6 +95,13 @@ function PostPage() {
   return (
     <PageShell>
       <article className="mx-auto max-w-3xl px-4 pt-16">
+        {post.image_url && (
+          <img
+            src={post.image_url}
+            alt={post.title}
+            className="mb-6 aspect-video w-full rounded-2xl border border-border object-cover"
+          />
+        )}
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="rounded-full border border-border bg-secondary px-2 py-0.5 capitalize">
             {post.category.replace("-", " ")}
