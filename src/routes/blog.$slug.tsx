@@ -95,6 +95,13 @@ function PostPage() {
   return (
     <PageShell>
       <article className="mx-auto max-w-3xl px-4 pt-16">
+        {post.image_url && (
+          <img
+            src={post.image_url}
+            alt={post.title}
+            className="mb-6 aspect-video w-full rounded-2xl border border-border object-cover"
+          />
+        )}
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="rounded-full border border-border bg-secondary px-2 py-0.5 capitalize">
             {post.category.replace("-", " ")}
