@@ -12,9 +12,10 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   head: ({ loaderData, params }) => {
     const post = loaderData?.post;
-    const title = post ? `${post.seo_title ?? post.title} | OMG Games` : "OMG Games Blog";
-    const desc = post?.seo_description ?? post?.description ?? "Read the OMG Games blog.";
+    const title = post ? `${post.seo_title || post.title} | OMG Games` : "OMG Games Blog";
+    const desc = post?.seo_description || post?.description || "Read the OMG Games blog.";
     const url = `https://omg-games.com/blog/${params.slug}`;
+    const image = post?.image_url && /^https?:\/\//.test(post.image_url) ? post.image_url : null;
     return {
       meta: [
         { title },
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:description", content: desc },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
+        ...(image ? [{ property: "og:image", content: image }, { name: "twitter:image", content: image }] : []),
         ...(post?.published_at ? [{ property: "article:published_time", content: post.published_at }] : []),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: post?.title ?? title },
