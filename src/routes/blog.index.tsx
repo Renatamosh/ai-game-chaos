@@ -76,6 +76,9 @@ function BlogIndex() {
                 params={{ slug: p.slug }}
                 className="card-tilt block rounded-2xl border border-border bg-card p-5"
               >
+                {p.image_url && (
+                  <img src={p.image_url} alt={p.title} className="mb-3 aspect-video w-full rounded-xl object-cover" />
+                )}
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="rounded-full border border-border bg-secondary px-2 py-0.5 capitalize">
                     {p.category.replace("-", " ")}
