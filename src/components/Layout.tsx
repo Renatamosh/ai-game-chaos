@@ -70,7 +70,6 @@ export function SiteFooter() {
             <li><Link to="/games" className="hover:text-primary">All games</Link></li>
             <li><Link to="/" className="hover:text-primary">Home</Link></li>
             <li><Link to="/domain-for-sale" className="hover:text-primary">This domain is for sale</Link></li>
-            <li><a href="/admin" className="hover:text-primary opacity-60">Admin</a></li>
           </ul>
         </div>
       </div>

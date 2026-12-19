@@ -20,7 +20,7 @@ export const Route = createFileRoute("/games/ai-game-master")({
     <PageShell>
       <div className="mx-auto max-w-xl p-12 text-center">
         <h1 className="text-2xl font-bold">Something broke</h1>
-        <p className="mt-2 text-muted-foreground">{error.message}</p>
+        <p className="mt-2 text-muted-foreground">{error instanceof Error ? error.message : "Something went wrong."}</p>
       </div>
     </PageShell>
   ),

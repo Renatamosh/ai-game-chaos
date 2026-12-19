@@ -51,12 +51,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { isAdminRole } from "@/lib/admin-access";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Admin — OMG Games" },
-      { name: "robots", content: "noindex,nofollow" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AdminPage,
@@ -85,7 +86,7 @@ function AdminPage() {
 
   if (session === undefined) return <Shell><div className="p-8 text-muted-foreground">Loading…</div></Shell>;
   if (!session) return <AuthScreen />;
-  return <Dashboard />;
+  return <Dashboard key={(session as { user: { id: string } }).user.id} userId={(session as { user: { id: string } }).user.id} />;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -200,14 +201,28 @@ function AuthScreen() {
   );
 }
 
-function Dashboard() {
+function Dashboard({ userId }: { userId: string }) {
   const [tab, setTab] = useState<Tab>("sections");
-  const { data: role } = useQuery({ queryKey: ["my-role"], queryFn: getMyRole });
+  const { data: role, isPending, isError } = useQuery({ queryKey: ["my-role", userId], queryFn: getMyRole, staleTime: 0 });
+  const queryClient = useQueryClient();
 
   async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (supabase as any).auth.signOut();
   }
+
+  if (isPending) return <Shell><div className="p-8 text-muted-foreground">Checking admin access…</div></Shell>;
+  if (isError || !isAdminRole(role)) return (
+    <Shell>
+      <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-border bg-card p-6">
+        <h1 className="text-2xl font-extrabold">Admin access required</h1>
+        <p className="mt-2 text-sm text-muted-foreground">This account cannot access the administration area. Sign in with an admin account.</p>
+        <Button className="mt-4" variant="outline" onClick={signOut}>Sign out</Button>
+      </div>
+    </Shell>
+  );
 
   return (
     <Shell>

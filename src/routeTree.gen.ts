@@ -9,53 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
-import { Route as DomainForSaleRouteImport } from './routes/domain-for-sale'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as GamesIndexRouteImport } from './routes/games.index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as DomainForSaleRouteImport } from './routes/domain-for-sale'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
-import { Route as GamesWouldYouRatherRouteImport } from './routes/games.would-you-rather'
-import { Route as GamesVibeCheckRouteImport } from './routes/games.vibe-check'
-import { Route as GamesTwoTruthsAndALieRouteImport } from './routes/games.two-truths-and-a-lie'
-import { Route as GamesTruthOrChaosRouteImport } from './routes/games.truth-or-chaos'
-import { Route as GamesThisOrThatRouteImport } from './routes/games.this-or-that'
-import { Route as GamesRedFlagGreenFlagRouteImport } from './routes/games.red-flag-green-flag'
-import { Route as GamesParanoiaQuestionsRouteImport } from './routes/games.paranoia-questions'
-import { Route as GamesNeverHaveIEverRouteImport } from './routes/games.never-have-i-ever'
-import { Route as GamesMostLikelyToRouteImport } from './routes/games.most-likely-to'
-import { Route as GamesKissMarryKillRouteImport } from './routes/games.kiss-marry-kill'
-import { Route as GamesHotTakeRouletteRouteImport } from './routes/games.hot-take-roulette'
-import { Route as GamesGuessTheDecadeRouteImport } from './routes/games.guess-the-decade'
-import { Route as GamesFinishTheLyricRouteImport } from './routes/games.finish-the-lyric'
-import { Route as GamesEmojiMovieDecoderRouteImport } from './routes/games.emoji-movie-decoder'
-import { Route as GamesDailyChallengeRouteImport } from './routes/games.daily-challenge'
-import { Route as GamesAiGameMasterRouteImport } from './routes/games.ai-game-master'
-import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
+import { Route as GamesIndexRouteImport } from './routes/games.index'
+import { Route as GamesAiGameMasterRouteImport } from './routes/games.ai-game-master'
+import { Route as GamesDailyChallengeRouteImport } from './routes/games.daily-challenge'
+import { Route as GamesEmojiMovieDecoderRouteImport } from './routes/games.emoji-movie-decoder'
+import { Route as GamesFinishTheLyricRouteImport } from './routes/games.finish-the-lyric'
+import { Route as GamesGuessTheDecadeRouteImport } from './routes/games.guess-the-decade'
+import { Route as GamesHotTakeRouletteRouteImport } from './routes/games.hot-take-roulette'
+import { Route as GamesKissMarryKillRouteImport } from './routes/games.kiss-marry-kill'
+import { Route as GamesMostLikelyToRouteImport } from './routes/games.most-likely-to'
+import { Route as GamesNeverHaveIEverRouteImport } from './routes/games.never-have-i-ever'
+import { Route as GamesParanoiaQuestionsRouteImport } from './routes/games.paranoia-questions'
+import { Route as GamesRedFlagGreenFlagRouteImport } from './routes/games.red-flag-green-flag'
+import { Route as GamesThisOrThatRouteImport } from './routes/games.this-or-that'
+import { Route as GamesTruthOrChaosRouteImport } from './routes/games.truth-or-chaos'
+import { Route as GamesTwoTruthsAndALieRouteImport } from './routes/games.two-truths-and-a-lie'
+import { Route as GamesVibeCheckRouteImport } from './routes/games.vibe-check'
+import { Route as GamesWouldYouRatherRouteImport } from './routes/games.would-you-rather'
 import { Route as ClustersSlugIndexRouteImport } from './routes/clusters.$slug.index'
 import { Route as ClustersSlugPageRouteImport } from './routes/clusters.$slug.$page'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
-  id: '/llms.txt',
-  path: '/llms.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DomainForSaleRoute = DomainForSaleRouteImport.update({
-  id: '/domain-for-sale',
-  path: '/domain-for-sale',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -63,14 +48,24 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const DomainForSaleRoute = DomainForSaleRouteImport.update({
+  id: '/domain-for-sale',
+  path: '/domain-for-sale',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GamesIndexRoute = GamesIndexRouteImport.update({
-  id: '/games/',
-  path: '/games/',
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -78,84 +73,9 @@ const BlogIndexRoute = BlogIndexRouteImport.update({
   path: '/blog/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GamesWouldYouRatherRoute = GamesWouldYouRatherRouteImport.update({
-  id: '/games/would-you-rather',
-  path: '/games/would-you-rather',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesVibeCheckRoute = GamesVibeCheckRouteImport.update({
-  id: '/games/vibe-check',
-  path: '/games/vibe-check',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesTwoTruthsAndALieRoute = GamesTwoTruthsAndALieRouteImport.update({
-  id: '/games/two-truths-and-a-lie',
-  path: '/games/two-truths-and-a-lie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesTruthOrChaosRoute = GamesTruthOrChaosRouteImport.update({
-  id: '/games/truth-or-chaos',
-  path: '/games/truth-or-chaos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesThisOrThatRoute = GamesThisOrThatRouteImport.update({
-  id: '/games/this-or-that',
-  path: '/games/this-or-that',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesRedFlagGreenFlagRoute = GamesRedFlagGreenFlagRouteImport.update({
-  id: '/games/red-flag-green-flag',
-  path: '/games/red-flag-green-flag',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesParanoiaQuestionsRoute = GamesParanoiaQuestionsRouteImport.update({
-  id: '/games/paranoia-questions',
-  path: '/games/paranoia-questions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesNeverHaveIEverRoute = GamesNeverHaveIEverRouteImport.update({
-  id: '/games/never-have-i-ever',
-  path: '/games/never-have-i-ever',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesMostLikelyToRoute = GamesMostLikelyToRouteImport.update({
-  id: '/games/most-likely-to',
-  path: '/games/most-likely-to',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesKissMarryKillRoute = GamesKissMarryKillRouteImport.update({
-  id: '/games/kiss-marry-kill',
-  path: '/games/kiss-marry-kill',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesHotTakeRouletteRoute = GamesHotTakeRouletteRouteImport.update({
-  id: '/games/hot-take-roulette',
-  path: '/games/hot-take-roulette',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesGuessTheDecadeRoute = GamesGuessTheDecadeRouteImport.update({
-  id: '/games/guess-the-decade',
-  path: '/games/guess-the-decade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesFinishTheLyricRoute = GamesFinishTheLyricRouteImport.update({
-  id: '/games/finish-the-lyric',
-  path: '/games/finish-the-lyric',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesEmojiMovieDecoderRoute = GamesEmojiMovieDecoderRouteImport.update({
-  id: '/games/emoji-movie-decoder',
-  path: '/games/emoji-movie-decoder',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesDailyChallengeRoute = GamesDailyChallengeRouteImport.update({
-  id: '/games/daily-challenge',
-  path: '/games/daily-challenge',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesAiGameMasterRoute = GamesAiGameMasterRouteImport.update({
-  id: '/games/ai-game-master',
-  path: '/games/ai-game-master',
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriesSlugRoute = CategoriesSlugRouteImport.update({
@@ -163,9 +83,89 @@ const CategoriesSlugRoute = CategoriesSlugRouteImport.update({
   path: '/categories/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/blog/$slug',
-  path: '/blog/$slug',
+const GamesIndexRoute = GamesIndexRouteImport.update({
+  id: '/games/',
+  path: '/games/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesAiGameMasterRoute = GamesAiGameMasterRouteImport.update({
+  id: '/games/ai-game-master',
+  path: '/games/ai-game-master',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesDailyChallengeRoute = GamesDailyChallengeRouteImport.update({
+  id: '/games/daily-challenge',
+  path: '/games/daily-challenge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesEmojiMovieDecoderRoute = GamesEmojiMovieDecoderRouteImport.update({
+  id: '/games/emoji-movie-decoder',
+  path: '/games/emoji-movie-decoder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesFinishTheLyricRoute = GamesFinishTheLyricRouteImport.update({
+  id: '/games/finish-the-lyric',
+  path: '/games/finish-the-lyric',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesGuessTheDecadeRoute = GamesGuessTheDecadeRouteImport.update({
+  id: '/games/guess-the-decade',
+  path: '/games/guess-the-decade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesHotTakeRouletteRoute = GamesHotTakeRouletteRouteImport.update({
+  id: '/games/hot-take-roulette',
+  path: '/games/hot-take-roulette',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesKissMarryKillRoute = GamesKissMarryKillRouteImport.update({
+  id: '/games/kiss-marry-kill',
+  path: '/games/kiss-marry-kill',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesMostLikelyToRoute = GamesMostLikelyToRouteImport.update({
+  id: '/games/most-likely-to',
+  path: '/games/most-likely-to',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesNeverHaveIEverRoute = GamesNeverHaveIEverRouteImport.update({
+  id: '/games/never-have-i-ever',
+  path: '/games/never-have-i-ever',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesParanoiaQuestionsRoute = GamesParanoiaQuestionsRouteImport.update({
+  id: '/games/paranoia-questions',
+  path: '/games/paranoia-questions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesRedFlagGreenFlagRoute = GamesRedFlagGreenFlagRouteImport.update({
+  id: '/games/red-flag-green-flag',
+  path: '/games/red-flag-green-flag',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesThisOrThatRoute = GamesThisOrThatRouteImport.update({
+  id: '/games/this-or-that',
+  path: '/games/this-or-that',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesTruthOrChaosRoute = GamesTruthOrChaosRouteImport.update({
+  id: '/games/truth-or-chaos',
+  path: '/games/truth-or-chaos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesTwoTruthsAndALieRoute = GamesTwoTruthsAndALieRouteImport.update({
+  id: '/games/two-truths-and-a-lie',
+  path: '/games/two-truths-and-a-lie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesVibeCheckRoute = GamesVibeCheckRouteImport.update({
+  id: '/games/vibe-check',
+  path: '/games/vibe-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesWouldYouRatherRoute = GamesWouldYouRatherRouteImport.update({
+  id: '/games/would-you-rather',
+  path: '/games/would-you-rather',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClustersSlugIndexRoute = ClustersSlugIndexRouteImport.update({
@@ -396,32 +396,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/llms.txt': {
-      id: '/llms.txt'
-      path: '/llms.txt'
-      fullPath: '/llms.txt'
-      preLoaderRoute: typeof LlmsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/domain-for-sale': {
-      id: '/domain-for-sale'
-      path: '/domain-for-sale'
-      fullPath: '/domain-for-sale'
-      preLoaderRoute: typeof DomainForSaleRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -431,18 +410,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/domain-for-sale': {
+      id: '/domain-for-sale'
+      path: '/domain-for-sale'
+      fullPath: '/domain-for-sale'
+      preLoaderRoute: typeof DomainForSaleRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/games/': {
-      id: '/games/'
-      path: '/games'
-      fullPath: '/games/'
-      preLoaderRoute: typeof GamesIndexRouteImport
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -452,116 +445,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/games/would-you-rather': {
-      id: '/games/would-you-rather'
-      path: '/games/would-you-rather'
-      fullPath: '/games/would-you-rather'
-      preLoaderRoute: typeof GamesWouldYouRatherRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/vibe-check': {
-      id: '/games/vibe-check'
-      path: '/games/vibe-check'
-      fullPath: '/games/vibe-check'
-      preLoaderRoute: typeof GamesVibeCheckRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/two-truths-and-a-lie': {
-      id: '/games/two-truths-and-a-lie'
-      path: '/games/two-truths-and-a-lie'
-      fullPath: '/games/two-truths-and-a-lie'
-      preLoaderRoute: typeof GamesTwoTruthsAndALieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/truth-or-chaos': {
-      id: '/games/truth-or-chaos'
-      path: '/games/truth-or-chaos'
-      fullPath: '/games/truth-or-chaos'
-      preLoaderRoute: typeof GamesTruthOrChaosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/this-or-that': {
-      id: '/games/this-or-that'
-      path: '/games/this-or-that'
-      fullPath: '/games/this-or-that'
-      preLoaderRoute: typeof GamesThisOrThatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/red-flag-green-flag': {
-      id: '/games/red-flag-green-flag'
-      path: '/games/red-flag-green-flag'
-      fullPath: '/games/red-flag-green-flag'
-      preLoaderRoute: typeof GamesRedFlagGreenFlagRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/paranoia-questions': {
-      id: '/games/paranoia-questions'
-      path: '/games/paranoia-questions'
-      fullPath: '/games/paranoia-questions'
-      preLoaderRoute: typeof GamesParanoiaQuestionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/never-have-i-ever': {
-      id: '/games/never-have-i-ever'
-      path: '/games/never-have-i-ever'
-      fullPath: '/games/never-have-i-ever'
-      preLoaderRoute: typeof GamesNeverHaveIEverRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/most-likely-to': {
-      id: '/games/most-likely-to'
-      path: '/games/most-likely-to'
-      fullPath: '/games/most-likely-to'
-      preLoaderRoute: typeof GamesMostLikelyToRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/kiss-marry-kill': {
-      id: '/games/kiss-marry-kill'
-      path: '/games/kiss-marry-kill'
-      fullPath: '/games/kiss-marry-kill'
-      preLoaderRoute: typeof GamesKissMarryKillRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/hot-take-roulette': {
-      id: '/games/hot-take-roulette'
-      path: '/games/hot-take-roulette'
-      fullPath: '/games/hot-take-roulette'
-      preLoaderRoute: typeof GamesHotTakeRouletteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/guess-the-decade': {
-      id: '/games/guess-the-decade'
-      path: '/games/guess-the-decade'
-      fullPath: '/games/guess-the-decade'
-      preLoaderRoute: typeof GamesGuessTheDecadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/finish-the-lyric': {
-      id: '/games/finish-the-lyric'
-      path: '/games/finish-the-lyric'
-      fullPath: '/games/finish-the-lyric'
-      preLoaderRoute: typeof GamesFinishTheLyricRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/emoji-movie-decoder': {
-      id: '/games/emoji-movie-decoder'
-      path: '/games/emoji-movie-decoder'
-      fullPath: '/games/emoji-movie-decoder'
-      preLoaderRoute: typeof GamesEmojiMovieDecoderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/daily-challenge': {
-      id: '/games/daily-challenge'
-      path: '/games/daily-challenge'
-      fullPath: '/games/daily-challenge'
-      preLoaderRoute: typeof GamesDailyChallengeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/ai-game-master': {
-      id: '/games/ai-game-master'
-      path: '/games/ai-game-master'
-      fullPath: '/games/ai-game-master'
-      preLoaderRoute: typeof GamesAiGameMasterRouteImport
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categories/$slug': {
@@ -571,11 +459,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoriesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog/$slug': {
-      id: '/blog/$slug'
-      path: '/blog/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof BlogSlugRouteImport
+    '/games/': {
+      id: '/games/'
+      path: '/games'
+      fullPath: '/games/'
+      preLoaderRoute: typeof GamesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/ai-game-master': {
+      id: '/games/ai-game-master'
+      path: '/games/ai-game-master'
+      fullPath: '/games/ai-game-master'
+      preLoaderRoute: typeof GamesAiGameMasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/daily-challenge': {
+      id: '/games/daily-challenge'
+      path: '/games/daily-challenge'
+      fullPath: '/games/daily-challenge'
+      preLoaderRoute: typeof GamesDailyChallengeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/emoji-movie-decoder': {
+      id: '/games/emoji-movie-decoder'
+      path: '/games/emoji-movie-decoder'
+      fullPath: '/games/emoji-movie-decoder'
+      preLoaderRoute: typeof GamesEmojiMovieDecoderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/finish-the-lyric': {
+      id: '/games/finish-the-lyric'
+      path: '/games/finish-the-lyric'
+      fullPath: '/games/finish-the-lyric'
+      preLoaderRoute: typeof GamesFinishTheLyricRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/guess-the-decade': {
+      id: '/games/guess-the-decade'
+      path: '/games/guess-the-decade'
+      fullPath: '/games/guess-the-decade'
+      preLoaderRoute: typeof GamesGuessTheDecadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/hot-take-roulette': {
+      id: '/games/hot-take-roulette'
+      path: '/games/hot-take-roulette'
+      fullPath: '/games/hot-take-roulette'
+      preLoaderRoute: typeof GamesHotTakeRouletteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/kiss-marry-kill': {
+      id: '/games/kiss-marry-kill'
+      path: '/games/kiss-marry-kill'
+      fullPath: '/games/kiss-marry-kill'
+      preLoaderRoute: typeof GamesKissMarryKillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/most-likely-to': {
+      id: '/games/most-likely-to'
+      path: '/games/most-likely-to'
+      fullPath: '/games/most-likely-to'
+      preLoaderRoute: typeof GamesMostLikelyToRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/never-have-i-ever': {
+      id: '/games/never-have-i-ever'
+      path: '/games/never-have-i-ever'
+      fullPath: '/games/never-have-i-ever'
+      preLoaderRoute: typeof GamesNeverHaveIEverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/paranoia-questions': {
+      id: '/games/paranoia-questions'
+      path: '/games/paranoia-questions'
+      fullPath: '/games/paranoia-questions'
+      preLoaderRoute: typeof GamesParanoiaQuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/red-flag-green-flag': {
+      id: '/games/red-flag-green-flag'
+      path: '/games/red-flag-green-flag'
+      fullPath: '/games/red-flag-green-flag'
+      preLoaderRoute: typeof GamesRedFlagGreenFlagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/this-or-that': {
+      id: '/games/this-or-that'
+      path: '/games/this-or-that'
+      fullPath: '/games/this-or-that'
+      preLoaderRoute: typeof GamesThisOrThatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/truth-or-chaos': {
+      id: '/games/truth-or-chaos'
+      path: '/games/truth-or-chaos'
+      fullPath: '/games/truth-or-chaos'
+      preLoaderRoute: typeof GamesTruthOrChaosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/two-truths-and-a-lie': {
+      id: '/games/two-truths-and-a-lie'
+      path: '/games/two-truths-and-a-lie'
+      fullPath: '/games/two-truths-and-a-lie'
+      preLoaderRoute: typeof GamesTwoTruthsAndALieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/vibe-check': {
+      id: '/games/vibe-check'
+      path: '/games/vibe-check'
+      fullPath: '/games/vibe-check'
+      preLoaderRoute: typeof GamesVibeCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/would-you-rather': {
+      id: '/games/would-you-rather'
+      path: '/games/would-you-rather'
+      fullPath: '/games/would-you-rather'
+      preLoaderRoute: typeof GamesWouldYouRatherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/clusters/$slug/': {
