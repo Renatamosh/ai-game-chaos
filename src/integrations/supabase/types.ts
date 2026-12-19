@@ -31,6 +31,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body_markdown?: string
           category?: string
@@ -79,6 +80,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -121,6 +123,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body_markdown?: string
           cluster_id: string
@@ -170,6 +173,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hero_copy?: string
@@ -202,15 +206,16 @@ export type Database = {
           game_slug: string
           id: string
           kind: string
-          payload: Json
+          payload: NonNullable<Json>
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_slug: string
           id?: string
           kind: string
-          payload: Json
+          payload: NonNullable<Json>
           sort_order?: number
         }
         Update: {
@@ -218,7 +223,7 @@ export type Database = {
           game_slug?: string
           id?: string
           kind?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           sort_order?: number
         }
         Relationships: [
@@ -253,6 +258,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -302,6 +308,7 @@ export type Database = {
           category_id: string
           game_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           game_id: string
@@ -341,6 +348,7 @@ export type Database = {
           url: string
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           height?: number | null
@@ -383,6 +391,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           cta_href?: string
@@ -421,6 +430,7 @@ export type Database = {
           social_image_url: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           default_description?: string
           id?: number
@@ -448,6 +458,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
