@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { fetchGames, fetchSections, fetchSiteSettings } from "@/lib/cms";
 
 function NotFoundComponent() {
   return (
@@ -75,6 +76,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData({ queryKey: ["nav-games"], queryFn: fetchGames }),
+      context.queryClient.ensureQueryData({ queryKey: ["sections", "footer"], queryFn: () => fetchSections("footer") }),
+      context.queryClient.ensureQueryData({ queryKey: ["site-settings"], queryFn: fetchSiteSettings }),
+    ]);
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },

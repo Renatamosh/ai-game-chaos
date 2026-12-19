@@ -1,6 +1,5 @@
 # Current tasks
-- Completed: removed public admin navigation and verified admin-only tools.
-- Completed: verified admin noindex/nofollow, robots.txt exclusion, and absence from sitemap.xml.
-- Completed: package update compatibility checks; build and four tests passed.
-
-No open tasks for this request.
+- Create six featured games and six different trending games with editable selections.
+- Add an editable three-sentence group-play introduction with the requested game links.
+- Fill the footer with six recently most-visited games and four cluster hubs.
+- Verify the selections, links, and populated footer in the browser and tests.

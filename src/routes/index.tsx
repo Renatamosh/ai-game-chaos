@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
 import { GameCard } from "@/components/GameCard";
+import { homeGameCollections } from "@/lib/game-collections";
 import {
   fetchGames,
   fetchSections,
@@ -12,9 +13,9 @@ import {
 } from "@/lib/cms";
 
 export const Route = createFileRoute("/")({
-  loader: async () => {
+  loader: async ({ context }) => {
     const [games, sections, settings] = await Promise.all([
-      fetchGames(),
+      context.queryClient.ensureQueryData({ queryKey: ["nav-games"], queryFn: fetchGames }),
       fetchSections("home"),
       fetchSiteSettings(),
     ]);
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/")({
               {
                 "@type": "ItemList",
                 name: "Featured browser games",
-                itemListElement: games.slice(0, 10).map((g, i) => ({
+                itemListElement: homeGameCollections(games, getSection(s, "featured")?.body).featured.map((g, i) => ({
                   "@type": "ListItem",
                   position: i + 1,
                   url: `https://omg-games.com/games/${g.slug}`,
@@ -104,6 +105,9 @@ function Home() {
   const trending = getSection(sections, "trending");
   const longform = getSection(sections, "longform");
   const featured = getSection(sections, "featured");
+  const collections = homeGameCollections(games, featured?.body, trending?.body);
+  const groupPlay = getSection(sections, "group-play");
+  const groupCopy = groupPlay?.body || "Play Would You Rather with friends or on a date to turn simple choices into good conversations. Bring Never Have I Ever to parties and discover the stories your group has not shared yet. Try Most Likely To in team meetings for a light-hearted way to get everyone talking.";
 
   return (
     <PageShell>
@@ -152,8 +156,8 @@ function Home() {
           <h2 className="text-3xl font-extrabold">{featured?.title ?? "Featured games"}</h2>
           <Link to="/games" className="text-sm font-semibold text-primary hover:underline">See all →</Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {games.map((g) => <GameCard key={g.slug} game={g} />)}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {collections.featured.map((g) => <GameCard key={g.slug} game={g} />)}
         </div>
       </section>
 
@@ -179,7 +183,7 @@ function Home() {
       <section className="mx-auto max-w-6xl px-4 py-10">
         <h2 className="mb-6 text-3xl font-extrabold">{trending?.title ?? "🔥 Trending now"}</h2>
         <ul className="grid gap-3 sm:grid-cols-2">
-          {games.map((g, i) => (
+          {collections.trending.map((g, i) => (
             <li key={g.slug}>
               <a
                 href={`/games/${g.slug}`}
@@ -196,6 +200,18 @@ function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-10" aria-labelledby="group-play-heading">
+        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+          <h2 id="group-play-heading" className="text-3xl font-extrabold">{groupPlay?.title || "Free party games for every group"}</h2>
+          <p className="mt-4 max-w-3xl leading-7 text-muted-foreground">
+            {groupCopy.split(/(Would You Rather|Never Have I Ever|Most Likely To)/g).map((text, i) => {
+              const slug = text === "Would You Rather" ? "would-you-rather" : text === "Never Have I Ever" ? "never-have-i-ever" : text === "Most Likely To" ? "most-likely-to" : null;
+              return slug ? <Link key={i} to={`/games/${slug}`} className="font-semibold text-primary underline underline-offset-4">{text}</Link> : text;
+            })}
+          </p>
+        </div>
       </section>
 
       {/* SEO long-form */}
