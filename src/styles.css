@@ -36,75 +36,110 @@
   --color-electric-foreground: var(--electric-foreground);
   --color-acid: var(--acid);
   --color-acid-foreground: var(--acid-foreground);
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --color-game-peach: var(--game-peach);
+  --color-game-mint: var(--game-mint);
+  --color-game-sky: var(--game-sky);
+  --color-game-lilac: var(--game-lilac);
+  --color-game-butter: var(--game-butter);
+  --font-display: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.875rem;
-  /* Fun chaotic vibe: near-black background with electric pink, acid yellow, cyan */
-  --background: oklch(0.16 0.02 280);
-  --foreground: oklch(0.98 0.01 90);
-  --card: oklch(0.21 0.03 280);
-  --card-foreground: oklch(0.98 0.01 90);
-  --popover: oklch(0.21 0.03 280);
-  --popover-foreground: oklch(0.98 0.01 90);
-  --primary: oklch(0.72 0.27 350); /* hot pink */
-  --primary-foreground: oklch(0.15 0.02 280);
-  --secondary: oklch(0.28 0.04 280);
-  --secondary-foreground: oklch(0.98 0.01 90);
-  --muted: oklch(0.25 0.03 280);
-  --muted-foreground: oklch(0.72 0.03 280);
-  --accent: oklch(0.82 0.22 195); /* cyan */
-  --accent-foreground: oklch(0.15 0.02 280);
-  --destructive: oklch(0.65 0.27 25);
-  --destructive-foreground: oklch(0.98 0.01 90);
-  --border: oklch(0.32 0.04 280);
-  --input: oklch(0.28 0.04 280);
-  --ring: oklch(0.72 0.27 350);
-  --chaos: oklch(0.7 0.28 330);
-  --chaos-foreground: oklch(0.15 0.02 280);
-  --electric: oklch(0.78 0.22 260);
-  --electric-foreground: oklch(0.15 0.02 280);
-  --acid: oklch(0.93 0.22 110); /* acid yellow */
-  --acid-foreground: oklch(0.15 0.02 280);
+  --radius: 1rem;
+  /* Warm paper, ink, coral and soft candy colors: playful without the neon arcade look. */
+  --background: oklch(0.985 0.012 80);
+  --foreground: oklch(0.29 0.035 320);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.29 0.035 320);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.29 0.035 320);
+  --primary: oklch(0.56 0.16 20);
+  --primary-foreground: oklch(0.99 0.005 80);
+  --secondary: oklch(0.94 0.025 310);
+  --secondary-foreground: oklch(0.29 0.035 320);
+  --muted: oklch(0.955 0.018 80);
+  --muted-foreground: oklch(0.48 0.03 320);
+  --accent: oklch(0.86 0.09 175);
+  --accent-foreground: oklch(0.29 0.035 320);
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.99 0.005 80);
+  --border: oklch(0.88 0.025 70);
+  --input: oklch(0.88 0.025 70);
+  --ring: oklch(0.56 0.16 20);
+  --chaos: oklch(0.56 0.16 20);
+  --chaos-foreground: oklch(0.99 0.005 80);
+  --electric: oklch(0.75 0.1 300);
+  --electric-foreground: oklch(0.29 0.035 320);
+  --acid: oklch(0.91 0.12 95);
+  --acid-foreground: oklch(0.29 0.035 320);
+  --game-peach: oklch(0.93 0.045 45);
+  --game-mint: oklch(0.94 0.045 165);
+  --game-sky: oklch(0.94 0.04 230);
+  --game-lilac: oklch(0.94 0.035 310);
+  --game-butter: oklch(0.95 0.06 95);
 
-  --gradient-chaos: linear-gradient(135deg, var(--primary), var(--electric) 50%, var(--accent));
-  --gradient-acid: linear-gradient(135deg, var(--acid), var(--primary));
-  --shadow-glow: 0 10px 40px -10px color-mix(in oklab, var(--primary) 60%, transparent);
-  --shadow-acid: 0 10px 40px -10px color-mix(in oklab, var(--acid) 60%, transparent);
-}
-
-.dark {
-  --background: oklch(0.16 0.02 280);
-  --foreground: oklch(0.98 0.01 90);
+  --gradient-chaos: var(--primary);
+  --gradient-acid: var(--acid);
+  --shadow-glow: 0 12px 30px -22px color-mix(in oklab, var(--foreground) 45%, transparent);
+  --shadow-acid: 0 12px 30px -22px color-mix(in oklab, var(--foreground) 35%, transparent);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
   html { scroll-behavior: smooth; }
   body {
-    background: var(--color-background);
+    background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     background-image:
-      radial-gradient(circle at 15% 10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 45%),
-      radial-gradient(circle at 85% 90%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 45%);
+      radial-gradient(circle at 8% 4%, color-mix(in oklab, var(--game-peach) 65%, transparent), transparent 28rem),
+      radial-gradient(circle at 95% 45%, color-mix(in oklab, var(--game-mint) 55%, transparent), transparent 32rem);
     background-attachment: fixed;
   }
-  h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  ::selection { background: var(--acid); color: var(--acid-foreground); }
 }
 
-@layer utilities {
-  .text-gradient-chaos {
-    background: var(--gradient-chaos);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+@utility text-gradient-chaos {
+  color: var(--primary);
+}
+
+@utility bg-gradient-chaos {
+  background-color: var(--primary);
+}
+
+@utility bg-gradient-acid {
+  background-color: var(--acid);
+}
+
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+@utility shadow-acid {
+  box-shadow: var(--shadow-acid);
+}
+
+@utility card-tilt {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  &:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--primary) 30%, var(--border));
+    box-shadow: var(--shadow-glow);
   }
-  .bg-gradient-chaos { background: var(--gradient-chaos); }
-  .bg-gradient-acid { background: var(--gradient-acid); }
-  .shadow-glow { box-shadow: var(--shadow-glow); }
-  .shadow-acid { box-shadow: var(--shadow-acid); }
-  .card-tilt { transition: transform .25s ease, box-shadow .25s ease; }
-  .card-tilt:hover { transform: translateY(-4px) rotate(-0.5deg); box-shadow: var(--shadow-glow); }
+}
+
+@utility dotted-play {
+  background-image: radial-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card-tilt, .card-tilt:hover { transition: none; transform: none; }
 }

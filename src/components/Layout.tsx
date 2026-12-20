@@ -10,26 +10,26 @@ export function SiteHeader() {
   const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: fetchSiteSettings, initialData: shared?.siteSettings });
   const name = settings?.site_name ?? "OMG Games";
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link to="/" className="flex items-center gap-2 font-extrabold tracking-tight">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-chaos text-primary-foreground shadow-glow">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <Link to="/" className="flex items-center gap-2.5 tracking-tight">
+          <span className="grid h-10 w-10 place-items-center rounded-2xl border border-primary/10 bg-game-peach text-xl shadow-sm">
             🎮
           </span>
-          <span className="text-lg">
-            <span className="text-gradient-chaos">{name.split(" ")[0]}</span> {name.split(" ").slice(1).join(" ") || "Games"}
+          <span className="font-display text-xl font-semibold">
+            <span className="text-primary">{name.split(" ")[0]}</span> {name.split(" ").slice(1).join(" ") || "Games"}
           </span>
         </Link>
-        <nav className="flex items-center gap-1 text-sm sm:gap-4">
-          <Link to="/games" className="rounded-md px-2 py-1 text-foreground/80 hover:text-foreground">
+        <nav className="flex items-center gap-1 text-sm sm:gap-2">
+          <Link to="/games" className="rounded-full px-3 py-2 font-bold text-foreground/75 hover:bg-secondary hover:text-foreground">
             Games
           </Link>
-          <Link to="/blog" className="rounded-md px-2 py-1 text-foreground/80 hover:text-foreground">
+          <Link to="/blog" className="rounded-full px-3 py-2 font-bold text-foreground/75 hover:bg-secondary hover:text-foreground">
             Blog
           </Link>
           <a
             href="/games/daily-challenge"
-            className="rounded-md bg-gradient-acid px-3 py-1.5 font-semibold text-acid-foreground shadow-acid"
+            className="rounded-full bg-acid px-4 py-2 font-extrabold text-acid-foreground shadow-sm transition-transform hover:-translate-y-0.5"
           >
             Daily ⚡
           </a>
@@ -50,13 +50,13 @@ export function SiteFooter() {
   const tagline = intro?.body || settings?.site_tagline || "Instant fun, AI-powered browser games. No installs. No nonsense.";
   const name = settings?.site_name ?? "OMG Games";
   return (
-    <footer className="mt-24 border-t border-border/60 bg-background/60">
+    <footer className="mt-20 border-t border-border/80 bg-secondary/30">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3">
         <div>
-          <div className="font-extrabold text-lg">
-            <span className="text-gradient-chaos">{name.split(" ")[0]}</span> {name.split(" ").slice(1).join(" ") || "Games"}
+          <div className="font-display text-xl font-semibold">
+            <span className="text-primary">{name.split(" ")[0]}</span> {name.split(" ").slice(1).join(" ") || "Games"}
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">{tagline}</p>
+          <p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">{tagline}</p>
         </div>
         <div>
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Games</h3>

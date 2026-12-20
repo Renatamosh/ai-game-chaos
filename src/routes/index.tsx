@@ -112,40 +112,43 @@ function Home() {
   return (
     <PageShell>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-20 text-center sm:pt-28">
-          {hero?.cta_label && (
-            <span className="inline-block rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-              {hero.cta_label}
-            </span>
-          )}
-          <h1 className="mt-5 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl">
-            <span className="text-gradient-chaos">{hero?.title ?? settings.site_name ?? "OMG Games"}</span>
-            <>
-              <br />
-              <span className="text-foreground">
+      <section className="px-4 pb-8 pt-6 sm:pt-10">
+        <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border/80 bg-card px-5 py-14 text-center shadow-glow sm:px-12 sm:py-20">
+          <div aria-hidden="true" className="dotted-play absolute right-0 top-0 h-40 w-40 opacity-60" />
+          <span aria-hidden="true" className="absolute -left-8 top-16 h-28 w-28 rounded-full bg-game-peach" />
+          <span aria-hidden="true" className="absolute -bottom-10 -right-6 h-36 w-36 rounded-full bg-game-mint" />
+          <span aria-hidden="true" className="absolute bottom-10 left-[8%] hidden h-5 w-5 rounded-full bg-acid sm:block" />
+          <div className="relative">
+            {hero?.cta_label && (
+              <span className="inline-block rounded-full border border-primary/15 bg-game-peach px-4 py-1.5 text-xs font-extrabold text-primary">
+                {hero.cta_label}
+              </span>
+            )}
+            <h1 className="mx-auto mt-6 max-w-4xl text-4xl leading-[1.12] sm:text-6xl">
+              <span className="text-primary">{hero?.title ?? settings.site_name ?? "OMG Games"}</span>
+              <span className="mt-3 block text-foreground">
                 {hero?.subtitle ?? "AI-Powered Free Browser Games"}
               </span>
-            </>
-          </h1>
+            </h1>
 
-          {hero?.body && (
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">{hero.body}</p>
-          )}
-          {hero?.image_url && (
-            <img
-              src={hero.image_url}
-              alt={hero.title ? `${hero.title} — OMG Games browser games` : "Colourful OMG Games browser game collage"}
-              className="mx-auto mt-8 w-full max-w-3xl rounded-3xl border border-border object-cover shadow-glow"
-            />
-          )}
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/games" className="rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow">
-              Browse Games
-            </Link>
-            <a href="/games/daily-challenge" className="rounded-xl border border-border bg-card px-6 py-3 font-bold hover:bg-secondary">
-              Today's Challenge ⚡
-            </a>
+            {hero?.body && (
+              <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">{hero.body}</p>
+            )}
+            {hero?.image_url && (
+              <img
+                src={hero.image_url}
+                alt={hero.title ? `${hero.title} — OMG Games browser games` : "Colourful OMG Games browser game collage"}
+                className="mx-auto mt-8 w-full max-w-3xl rounded-3xl border border-border object-cover shadow-glow"
+              />
+            )}
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link to="/games" className="rounded-full bg-primary px-7 py-3.5 font-extrabold text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5">
+                Browse Games
+              </Link>
+              <a href="/games/daily-challenge" className="rounded-full border border-border bg-background px-7 py-3.5 font-extrabold hover:bg-game-butter">
+                Today's Challenge ⚡
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -164,7 +167,7 @@ function Home() {
       {/* Daily challenge preview */}
       {daily && (
         <section className="mx-auto max-w-6xl px-4 py-10">
-          <div className="flex flex-col items-start gap-6 rounded-3xl border border-border bg-gradient-acid p-8 text-acid-foreground sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col items-start gap-6 rounded-3xl border border-acid/40 bg-acid p-8 text-acid-foreground sm:flex-row sm:items-center sm:justify-between">
             {daily.image_url && (
               <img src={daily.image_url} alt={daily.title} className="h-32 w-32 rounded-2xl object-cover" />
             )}
@@ -189,8 +192,8 @@ function Home() {
                 href={`/games/${g.slug}`}
                 className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 hover:border-primary/50"
               >
-                <span className="shrink-0 text-2xl font-black text-muted-foreground">#{i + 1}</span>
-                <span className="shrink-0 text-3xl">{g.emoji}</span>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-sm font-extrabold text-secondary-foreground">#{i + 1}</span>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-game-butter text-2xl">{g.emoji}</span>
                 <div className="min-w-0 flex-1">
                   <div className="font-bold">{g.title}</div>
                   <div className="truncate text-sm text-muted-foreground">{g.tagline}</div>
@@ -203,7 +206,7 @@ function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-10" aria-labelledby="group-play-heading">
-        <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+        <div className="rounded-3xl border border-border/80 bg-game-mint/50 p-6 sm:p-8">
           <h2 id="group-play-heading" className="text-3xl font-extrabold">{groupPlay?.title || "Free party games for every group"}</h2>
           <p className="mt-4 max-w-3xl leading-7 text-muted-foreground">
             {groupCopy.split(/(Would You Rather|Never Have I Ever|Most Likely To)/g).map((text, i) => {
@@ -221,7 +224,7 @@ function Home() {
             <img src={longform.image_url} alt={longform.title} className="mb-6 w-full rounded-2xl object-cover" />
           )}
           <h2 className="text-3xl font-extrabold">{longform.title}</h2>
-          <div className="prose prose-invert mt-6 space-y-4 text-foreground/85 whitespace-pre-wrap">
+          <div className="prose mt-6 space-y-4 whitespace-pre-wrap leading-7 text-foreground/85">
             {longform.body}
           </div>
         </section>

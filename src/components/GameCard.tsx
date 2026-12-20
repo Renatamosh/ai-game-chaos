@@ -1,27 +1,39 @@
 import type { Game } from "@/lib/cms";
 
+const CARD_COLORS = ["bg-game-peach", "bg-game-mint", "bg-game-sky", "bg-game-lilac", "bg-game-butter"];
+
 export function GameCard({ game }: { game: Game }) {
+  const colorIndex = Math.abs([...game.slug].reduce((total, letter) => total + letter.charCodeAt(0), 0)) % CARD_COLORS.length;
+  const color = CARD_COLORS[colorIndex] ?? "bg-game-peach";
+
   return (
     <a
       href={`/games/${game.slug}`}
-      className="card-tilt group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm"
+      className="card-tilt group relative flex flex-col overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm"
     >
-      {game.image_url && (
-        <img src={game.image_url} alt={game.title} className="-mx-5 -mt-5 mb-1 h-32 w-[calc(100%+2.5rem)] object-cover" />
-      )}
-      <div className="flex items-center justify-between">
-        <span className="text-4xl">{game.emoji}</span>
-        <span className="rounded-full border border-border bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+      <div className={`relative flex h-32 items-center justify-center overflow-hidden ${color}`}>
+        {game.image_url ? (
+          <img src={game.image_url} alt={game.title} className="h-full w-full object-cover" />
+        ) : (
+          <>
+            <span aria-hidden="true" className="absolute -left-5 -top-7 h-20 w-20 rounded-full bg-card/45" />
+            <span aria-hidden="true" className="absolute -bottom-8 -right-3 h-24 w-24 rounded-full bg-card/50" />
+            <span className="relative text-5xl transition-transform duration-200 group-hover:scale-105">{game.emoji}</span>
+          </>
+        )}
+        <span className="absolute right-4 top-4 rounded-full border border-border/50 bg-card/90 px-3 py-1 text-xs font-bold text-foreground">
           {game.category}
         </span>
       </div>
-      <div>
-        <h3 className="text-lg font-bold leading-tight group-hover:text-primary">{game.title}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">{game.tagline}</p>
-      </div>
-      <div className="mt-auto flex items-center justify-between pt-2 text-sm">
-        <span className="text-muted-foreground">{game.time_label}</span>
-        <span className="font-semibold text-primary group-hover:underline">Play Now →</span>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-xl font-semibold leading-tight group-hover:text-primary">{game.title}</h3>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{game.tagline}</p>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-sm">
+          <span className="text-muted-foreground">{game.time_label}</span>
+          <span className="rounded-full bg-secondary px-3 py-1.5 font-bold text-secondary-foreground group-hover:bg-primary group-hover:text-primary-foreground">
+            Play now <span aria-hidden="true">→</span>
+          </span>
+        </div>
       </div>
     </a>
   );

@@ -1,7 +1,6 @@
 # Current tasks
-- Completed: six featured games and six different trending games, with editable selections.
-- Completed: editable three-sentence group-play introduction with all three requested links.
-- Completed: footer includes six recently most-visited games and all four cluster hubs.
-- Verified: desktop and phone layouts, hub navigation, footer links without JavaScript, and eight passing tests.
+- In progress: replace the dark neon look with a calm, light and playful visual system.
+- Pending: restyle shared navigation, cards, homepage sections and public content pages without changing content or game logic.
+- Pending: verify desktop and phone layouts, navigation, game interaction and console health.
 
-No open tasks for this request.
+Previous homepage collection and footer requirements remain in place.

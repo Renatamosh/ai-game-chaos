@@ -113,7 +113,7 @@ function PostPage() {
         <p className="mt-3 text-lg text-muted-foreground">{post.description}</p>
 
         <div
-          className="prose prose-invert mt-10 max-w-none text-foreground/85 leading-relaxed"
+          className="prose mt-10 max-w-none leading-relaxed text-foreground/85"
           // The markdown comes from the admin-controlled blog_posts table.
           dangerouslySetInnerHTML={{ __html: html }}
         />
