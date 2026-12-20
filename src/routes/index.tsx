@@ -182,20 +182,20 @@ function Home() {
       {/* Trending */}
       <section className="mx-auto max-w-6xl px-4 py-10">
         <h2 className="mb-6 text-3xl font-extrabold">{trending?.title ?? "🔥 Trending now"}</h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {collections.trending.map((g, i) => (
-            <li key={g.slug}>
+            <li key={g.slug} className="min-w-0">
               <a
                 href={`/games/${g.slug}`}
                 className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 hover:border-primary/50"
               >
-                <span className="text-2xl font-black text-muted-foreground">#{i + 1}</span>
-                <span className="text-3xl">{g.emoji}</span>
+                <span className="shrink-0 text-2xl font-black text-muted-foreground">#{i + 1}</span>
+                <span className="shrink-0 text-3xl">{g.emoji}</span>
                 <div className="min-w-0 flex-1">
                   <div className="font-bold">{g.title}</div>
                   <div className="truncate text-sm text-muted-foreground">{g.tagline}</div>
                 </div>
-                <span className="text-primary">→</span>
+                <span className="shrink-0 text-primary">→</span>
               </a>
             </li>
           ))}

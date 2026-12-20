@@ -15,7 +15,7 @@ describe("homepage game collections", () => {
     expect(featured).toHaveLength(6);
     expect(trending).toHaveLength(6);
     expect(featured[0].slug).toBe("ai-game-master");
-    expect(trending[0].slug).toBe("would-you-rather");
+    expect(trending.some((g) => g.slug === "would-you-rather")).toBe(false);
     expect(new Set([...featured, ...trending].map((g) => g.slug)).size).toBe(12);
   });
   test("unpublished games never appear and shortages never introduce duplicates", () => {

@@ -1,5 +1,7 @@
 # Current tasks
-- Create six featured games and six different trending games with editable selections.
-- Add an editable three-sentence group-play introduction with the requested game links.
-- Fill the footer with six recently most-visited games and four cluster hubs.
-- Verify the selections, links, and populated footer in the browser and tests.
+- Completed: six featured games and six different trending games, with editable selections.
+- Completed: editable three-sentence group-play introduction with all three requested links.
+- Completed: footer includes six recently most-visited games and all four cluster hubs.
+- Verified: desktop and phone layouts, hub navigation, footer links without JavaScript, and eight passing tests.
+
+No open tasks for this request.

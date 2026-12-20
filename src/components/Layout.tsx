@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, getRouteApi } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchGames, fetchSiteSettings, fetchSections, getSection } from "@/lib/cms";
@@ -6,7 +6,8 @@ import { InlineEditor } from "@/components/InlineEditor";
 import { POPULAR_GAME_SLUGS, selectGames } from "@/lib/game-collections";
 
 export function SiteHeader() {
-  const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: fetchSiteSettings });
+  const shared = getRouteApi("__root__").useLoaderData();
+  const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: fetchSiteSettings, initialData: shared?.siteSettings });
   const name = settings?.site_name ?? "OMG Games";
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -39,9 +40,10 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: fetchSiteSettings });
-  const { data: games } = useQuery({ queryKey: ["nav-games"], queryFn: fetchGames });
-  const { data: footerSections } = useQuery({ queryKey: ["sections", "footer"], queryFn: () => fetchSections("footer") });
+  const shared = getRouteApi("__root__").useLoaderData();
+  const { data: settings } = useQuery({ queryKey: ["site-settings"], queryFn: fetchSiteSettings, initialData: shared?.siteSettings });
+  const { data: games } = useQuery({ queryKey: ["nav-games"], queryFn: fetchGames, initialData: shared?.navGames });
+  const { data: footerSections } = useQuery({ queryKey: ["sections", "footer"], queryFn: () => fetchSections("footer"), initialData: shared?.footerSections });
   const intro = getSection(footerSections ?? [], "intro") ?? getSection(footerSections ?? [], "tagline");
   const popular = getSection(footerSections ?? [], "popular-games");
   const popularGames = selectGames(games ?? [], popular?.body, POPULAR_GAME_SLUGS);
@@ -70,10 +72,10 @@ export function SiteFooter() {
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Read</h3>
           <ul className="space-y-2 text-sm">
             <li><Link to="/blog" className="hover:text-primary">Blog</Link></li>
-            <li><Link to="/clusters/$slug/" params={{ slug: "party-games" }} className="hover:text-primary">Party games</Link></li>
-            <li><Link to="/clusters/$slug/" params={{ slug: "browser-games" }} className="hover:text-primary">Browser games</Link></li>
-            <li><Link to="/clusters/$slug/" params={{ slug: "ai-games" }} className="hover:text-primary">AI games</Link></li>
-            <li><Link to="/clusters/$slug/" params={{ slug: "daily-challenges" }} className="hover:text-primary">Daily challenges</Link></li>
+            <li><Link to="/clusters/$slug" params={{ slug: "party-games" }} className="hover:text-primary">Party games</Link></li>
+            <li><Link to="/clusters/$slug" params={{ slug: "browser-games" }} className="hover:text-primary">Browser games</Link></li>
+            <li><Link to="/clusters/$slug" params={{ slug: "ai-games" }} className="hover:text-primary">AI games</Link></li>
+            <li><Link to="/clusters/$slug" params={{ slug: "daily-challenges" }} className="hover:text-primary">Daily challenges</Link></li>
             <li><Link to="/games" className="hover:text-primary">All games</Link></li>
             <li><Link to="/" className="hover:text-primary">Home</Link></li>
             <li><Link to="/domain-for-sale" className="hover:text-primary">This domain is for sale</Link></li>

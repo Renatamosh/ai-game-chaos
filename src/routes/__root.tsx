@@ -77,11 +77,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async ({ context }) => {
-    await Promise.all([
+    const [navGames, footerSections, siteSettings] = await Promise.all([
       context.queryClient.ensureQueryData({ queryKey: ["nav-games"], queryFn: fetchGames }),
       context.queryClient.ensureQueryData({ queryKey: ["sections", "footer"], queryFn: () => fetchSections("footer") }),
       context.queryClient.ensureQueryData({ queryKey: ["site-settings"], queryFn: fetchSiteSettings }),
     ]);
+    return { navGames, footerSections, siteSettings };
   },
   head: () => ({
     meta: [
