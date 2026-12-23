@@ -10,6 +10,10 @@
 //   seo          title / body = search title / description (pages without their own table row),
 //                subtitle = focus keyword, image_url = sharing image,
 //                cta_href = custom canonical, cta_label = crawl flags ("noindex nofollow blocked")
+//   game         games: title = players, body = how to play (one step per line),
+//                subtitle = related game slugs, cta_label = heading of the question list,
+//                cta_href = slug of the main category
+//   look         games and categories: title = character, subtitle = its text, cta_label = colour
 //   alt:<name>   title = alt text of one of the page's fixed images (cover, hero, social…)
 //   social       title / body = sharing title / description
 import { Marked, type TokenizerAndRendererExtension } from "marked";
@@ -47,6 +51,14 @@ export interface SeoExtras {
   social_title: string;
   social_description: string;
 }
+/** What a game page shows next to the game. */
+export interface GameInfo {
+  players: string;
+  steps: string[];
+  related: string[];
+  listTitle: string;
+  category: string;
+}
 export interface PageContent {
   managed: boolean;
   label: string;
@@ -55,6 +67,7 @@ export interface PageContent {
   answer: { title: string; body: string };
   blocks: ContentBlock[];
   faqs: FaqItem[];
+  game: GameInfo;
   /** Alt text of the page's fixed images, by name. */
   alts: Record<string, string>;
   seo: SeoExtras;
@@ -88,6 +101,7 @@ export function resolvePageContent(pageKey: string, rows: Row[]): PageContent {
   const answer = slot("answer");
   const seo = slot("seo");
   const social = slot("social");
+  const game = slot("game");
   const heroText = (saved: string | undefined, fallback: string | undefined) =>
     (managed && hero ? saved : saved || fallback) ?? "";
 
@@ -119,6 +133,13 @@ export function resolvePageContent(pageKey: string, rows: Row[]): PageContent {
     faqs: managed
       ? list("faq:").map((r) => ({ id: r.slot_key.slice("faq:".length), q: r.title, a: r.body }))
       : (defaults?.faqs ?? []).map((f, i) => ({ id: `default-${i + 1}`, ...f })),
+    game: {
+      players: game?.title ?? "",
+      steps: (game?.body ?? "").split("\n").filter((line) => line.trim()),
+      related: (game?.subtitle ?? "").split(/\s+/).filter(Boolean),
+      listTitle: game?.cta_label ?? "",
+      category: game?.cta_href ?? "",
+    },
     alts: Object.fromEntries(
       list("alt:").map((r) => [r.slot_key.slice("alt:".length), r.title]),
     ),
@@ -206,6 +227,10 @@ export function plainText(text: string): string {
     .trim();
 }
 
+export function readTime(text: string): string {
+  return `${Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220))} min read`;
+}
+
 export function withBrand(title: string): string {
   return /omg[\s-]?games/i.test(title) ? title : `${title} | OMG Games`;
 }
@@ -241,6 +266,35 @@ export function faqSchema(faqs: FaqItem[]): object[] {
       })),
     },
   ];
+}
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+export function crumbSchema(crumbs: Crumb[]): object {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: c.name,
+      item: `${SITE_URL}${c.path}`,
+    })),
+  };
+}
+
+export function gameListSchema(name: string, games: { slug: string; title: string }[]): object {
+  return {
+    "@type": "ItemList",
+    name,
+    itemListElement: games.map((g, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${SITE_URL}/games/${g.slug}`,
+      name: g.title,
+    })),
+  };
 }
 
 const isAbsolute = (url: string | null | undefined): url is string =>

@@ -18,11 +18,14 @@ import {
   defaultSearchTitle,
   demoteH1,
   fixDoubledApostrophes,
+  readTime,
   resolvePageContent,
   storeCrawlFlags,
   withBrand,
   type PageContent,
 } from "@/lib/page-content";
+import { BREAK_PLANS } from "@/lib/game-collections";
+import { resolveLook, type Look } from "@/lib/site";
 import { bankKind, type Bank, type BankItem } from "@/lib/question-banks";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -197,6 +200,8 @@ export interface PageDraft {
   content: PageContent;
   /** Fixed homepage areas (banner, featured games…), by slot. */
   areas: Record<string, PageSection>;
+  /** Games and categories: the picture on their card. */
+  look: Look | null;
   /** Categories: ids of the games listed on the page. */
   gameIds: string[];
   /** Guides: the hub's slug, which is part of the address. */
@@ -244,6 +249,13 @@ export async function loadDraft(
     row,
     content: resolvePageContent(key, sections),
     areas: Object.fromEntries(sections.map((s) => [s.slot_key, s])),
+    look:
+      type === "game" || type === "category"
+        ? resolveLook(
+            key,
+            sections.find((s) => s.slot_key === "look"),
+          )
+        : null,
     gameIds: [],
     parentSlug: "",
     unusedText: "",
@@ -296,15 +308,38 @@ const section = (
   slot_key,
 });
 
+/** Page types whose H1 is written apart from the name used in menus and cards. */
+export const HAS_HERO: PageType[] = ["game", "category", "games-index", "blog-index"];
+
 /** The page_sections rows that store a draft. Slots missing from this list were removed by the editor. */
 export function contentRows(d: PageDraft): SectionRow[] {
   const { key, content: c } = d;
-  const usesHero = d.type === "game" || d.type === "games-index" || d.type === "blog-index";
+  const usesHero = HAS_HERO.includes(d.type);
   const seoInRow = hasTable(d.type);
   return [
     section(key, "cms"),
     ...(usesHero
       ? [section(key, "hero", { title: c.h1, subtitle: c.lead, cta_label: c.label })]
+      : []),
+    ...(d.type === "game"
+      ? [
+          section(key, "game", {
+            title: c.game.players.trim(),
+            body: c.game.steps.filter((s) => s.trim()).join("\n"),
+            subtitle: c.game.related.join(" "),
+            cta_label: c.game.listTitle.trim(),
+            cta_href: c.game.category,
+          }),
+        ]
+      : []),
+    ...(d.look
+      ? [
+          section(key, "look", {
+            title: d.look.character,
+            subtitle: d.look.text,
+            cta_label: d.look.color,
+          }),
+        ]
       : []),
     ...(d.type === "home"
       ? Object.entries(d.areas)
@@ -552,10 +587,6 @@ export function slugify(text: string): string {
     .replace(/-+$/, "");
 }
 
-export function readTime(text: string): string {
-  return `${Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220))} min read`;
-}
-
 // ---------- question lists ----------
 
 export async function loadGameContent(slug: string): Promise<GameContent[]> {
@@ -611,21 +642,39 @@ export const HOME_AREAS: Area[] = [
     help: "The first thing visitors and Google see. The heading is the page's H1.",
     fields: [
       { key: "title", label: "Main heading (H1)", kind: "text" },
-      { key: "subtitle", label: "Second line of the heading", kind: "text" },
+      { key: "subtitle", label: "Second part of the heading, in colour", kind: "text" },
       { key: "cta_label", label: "Small label above the heading", kind: "text" },
       { key: "body", label: "Intro text", kind: "long" },
-      { key: "image_url", label: "Image", kind: "image" },
+      { key: "image_url", label: "Image (replaces the game cards)", kind: "image" },
     ],
   },
   {
     slot: "featured",
-    name: "Featured games",
-    help: "Six games. Any places you leave open are filled automatically.",
+    name: "Games in the top banner",
+    help: "Up to five are shown. Any places you leave open are filled automatically.",
+    fields: [{ key: "body", label: "Games, in order", kind: "games" }],
+  },
+  {
+    slot: "planner",
+    name: "Break planner",
+    help: "Visitors pick how long their break is and get a line-up of games.",
     fields: [
-      { key: "title", label: "Heading", kind: "text", placeholder: "Featured games" },
-      { key: "body", label: "Games, in order", kind: "games" },
+      { key: "cta_label", label: "Small label", kind: "text", placeholder: "Today's menu" },
+      { key: "title", label: "Heading", kind: "text", placeholder: "How long is your break?" },
     ],
   },
+  ...BREAK_PLANS.map(
+    (plan): Area => ({
+      slot: plan.slot,
+      name: `Break planner: ${plan.minutes} minute${plan.minutes > 1 ? "s" : ""}`,
+      help: "One of the three line-ups.",
+      fields: [
+        { key: "title", label: "Name on the button", kind: "text", placeholder: plan.title },
+        { key: "subtitle", label: "Text", kind: "long", placeholder: plan.subtitle },
+        { key: "body", label: "Games, in order", kind: "games" },
+      ],
+    }),
+  ),
   {
     slot: "daily-cta",
     name: "Daily challenge banner",
@@ -646,23 +695,36 @@ export const HOME_AREAS: Area[] = [
   {
     slot: "trending",
     name: "Trending games",
-    help: "Six games. Games already featured above are skipped.",
+    help: "Up to six games. Any places you leave open are filled automatically.",
     fields: [
-      { key: "title", label: "Heading", kind: "text", placeholder: "🔥 Trending now" },
+      { key: "title", label: "Heading", kind: "text", placeholder: "What everyone's playing" },
       { key: "body", label: "Games, in order", kind: "games" },
+    ],
+  },
+  {
+    slot: "all-games",
+    name: "All games",
+    help: "Every published game, with filters. New games appear here by themselves.",
+    fields: [
+      { key: "title", label: "Heading", kind: "text", placeholder: "All free games" },
+      { key: "body", label: "Text", kind: "long" },
+    ],
+  },
+  {
+    slot: "how-it-works",
+    name: "How it works",
+    help: "One step per line, written as “Name: text”. Leave the steps empty to hide this part.",
+    fields: [
+      { key: "title", label: "Heading", kind: "text" },
+      { key: "body", label: "Steps", kind: "long" },
     ],
   },
   {
     slot: "group-play",
     name: "Group play text",
-    help: "Would You Rather, Never Have I Ever and Most Likely To turn into links automatically.",
+    help: "Would You Rather, Never Have I Ever and Most Likely To turn into links automatically. Leave the text empty to hide this part.",
     fields: [
-      {
-        key: "title",
-        label: "Heading",
-        kind: "text",
-        placeholder: "Free party games for every group",
-      },
+      { key: "title", label: "Heading", kind: "text" },
       { key: "body", label: "Text", kind: "long" },
     ],
   },
@@ -688,8 +750,34 @@ export const FOOTER_AREAS: Area[] = [
   {
     slot: "popular-games",
     name: "Footer game links",
-    help: "Six games linked from every page.",
+    help: "Up to six games linked from every page.",
     fields: [{ key: "body", label: "Games, in order", kind: "games" }],
+  },
+  {
+    slot: "links",
+    name: "Footer page links",
+    help: "Your own pages in the Read column. One per line: name | address. Guide hubs are added by themselves.",
+    fields: [{ key: "body", label: "Links", kind: "long", placeholder: "About | /about" }],
+  },
+  {
+    slot: "surprise",
+    name: "Yellow banner above the footer",
+    help: "Its button opens a random game.",
+    fields: [
+      { key: "title", label: "Heading", kind: "text", placeholder: "Got a minute right now?" },
+      {
+        key: "body",
+        label: "Text",
+        kind: "text",
+        placeholder: "That's enough for one game. Go on.",
+      },
+      {
+        key: "cta_label",
+        label: "Button text",
+        kind: "text",
+        placeholder: "Surprise me with a game →",
+      },
+    ],
   },
 ];
 

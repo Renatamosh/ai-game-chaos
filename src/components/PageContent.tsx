@@ -38,55 +38,46 @@ export function AccentText({ text }: { text: string }) {
   );
 }
 
-export function GameHeading({
-  content,
-  labelSuffix,
-  status,
-}: {
-  content: PageContent;
-  labelSuffix?: string;
-  status?: ReactNode;
-}) {
-  const label = [content.label, labelSuffix].filter(Boolean).join(" · ");
+export function QuickAnswer({ content }: { content: PageContent }) {
+  const { title, body } = content.answer;
+  if (!body) return null;
   return (
-    <>
-      {label && (
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">{label}</p>
-      )}
-      <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-        <AccentText text={content.h1} />
-      </h1>
-      {(content.lead || status) && (
-        <p className="mt-3 text-muted-foreground">
-          {content.lead} {status}
-        </p>
-      )}
-    </>
+    <section>
+      {title && <h2 className="title-2 mb-4">{title}</h2>}
+      <div className="rounded-[24px] border-l-8 border-candy-yellow bg-card px-6 py-5">
+        <Markdown allowH1 text={body} />
+      </div>
+    </section>
   );
 }
 
+/**
+ * The quick answer, sections and FAQs of a page. `answerShown` is for pages that place the
+ * quick answer themselves; children go between the sections and the FAQs.
+ */
 export function PageBody({
   content,
-  width = "max-w-3xl",
+  name,
+  answerShown = false,
+  children,
 }: {
   content: PageContent;
-  width?: string;
+  /** Names the page in the FAQ heading. */
+  name?: string;
+  answerShown?: boolean;
+  children?: ReactNode;
 }) {
   const { answer, blocks, faqs } = content;
   const shownFaqs = faqs.filter((f) => f.q.trim() && f.a.trim());
-  if (!answer.body && !blocks.length && !shownFaqs.length) return null;
+  const hasAnswer = Boolean(answer.body) && !answerShown;
+  if (!hasAnswer && !blocks.length && !shownFaqs.length && !children) return null;
   return (
-    <div className={`mx-auto ${width} space-y-10 px-4 py-10`}>
-      {answer.body && (
-        <section className="rounded-3xl border border-border bg-game-butter p-6">
-          {answer.title && <h2 className="text-xl font-extrabold">{answer.title}</h2>}
-          <Markdown allowH1 text={answer.body} className={answer.title ? "mt-2" : ""} />
-        </section>
-      )}
+    <div className="mx-auto max-w-4xl space-y-12 px-4 pt-16 sm:px-6">
+      {hasAnswer && <QuickAnswer content={content} />}
       {blocks.map((b) => (
         <section key={b.id}>
           {b.title && (
-            <h2 className="text-2xl font-extrabold">
+            <h2 className="title-2">
               <AccentText text={b.title} />
             </h2>
           )}
@@ -95,27 +86,33 @@ export function PageBody({
               src={b.image_url}
               alt={b.image_alt}
               loading="lazy"
-              className="mt-4 w-full rounded-2xl border border-border object-cover"
+              className="mt-4 w-full rounded-[24px] border-2 border-border object-cover"
             />
           )}
           {b.body && <Markdown allowH1 text={b.body} className="mt-4" />}
           {b.cta_label && b.cta_href && (
-            <a
-              href={b.cta_href}
-              className="mt-5 inline-block rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground shadow-glow"
-            >
+            <a href={b.cta_href} className="btn mt-5">
               {b.cta_label}
             </a>
           )}
         </section>
       ))}
+      {children}
       {shownFaqs.length > 0 && (
         <section>
-          <h2 className="text-2xl font-extrabold">Frequently asked questions</h2>
-          <div className="mt-4 space-y-3">
-            {shownFaqs.map((f) => (
-              <details key={f.id} className="rounded-2xl border border-border bg-card p-4">
-                <summary className="cursor-pointer font-bold">{f.q}</summary>
+          <h2 className="title-2 text-center">
+            {name ? `${name}: questions, answered` : "Questions, answered"}
+          </h2>
+          <div className="mt-7 space-y-3">
+            {shownFaqs.map((f, i) => (
+              <details
+                key={f.id}
+                open={i === 0}
+                className="rounded-[22px] border-2 border-border bg-card px-5 py-4"
+              >
+                <summary className="cursor-pointer font-display text-xl font-semibold">
+                  {f.q}
+                </summary>
                 <Markdown allowH1 text={f.a} className="mt-3" />
               </details>
             ))}

@@ -3,8 +3,7 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 import { bankItems, type Scenario } from "@/lib/question-banks";
 import { gmTurn } from "@/lib/api/game-master.functions";
 
@@ -13,19 +12,24 @@ export const Route = createFileRoute("/games/ai-game-master")({
   head: gameHead("ai-game-master", { title: 'AI Game Master — AI Story Game | OMG Games', description: 'Play a free AI-narrated text adventure online. Pick a scenario — zombie apocalypse, office drama, space mission — and shape the story turn by turn.' }),
   component: GM,
   errorComponent: ({ error }) => (
-    <PageShell>
-      <div className="mx-auto max-w-xl p-12 text-center">
-        <h1 className="text-2xl font-bold">Something broke</h1>
-        <p className="mt-2 text-muted-foreground">{error instanceof Error ? error.message : "Something went wrong."}</p>
-      </div>
-    </PageShell>
+    <PageShell
+      head={
+        <div className="mt-9 text-center">
+          <h1 className="title-1">Something broke</h1>
+          <p className="mt-3 text-muted-foreground">
+            {error instanceof Error ? error.message : "Something went wrong."}
+          </p>
+        </div>
+      }
+    />
   ),
 });
 
 interface Turn { narration: string; choices: string[]; choiceMade?: string }
 
 function GM() {
-  const { page, questions } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  const { questions } = data;
   const scenarios = bankItems<Scenario>("ai-game-master", "scenario", questions);
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -54,13 +58,9 @@ function GM() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-3xl px-4 pt-12">
-        <GameHeading content={page} />
-      </section>
-
+    <GameLayout slug="ai-game-master" data={data}>
       {!scenario ? (
-        <section className="mx-auto max-w-3xl px-4 py-10">
+        <div className="mt-5 first:mt-0">
           <div className="grid gap-4 sm:grid-cols-3">
             {scenarios.map((s) => (
               <button
@@ -74,9 +74,9 @@ function GM() {
               </button>
             ))}
           </div>
-        </section>
+        </div>
       ) : (
-        <section className="mx-auto max-w-3xl px-4 py-10">
+        <div className="mt-5 first:mt-0">
           <div className="mb-4 flex items-center justify-between">
             <div className="text-sm text-muted-foreground">Scenario: <span className="font-semibold text-foreground">{scenario.label}</span></div>
             <button onClick={() => setScenario(null)} className="text-sm text-primary hover:underline">← New scenario</button>
@@ -114,12 +114,8 @@ function GM() {
               </div>
             )}
           </div>
-        </section>
+        </div>
       )}
-
-      <PageBody content={page} />
-
-      <MoreGames slug="ai-game-master" />
-    </PageShell>
+    </GameLayout>
   );
 }

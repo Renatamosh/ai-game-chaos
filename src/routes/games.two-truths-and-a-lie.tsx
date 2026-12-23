@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 import type { TTALSet } from "@/data/extra-games";
 import { bankItems, nextIndex } from "@/lib/question-banks";
 
@@ -18,8 +16,12 @@ export const Route = createFileRoute("/games/two-truths-and-a-lie")({
 });
 
 function Page() {
-  const { page, questions } = Route.useLoaderData();
-  const TTAL_SETS = useMemo(() => bankItems<TTALSet>("two-truths-and-a-lie", "set", questions), [questions]);
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const TTAL_SETS = useMemo(
+    () => bankItems<TTALSet>("two-truths-and-a-lie", "set", questions),
+    [questions],
+  );
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * TTAL_SETS.length));
   const [guess, setGuess] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
@@ -48,12 +50,16 @@ function Page() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <GameHeading content={page} status={<>Streak: {streak} · Best: {best}</>} />
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
+    <GameLayout
+      slug="two-truths-and-a-lie"
+      data={data}
+      status={
+        <>
+          Streak: {streak} · Best: {best}
+        </>
+      }
+    >
+      <div className="mt-5 first:mt-0">
         <div className="space-y-3">
           {order.map((i) => {
             const isLie = i === set.lieIndex;
@@ -102,11 +108,7 @@ function Page() {
             </button>
           </div>
         )}
-      </section>
-
-      <PageBody content={page} width="max-w-2xl" />
-
-      <MoreGames slug="two-truths-and-a-lie" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }

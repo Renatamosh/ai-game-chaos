@@ -7,11 +7,13 @@ import { MediaPicker } from "@/components/admin/MediaLibrary";
 import { fetchAllGames, type PageSection } from "@/lib/cms";
 import type { Area, AreaField } from "@/lib/cms-pages";
 
-function GamePicker({
+export function GamePicker({
   label,
   value,
   onChange,
+  exclude,
 }: {
+  exclude?: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -48,7 +50,7 @@ function GamePicker({
         >
           <option value="">Add a game…</option>
           {(games ?? [])
-            .filter((g) => g.published && !slugs.includes(g.slug))
+            .filter((g) => g.published && g.slug !== exclude && !slugs.includes(g.slug))
             .map((g) => (
               <option key={g.slug} value={g.slug}>
                 {g.title}

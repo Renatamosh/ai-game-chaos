@@ -1,9 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
-import { Markdown, PageBody } from "@/components/PageContent";
-import { fetchBlogPost, fetchBlogPosts, fetchSections } from "@/lib/cms";
+import { ArticlePage } from "@/components/site/ArticlePage";
+import { NotFoundPage, PostCard, PostGrid, Section } from "@/components/site/blocks";
+import { fetchBlogPost, fetchBlogPosts, fetchSections, type BlogPost } from "@/lib/cms";
 import { missingPage } from "@/lib/missing-page";
-import { pageHead, resolvePageContent, SITE_URL, withBrand } from "@/lib/page-content";
+import {
+  crumbSchema,
+  pageHead,
+  resolvePageContent,
+  SITE_URL,
+  withBrand,
+} from "@/lib/page-content";
+import { longDate } from "@/lib/site";
+
+const crumbs = (post: Pick<BlogPost, "title" | "slug">) => [
+  { name: "Home", path: "/" },
+  { name: "Blog", path: "/blog" },
+  { name: post.title, path: `/blog/${post.slug}` },
+];
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
@@ -31,7 +45,7 @@ export const Route = createFileRoute("/blog/$slug")({
       schema: post
         ? [
             {
-              "@type": "Article",
+              "@type": "BlogPosting",
               headline: post.title,
               description: post.description,
               datePublished: post.published_at,
@@ -47,78 +61,43 @@ export const Route = createFileRoute("/blog/$slug")({
                 logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.ico` },
               },
             },
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-                { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
-                { "@type": "ListItem", position: 3, name: post.title, item: url },
-              ],
-            },
+            crumbSchema(crumbs(post)),
           ]
         : [],
     });
   },
-  notFoundComponent: () => (
-    <PageShell>
-      <div className="mx-auto max-w-xl px-4 py-24 text-center">
-        <h1 className="text-3xl font-bold">Post not found</h1>
-        <p className="mt-2 text-muted-foreground">It might've wandered off.</p>
-      </div>
-    </PageShell>
-  ),
-  errorComponent: ({ error }) => (
-    <PageShell>
-      <div className="mx-auto max-w-xl px-4 py-24 text-center">
-        <h1 className="text-3xl font-bold">Something broke</h1>
-        <p className="mt-2 text-muted-foreground">{error instanceof Error ? error.message : "Something went wrong."}</p>
-      </div>
-    </PageShell>
-  ),
+  notFoundComponent: () => <PageShell head={<NotFoundPage title="Post not found" />} />,
   component: PostPage,
 });
 
 function PostPage() {
   const { post, others, page } = Route.useLoaderData();
   return (
-    <PageShell>
-      <article className="mx-auto max-w-3xl px-4 pt-16">
-        {post.image_url && (
-          <img
-            src={post.image_url}
-            alt={page.alts.cover || post.title}
-            className="mb-6 aspect-video w-full rounded-2xl border border-border object-cover"
-          />
-        )}
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="rounded-full border border-border bg-secondary px-2 py-0.5 capitalize">
-            {post.category.replace("-", " ")}
-          </span>
-          <span>{post.read_time}</span>
-          <span>· {new Date(post.published_at).toLocaleDateString()}</span>
-        </div>
-        <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">{post.title}</h1>
-        <p className="mt-3 text-lg text-muted-foreground">{post.description}</p>
-
-        <Markdown text={post.body_markdown} className="mt-10" allowH1={page.managed} />
-      </article>
-      <PageBody content={page} />
-
+    <ArticlePage
+      crumbs={crumbs(post)}
+      kicker={post.category.replace("-", " ")}
+      title={post.title}
+      lead={post.description}
+      facts={[longDate(post.published_at), post.read_time, "By the OMG Games team"]}
+      image={post.image_url}
+      text={post.body_markdown}
+      content={page}
+    >
       {others.length > 0 && (
-        <section className="mx-auto max-w-3xl px-4 py-16">
-          <h2 className="mb-4 text-2xl font-extrabold">Keep reading</h2>
-          <ul className="space-y-3">
+        <Section title="Keep reading">
+          <PostGrid>
             {others.map((p) => (
-              <li key={p.slug}>
-                <a href={`/blog/${p.slug}`} className="block rounded-xl border border-border bg-card p-4 hover:border-primary/50">
-                  <div className="font-bold">{p.title}</div>
-                  <div className="text-sm text-muted-foreground">{p.description}</div>
-                </a>
-              </li>
+              <PostCard
+                key={p.slug}
+                href={`/blog/${p.slug}`}
+                kicker={p.category.replace("-", " ")}
+                title={p.title}
+                text={p.description}
+              />
             ))}
-          </ul>
-        </section>
+          </PostGrid>
+        </Section>
       )}
-    </PageShell>
+    </ArticlePage>
   );
 }

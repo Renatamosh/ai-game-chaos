@@ -1,20 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 import type { VibeQuestion } from "@/data/extra-games";
 import { bankItems, type VibeResult } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/vibe-check")({
   loader: () => loadGamePage("vibe-check"),
-  head: gameHead("vibe-check", { title: 'Vibe Check Quiz — Free Online | OMG Games', description: 'Take the free Vibe Check quiz: six quick questions diagnose your exact vibe, from feral gremlin to cottagecore oracle. Share your result.' }),
+  head: gameHead("vibe-check", {
+    title: "Vibe Check Quiz — Free Online | OMG Games",
+    description:
+      "Take the free Vibe Check quiz: six quick questions diagnose your exact vibe, from feral gremlin to cottagecore oracle. Share your result.",
+  }),
   component: Page,
 });
 
 function Page() {
-  const { page, questions } = Route.useLoaderData();
+  const data = Route.useLoaderData();
+  const { questions } = data;
   const quiz = bankItems<VibeQuestion>("vibe-check", "question", questions);
   const results = bankItems<VibeResult>("vibe-check", "vibe", questions);
   const [step, setStep] = useState(0);
@@ -26,7 +29,9 @@ function Page() {
   function answer(tags: string[]) {
     setTally((prev) => {
       const next = { ...prev };
-      tags.forEach((t) => { next[t] = (next[t] || 0) + 1; });
+      tags.forEach((t) => {
+        next[t] = (next[t] || 0) + 1;
+      });
       return next;
     });
     setStep((s) => s + 1);
@@ -34,14 +39,21 @@ function Page() {
 
   const winner = (() => {
     if (!done) return null;
-    let best = ""; let max = -1;
+    let best = "";
+    let max = -1;
     for (const k of Object.keys(tally)) {
-      if (tally[k] > max) { max = tally[k]; best = k; }
+      if (tally[k] > max) {
+        max = tally[k];
+        best = k;
+      }
     }
     return results.find((r) => r.key === best) ?? results[0];
   })();
 
-  function reset() { setStep(0); setTally({}); }
+  function reset() {
+    setStep(0);
+    setTally({});
+  }
 
   function share() {
     if (!winner) return;
@@ -54,12 +66,8 @@ function Page() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <GameHeading content={page} />
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
+    <GameLayout slug="vibe-check" data={data}>
+      <div className="mt-5 first:mt-0">
         {!done && q ? (
           <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
             <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -85,20 +93,22 @@ function Page() {
             <p className="mt-2 text-3xl font-extrabold text-gradient-chaos">{winner.name}</p>
             <p className="mt-3 text-foreground/85">{winner.blurb}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button onClick={share} className="rounded-xl bg-electric px-5 py-2.5 font-bold text-electric-foreground">
+              <button
+                onClick={share}
+                className="rounded-xl bg-electric px-5 py-2.5 font-bold text-electric-foreground"
+              >
                 Share my vibe
               </button>
-              <button onClick={reset} className="rounded-xl border border-border bg-secondary px-5 py-2.5 font-bold">
+              <button
+                onClick={reset}
+                className="rounded-xl border border-border bg-secondary px-5 py-2.5 font-bold"
+              >
                 Re-take
               </button>
             </div>
           </div>
         ) : null}
-      </section>
-
-      <PageBody content={page} width="max-w-2xl" />
-
-      <MoreGames slug="vibe-check" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }

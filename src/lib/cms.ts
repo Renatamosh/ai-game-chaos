@@ -1,5 +1,6 @@
 // Shared CMS types + read helpers. Backed by Lovable Cloud tables.
 import { supabase } from "@/integrations/supabase/client";
+import type { SiteIndex } from "@/lib/site";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
@@ -199,15 +200,37 @@ export async function fetchCrawlFlags(): Promise<Map<string, string>> {
     ((data as { page_key: string; cta_label: string }[]) ?? []).map((r) => [r.page_key, r.cta_label]),
   );
 }
-/** Alt text written for the fixed images of every page, as "<page key>|<image name>" → text. */
-export async function fetchImageAlts(): Promise<Record<string, string>> {
-  const { data } = await sb.from("page_sections").select("page_key,slot_key,title").like("slot_key", "alt:%");
-  return Object.fromEntries(
-    ((data as { page_key: string; slot_key: string; title: string }[]) ?? []).map((r) => [
-      `${r.page_key}|${r.slot_key.slice("alt:".length)}`,
-      r.title,
-    ]),
-  );
+/** The games, categories and card details shown on every page. */
+export async function fetchSiteIndex(): Promise<SiteIndex> {
+  const [games, categories, links, cards, alts] = await Promise.all([
+    fetchGames(),
+    fetchCategories(),
+    sb.from("games_categories").select("game_id,category_id"),
+    sb
+      .from("page_sections")
+      .select("page_key,slot_key,title,subtitle,cta_label")
+      .in("slot_key", ["look", "game"]),
+    sb.from("page_sections").select("page_key,title").eq("slot_key", "alt:cover"),
+  ]);
+  const members: SiteIndex["members"] = {};
+  for (const l of (links.data ?? []) as { game_id: string; category_id: string }[])
+    (members[l.category_id] ??= []).push(l.game_id);
+  const looks: SiteIndex["looks"] = {};
+  const players: SiteIndex["players"] = {};
+  for (const c of (cards.data ?? []) as PageSection[])
+    if (c.slot_key === "look")
+      looks[c.page_key] = { title: c.title, subtitle: c.subtitle, cta_label: c.cta_label };
+    else players[c.page_key] = c.title;
+  return {
+    games,
+    categories,
+    members,
+    looks,
+    players,
+    alts: Object.fromEntries(
+      ((alts.data ?? []) as PageSection[]).map((r) => [r.page_key, r.title]),
+    ),
+  };
 }
 
 // Standalone pages (/about, /contact…) have no table of their own. Each is one

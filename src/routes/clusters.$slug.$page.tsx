@@ -1,19 +1,39 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
-import { Markdown, PageBody } from "@/components/PageContent";
-import { fetchClusterBySlug, fetchClusterPage, fetchSections } from "@/lib/cms";
+import { ArticlePage } from "@/components/site/ArticlePage";
+import { NotFoundPage, PostCard, PostGrid, Section } from "@/components/site/blocks";
+import { fetchClusterBySlug, fetchClusterPages, fetchSections } from "@/lib/cms";
 import { missingPage } from "@/lib/missing-page";
-import { defaultSearchTitle, pageHead, resolvePageContent } from "@/lib/page-content";
+import {
+  crumbSchema,
+  defaultSearchTitle,
+  pageHead,
+  readTime,
+  resolvePageContent,
+} from "@/lib/page-content";
+
+type Named = { title: string; slug: string };
+const crumbs = (hub: Named, guide: Named) => [
+  { name: "Home", path: "/" },
+  { name: hub.title, path: `/clusters/${hub.slug}` },
+  { name: guide.title, path: `/clusters/${hub.slug}/${guide.slug}` },
+];
 
 export const Route = createFileRoute("/clusters/$slug/$page")({
   loader: async ({ params }) => {
     const cluster = await fetchClusterBySlug(params.slug);
     const path = `/clusters/${params.slug}/${params.page}`;
     if (!cluster || cluster.published === false) return missingPage(path);
-    const page = await fetchClusterPage(cluster.id, params.page);
-    if (!page || page.published === false) return missingPage(path);
+    const all = (await fetchClusterPages(cluster.id)).filter((p) => p.published !== false);
+    const page = all.find((p) => p.slug === params.page);
+    if (!page) return missingPage(path);
     const key = `guide:${page.id}`;
-    return { cluster, page, content: resolvePageContent(key, await fetchSections(key)) };
+    return {
+      cluster,
+      page,
+      others: all.filter((p) => p !== page),
+      content: resolvePageContent(key, await fetchSections(key)),
+    };
   },
   head: ({ loaderData, params }) => {
     const p = loaderData?.page;
@@ -30,7 +50,7 @@ export const Route = createFileRoute("/clusters/$slug/$page")({
       title,
       description: desc,
       content: loaderData?.content,
-      schema: p
+      schema: p && c
         ? [
             {
               "@type": "Article",
@@ -41,39 +61,42 @@ export const Route = createFileRoute("/clusters/$slug/$page")({
               author: { "@type": "Organization", name: "OMG Games" },
               publisher: { "@type": "Organization", name: "OMG Games" },
             },
-            {
-              "@type": "BreadcrumbList",
-              itemListElement: [
-                { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
-                {
-                  "@type": "ListItem",
-                  position: 2,
-                  name: c?.title ?? "Guides",
-                  item: `https://omg-games.com/clusters/${params.slug}`,
-                },
-                { "@type": "ListItem", position: 3, name: p.title, item: url },
-              ],
-            },
+            crumbSchema(crumbs(c, p)),
           ]
         : [],
     });
   },
-  notFoundComponent: () => (
-    <PageShell><div className="mx-auto max-w-xl p-12 text-center"><h1 className="text-2xl font-bold">Not found</h1></div></PageShell>
-  ),
+  notFoundComponent: () => <PageShell head={<NotFoundPage title="Guide not found" />} />,
   component: ClusterPageView,
 });
 
 function ClusterPageView() {
-  const { cluster, page, content } = Route.useLoaderData();
+  const { cluster, page, others, content } = Route.useLoaderData();
   return (
-    <PageShell>
-      <article className="mx-auto max-w-3xl px-4 pt-16">
-        <a href={`/clusters/${cluster.slug}`} className="text-sm text-muted-foreground hover:text-primary">← {cluster.title}</a>
-        <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">{page.title}</h1>
-        <Markdown text={page.body_markdown} className="mt-10" allowH1={content.managed} />
-      </article>
-      <PageBody content={content} />
-    </PageShell>
+    <ArticlePage
+      crumbs={crumbs(cluster, page)}
+      kicker={cluster.title}
+      title={page.title}
+      lead={page.seo_description}
+      facts={[readTime(page.body_markdown), "By the OMG Games team"]}
+      text={page.body_markdown}
+      content={content}
+    >
+      {others.length > 0 && (
+        <Section title={`More about ${cluster.title.toLowerCase()}`}>
+          <PostGrid>
+            {others.map((g) => (
+              <PostCard
+                key={g.id}
+                href={`/clusters/${cluster.slug}/${g.slug}`}
+                kicker={cluster.title}
+                title={g.title}
+                text={g.seo_description}
+              />
+            ))}
+          </PostGrid>
+        </Section>
+      )}
+    </ArticlePage>
   );
 }

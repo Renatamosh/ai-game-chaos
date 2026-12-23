@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 import type { ParanoiaQuestion } from "@/data/seo-games";
 import { bankItems } from "@/lib/question-banks";
 
@@ -20,8 +18,12 @@ export const Route = createFileRoute("/games/paranoia-questions")({
 const LEVELS = ["mild", "spicy", "unhinged"] as const;
 
 function Page() {
-  const { page, questions } = Route.useLoaderData();
-  const PARANOIA_QUESTIONS = useMemo(() => bankItems<ParanoiaQuestion>("paranoia-questions", "paranoia", questions), [questions]);
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const PARANOIA_QUESTIONS = useMemo(
+    () => bankItems<ParanoiaQuestion>("paranoia-questions", "paranoia", questions),
+    [questions],
+  );
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("mild");
   const pool = useMemo(() => {
     const list = PARANOIA_QUESTIONS.filter((q) => q.level === level);
@@ -37,12 +39,8 @@ function Page() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <GameHeading content={page} />
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
+    <GameLayout slug="paranoia-questions" data={data}>
+      <div className="mt-5 first:mt-0">
         <div className="mb-4 flex gap-2">
           {LEVELS.map((l) => (
             <button
@@ -53,7 +51,9 @@ function Page() {
                 setRevealed(false);
               }}
               className={`rounded-full px-4 py-2 text-sm font-bold capitalize transition ${
-                level === l ? "bg-gradient-chaos text-primary-foreground shadow-glow" : "bg-secondary hover:bg-secondary/70"
+                level === l
+                  ? "bg-gradient-chaos text-primary-foreground shadow-glow"
+                  : "bg-secondary hover:bg-secondary/70"
               }`}
             >
               {l}
@@ -65,7 +65,10 @@ function Page() {
           <p className="text-2xl font-extrabold leading-snug">{q.text}</p>
           {revealed && (
             <p className="mt-4 rounded-xl bg-secondary p-4 font-bold">
-              Coin flip: {Math.random() > 0.5 ? "revealed — read it out loud! 🔥" : "secret — the question dies here. 🤐"}
+              Coin flip:{" "}
+              {Math.random() > 0.5
+                ? "revealed — read it out loud! 🔥"
+                : "secret — the question dies here. 🤐"}
             </p>
           )}
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -83,11 +86,7 @@ function Page() {
             </button>
           </div>
         </div>
-      </section>
-
-      <PageBody content={page} width="max-w-2xl" />
-
-      <MoreGames slug="paranoia-questions" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }

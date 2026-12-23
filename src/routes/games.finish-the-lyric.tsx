@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 import type { LyricRound } from "@/data/seo-games";
 import { bankItems, nextIndex } from "@/lib/question-banks";
 
@@ -18,8 +16,12 @@ export const Route = createFileRoute("/games/finish-the-lyric")({
 });
 
 function Page() {
-  const { page, questions } = Route.useLoaderData();
-  const LYRIC_ROUNDS = useMemo(() => bankItems<LyricRound>("finish-the-lyric", "lyric", questions), [questions]);
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const LYRIC_ROUNDS = useMemo(
+    () => bankItems<LyricRound>("finish-the-lyric", "lyric", questions),
+    [questions],
+  );
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * LYRIC_ROUNDS.length));
   const [pick, setPick] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
@@ -46,12 +48,16 @@ function Page() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <GameHeading content={page} status={<>Streak: {streak} · Best: {best}</>} />
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
+    <GameLayout
+      slug="finish-the-lyric"
+      data={data}
+      status={
+        <>
+          Streak: {streak} · Best: {best}
+        </>
+      }
+    >
+      <div className="mt-5 first:mt-0">
         <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
           <p className="text-2xl font-extrabold leading-snug">&ldquo;{round.line}&rdquo;</p>
 
@@ -92,11 +98,7 @@ function Page() {
             </div>
           )}
         </div>
-      </section>
-
-      <PageBody content={page} width="max-w-2xl" />
-
-      <MoreGames slug="finish-the-lyric" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }

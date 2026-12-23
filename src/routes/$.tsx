@@ -1,17 +1,24 @@
 // Standalone pages made in the CMS (/about, /contact…). Every address no other
 // route claims ends up here, so this is also where old addresses get redirected.
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
-import { AccentText, Markdown, PageBody } from "@/components/PageContent";
-import { fetchSections, fetchStandalonePage } from "@/lib/cms";
+import { ArticlePage } from "@/components/site/ArticlePage";
+import { NotFoundPage } from "@/components/site/blocks";
+import { fetchSections, fetchStandalonePage, type StandalonePage } from "@/lib/cms";
 import { missingPage } from "@/lib/missing-page";
 import {
+  crumbSchema,
   pageHead,
   plainHeading,
   resolvePageContent,
   SITE_URL,
   withBrand,
 } from "@/lib/page-content";
+
+const crumbs = (page: Pick<StandalonePage, "title" | "slug">) => [
+  { name: "Home", path: "/" },
+  { name: plainHeading(page.title), path: `/${page.slug}` },
+];
 
 export const Route = createFileRoute("/$")({
   loader: async ({ params }) => {
@@ -38,50 +45,23 @@ export const Route = createFileRoute("/$")({
       content,
       schema: [
         { "@type": "WebPage", name, url },
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-            { "@type": "ListItem", position: 2, name, item: url },
-          ],
-        },
+        crumbSchema(crumbs(page)),
       ],
     });
   },
-  notFoundComponent: () => (
-    <PageShell>
-      <div className="mx-auto max-w-xl px-4 py-24 text-center">
-        <h1 className="text-3xl font-bold">Page not found</h1>
-        <p className="mt-2 text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <Link to="/games" className="mt-6 inline-block font-bold text-primary underline">
-          See all games
-        </Link>
-      </div>
-    </PageShell>
-  ),
+  notFoundComponent: () => <PageShell head={<NotFoundPage title="This cup is empty." />} />,
   component: StandalonePageView,
 });
 
 function StandalonePageView() {
   const { page, content } = Route.useLoaderData();
   return (
-    <PageShell>
-      <article className="mx-auto max-w-3xl px-4 pt-16">
-        <h1 className="text-4xl font-extrabold leading-tight sm:text-5xl">
-          <AccentText text={page.title} />
-        </h1>
-        {page.image_url && (
-          <img
-            src={page.image_url}
-            alt={content.alts.cover || plainHeading(page.title)}
-            className="mt-8 aspect-video w-full rounded-2xl border border-border object-cover"
-          />
-        )}
-        <Markdown text={page.body} className="mt-8" allowH1={content.managed} />
-      </article>
-      <PageBody content={content} />
-    </PageShell>
+    <ArticlePage
+      crumbs={crumbs(page)}
+      title={page.title}
+      image={page.image_url}
+      text={page.body}
+      content={content}
+    />
   );
 }

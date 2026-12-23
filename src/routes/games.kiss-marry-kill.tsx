@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 import type { KmkRound } from "@/data/seo-games";
 import { bankItems, nextIndex } from "@/lib/question-banks";
 
@@ -21,8 +19,12 @@ const ROLES = ["Kiss", "Marry", "Kill"] as const;
 type Role = (typeof ROLES)[number];
 
 function Page() {
-  const { page, questions } = Route.useLoaderData();
-  const KMK_ROUNDS = useMemo(() => bankItems<KmkRound>("kiss-marry-kill", "trio", questions), [questions]);
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const KMK_ROUNDS = useMemo(
+    () => bankItems<KmkRound>("kiss-marry-kill", "trio", questions),
+    [questions],
+  );
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * KMK_ROUNDS.length));
   const [picks, setPicks] = useState<Record<string, Role>>({});
   const round = KMK_ROUNDS[idx];
@@ -40,12 +42,8 @@ function Page() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <GameHeading content={page} status={<>Theme: {round.theme}.</>} />
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
+    <GameLayout slug="kiss-marry-kill" data={data} status={<>Theme: {round.theme}.</>}>
+      <div className="mt-5 first:mt-0">
         <div className="rounded-3xl border border-border bg-card p-6 shadow-glow">
           <div className="space-y-4">
             {round.items.map((item) => (
@@ -86,11 +84,7 @@ function Page() {
             </button>
           )}
         </div>
-      </section>
-
-      <PageBody content={page} width="max-w-2xl" />
-
-      <MoreGames slug="kiss-marry-kill" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }

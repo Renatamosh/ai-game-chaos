@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 import type { ThisOrThat } from "@/data/extra-games";
 import { bankItems, nextIndex } from "@/lib/question-banks";
 
@@ -18,8 +16,12 @@ export const Route = createFileRoute("/games/this-or-that")({
 });
 
 function Page() {
-  const { page, questions } = Route.useLoaderData();
-  const THIS_OR_THAT = useMemo(() => bankItems<ThisOrThat>("this-or-that", "pair", questions), [questions]);
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const THIS_OR_THAT = useMemo(
+    () => bankItems<ThisOrThat>("this-or-that", "pair", questions),
+    [questions],
+  );
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * THIS_OR_THAT.length));
   const [picked, setPicked] = useState<null | "a" | "b">(null);
   const [streak, setStreak] = useState(0);
@@ -43,13 +45,9 @@ function Page() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <GameHeading content={page} labelSuffix={q.category} />
-        <p className="mt-1 text-sm font-semibold">Majority streak: {streak} 🔥</p>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-4 py-8">
+    <GameLayout slug="this-or-that" data={data} labelSuffix={q.category}>
+      <p className="mt-1 text-sm font-semibold">Majority streak: {streak} 🔥</p>
+      <div className="mt-5 first:mt-0">
         <div className="grid gap-4 sm:grid-cols-2">
           <Choice
             label={q.a}
@@ -75,12 +73,8 @@ function Page() {
             Next round →
           </button>
         )}
-      </section>
-
-      <PageBody content={page} width="max-w-2xl" />
-
-      <MoreGames slug="this-or-that" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }
 
@@ -105,10 +99,7 @@ function Choice({
       } bg-card`}
     >
       {revealed && (
-        <div
-          className="absolute inset-y-0 left-0 bg-primary/15"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="absolute inset-y-0 left-0 bg-primary/15" style={{ width: `${pct}%` }} />
       )}
       <div className="relative">
         <p className="text-xl font-bold leading-snug">{label}</p>

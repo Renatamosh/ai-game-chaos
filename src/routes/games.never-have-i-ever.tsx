@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 import type { NHIEPrompt } from "@/data/extra-games";
 import { bankItems } from "@/lib/question-banks";
 
@@ -28,8 +26,12 @@ function pickPrompt(prompts: NHIEPrompt[], spice: number, exclude?: string) {
 }
 
 function Page() {
-  const { page, questions } = Route.useLoaderData();
-  const NHIE_PROMPTS = useMemo(() => bankItems<NHIEPrompt>("never-have-i-ever", "statement", questions), [questions]);
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const NHIE_PROMPTS = useMemo(
+    () => bankItems<NHIEPrompt>("never-have-i-ever", "statement", questions),
+    [questions],
+  );
   const [spice, setSpice] = useState<1 | 2 | 3>(1);
   const [prompt, setPrompt] = useState(() => pickPrompt(NHIE_PROMPTS, 1));
   const [fingers, setFingers] = useState(10);
@@ -56,12 +58,8 @@ function Page() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <GameHeading content={page} />
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-6">
+    <GameLayout slug="never-have-i-ever" data={data}>
+      <div className="mt-5 first:mt-0">
         <div className="flex flex-wrap gap-2">
           {([1, 2, 3] as const).map((s) => (
             <button
@@ -77,9 +75,9 @@ function Page() {
             </button>
           ))}
         </div>
-      </section>
+      </div>
 
-      <section className="mx-auto max-w-2xl px-4 pb-8">
+      <div className="mt-5 first:mt-0">
         <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
           <p className="text-2xl font-bold leading-snug">"{shown.text}"</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
@@ -119,11 +117,7 @@ function Page() {
             </button>
           )}
         </div>
-      </section>
-
-      <PageBody content={page} width="max-w-2xl" />
-
-      <MoreGames slug="never-have-i-ever" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }

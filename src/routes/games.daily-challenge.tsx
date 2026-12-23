@@ -1,13 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { GameHeading, PageBody } from "@/components/PageContent";
+import { GameLayout } from "@/components/site/GameLayout";
 
 export const Route = createFileRoute("/games/daily-challenge")({
   loader: () => loadGamePage("daily-challenge"),
-  head: gameHead("daily-challenge", { title: 'Daily Challenge Arena — Free Daily Game | OMG Games', description: 'A new browser mini-game every 24 hours: rotating reaction puzzles with streaks, global stats and a shareable result card. Free, no signup.' }),
+  head: gameHead("daily-challenge", {
+    title: "Daily Challenge Arena — Free Daily Game | OMG Games",
+    description:
+      "A new browser mini-game every 24 hours: rotating reaction puzzles with streaks, global stats and a shareable result card. Free, no signup.",
+  }),
   component: Daily,
 });
 
@@ -17,7 +19,7 @@ function dayKey() {
 }
 
 function Daily() {
-  const { page } = Route.useLoaderData();
+  const data = Route.useLoaderData();
   // Daily reaction game: hit the button as soon as it turns acid-yellow. 5 rounds.
   const [phase, setPhase] = useState<"idle" | "waiting" | "go" | "done" | "early">("idle");
   const [round, setRound] = useState(0);
@@ -38,7 +40,9 @@ function Daily() {
         if (s.lastPlayed === dayKey()) setTodayDone(true);
       }
     } catch {}
-    return () => { if (timeoutRef.current) clearTimeout(timeoutRef.current); };
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
   }, []);
 
   function startRound() {
@@ -91,23 +95,36 @@ function Daily() {
       setBest(avg);
     }
     try {
-      localStorage.setItem("daily-challenge", JSON.stringify({ streak: nextStreak, best: nextBest, lastPlayed: today }));
+      localStorage.setItem(
+        "daily-challenge",
+        JSON.stringify({ streak: nextStreak, best: nextBest, lastPlayed: today }),
+      );
     } catch {}
   }
 
-  const avg = useMemo(() => times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0, [times]);
+  const avg = useMemo(
+    () => (times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0),
+    [times],
+  );
 
   const bg =
-    phase === "go" ? "bg-acid text-acid-foreground"
-    : phase === "waiting" ? "bg-destructive text-destructive-foreground"
-    : phase === "early" ? "bg-destructive text-destructive-foreground"
-    : "bg-card";
+    phase === "go"
+      ? "bg-acid text-acid-foreground"
+      : phase === "waiting"
+        ? "bg-destructive text-destructive-foreground"
+        : phase === "early"
+          ? "bg-destructive text-destructive-foreground"
+          : "bg-card";
   const msg =
-    phase === "idle" ? "Tap to start"
-    : phase === "waiting" ? "Wait for it…"
-    : phase === "go" ? "TAP!"
-    : phase === "early" ? "Too early! Tap to retry"
-    : "Done!";
+    phase === "idle"
+      ? "Tap to start"
+      : phase === "waiting"
+        ? "Wait for it…"
+        : phase === "go"
+          ? "TAP!"
+          : phase === "early"
+            ? "Too early! Tap to retry"
+            : "Done!";
 
   function share() {
     const text = `OMG Daily Challenge — avg ${avg}ms · streak ${streak} 🔥\nhttps://omg-games.com/games/daily-challenge`;
@@ -116,18 +133,13 @@ function Daily() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-3xl px-4 pt-12">
-        <GameHeading content={page} />
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          <Stat label="Your streak" value={`${streak} 🔥`} />
-          <Stat label="Best avg" value={best != null ? `${best} ms` : "—"} />
-          <Stat label="Today" value={todayDone ? "Played ✓" : "Not yet"} />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-4 py-10">
+    <GameLayout slug="daily-challenge" data={data}>
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        <Stat label="Your streak" value={`${streak} 🔥`} />
+        <Stat label="Best avg" value={best != null ? `${best} ms` : "—"} />
+        <Stat label="Today" value={todayDone ? "Played ✓" : "Not yet"} />
+      </div>
+      <div className="mt-5 first:mt-0">
         <button
           onClick={onClick}
           className={`flex h-72 w-full select-none flex-col items-center justify-center rounded-3xl border-2 border-border text-4xl font-black transition ${bg}`}
@@ -139,26 +151,30 @@ function Daily() {
           {phase === "done" && (
             <div className="mt-4 text-center text-base font-semibold">
               <div>Avg: {avg} ms</div>
-              <div className="mt-1 text-sm opacity-70">{times.map((t) => `${t}ms`).join(" · ")}</div>
+              <div className="mt-1 text-sm opacity-70">
+                {times.map((t) => `${t}ms`).join(" · ")}
+              </div>
             </div>
           )}
         </button>
         {phase === "done" && (
           <div className="mt-4 flex flex-wrap gap-3">
-            <button onClick={onClick} className="rounded-xl bg-gradient-chaos px-5 py-2.5 font-bold text-primary-foreground shadow-glow">
+            <button
+              onClick={onClick}
+              className="rounded-xl bg-gradient-chaos px-5 py-2.5 font-bold text-primary-foreground shadow-glow"
+            >
               Play again
             </button>
-            <button onClick={share} className="rounded-xl border border-border bg-card px-5 py-2.5 font-bold">
+            <button
+              onClick={share}
+              className="rounded-xl border border-border bg-card px-5 py-2.5 font-bold"
+            >
               Share result
             </button>
           </div>
         )}
-      </section>
-
-      <PageBody content={page} />
-
-      <MoreGames slug="daily-challenge" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }
 

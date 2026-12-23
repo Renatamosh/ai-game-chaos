@@ -1,42 +1,45 @@
+import { Character } from "@/components/site/Character";
 import type { Game } from "@/lib/cms";
-import { useImageAlt } from "@/lib/use-image-alt";
-
-const CARD_COLORS = ["bg-game-peach", "bg-game-mint", "bg-game-sky", "bg-game-lilac", "bg-game-butter"];
+import { cupSize, useSite } from "@/lib/site";
 
 export function GameCard({ game }: { game: Game }) {
-  const imageAlt = useImageAlt();
-  const colorIndex = Math.abs([...game.slug].reduce((total, letter) => total + letter.charCodeAt(0), 0)) % CARD_COLORS.length;
-  const color = CARD_COLORS[colorIndex] ?? "bg-game-peach";
-
+  const { look, alt } = useSite();
+  const key = `game:${game.slug}`;
+  const { character, text, color } = look(key);
   return (
     <a
       href={`/games/${game.slug}`}
-      className="card-tilt group relative flex flex-col overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm"
+      className="lift flex flex-col gap-2.5 rounded-[26px] border-2 border-border bg-card p-4"
     >
-      <div className={`relative flex h-32 items-center justify-center overflow-hidden ${color}`}>
+      <span
+        className={`relative grid h-[132px] place-items-center overflow-hidden rounded-[18px] bg-candy-${color}`}
+      >
         {game.image_url ? (
-          <img src={game.image_url} alt={imageAlt(`game:${game.slug}`, game.title)} className="h-full w-full object-cover" />
+          <img
+            src={game.image_url}
+            alt={alt(key, game.title)}
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
         ) : (
-          <>
-            <span aria-hidden="true" className="absolute -left-5 -top-7 h-20 w-20 rounded-full bg-card/45" />
-            <span aria-hidden="true" className="absolute -bottom-8 -right-3 h-24 w-24 rounded-full bg-card/50" />
-            <span className="relative text-5xl transition-transform duration-200 group-hover:scale-105">{game.emoji}</span>
-          </>
+          <Character character={character} text={text} size={104} />
         )}
-        <span className="absolute right-4 top-4 rounded-full border border-border/50 bg-card/90 px-3 py-1 text-xs font-bold text-foreground">
-          {game.category}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-xl font-semibold leading-tight group-hover:text-primary">{game.title}</h3>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">{game.tagline}</p>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-sm">
-          <span className="text-muted-foreground">{game.time_label}</span>
-          <span className="rounded-full bg-secondary px-3 py-1.5 font-bold text-secondary-foreground group-hover:bg-primary group-hover:text-primary-foreground">
-            Play now <span aria-hidden="true">→</span>
+        {game.time_label && (
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-white px-2.5 py-1 text-sm font-extrabold">
+            {cupSize(game.time_label)}
           </span>
-        </div>
-      </div>
+        )}
+      </span>
+      <strong className="font-display text-[22px] font-semibold leading-tight">{game.title}</strong>
+      <span className="text-muted-foreground">{game.tagline}</span>
+      <span className="mt-auto flex items-center justify-between gap-2 pt-1">
+        <span className="text-[15px] font-bold text-muted-foreground">
+          {[game.category, game.time_label].filter(Boolean).join(" · ")}
+        </span>
+        <span className="rounded-full bg-plum px-3.5 py-1.5 text-[15px] font-extrabold text-cream">
+          Play →
+        </span>
+      </span>
     </a>
   );
 }

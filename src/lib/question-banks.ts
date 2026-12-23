@@ -3,6 +3,7 @@
 // built-in list. Saved items have exactly the same shape as the built-in ones.
 import type { GameContent } from "@/lib/cms";
 import { DILEMMAS } from "@/data/dilemmas";
+import { MEMORY_SYMBOLS, SCRAMBLE_WORDS } from "@/data/brain-games";
 import { DARES, TRUTHS, type ChaosLevel } from "@/data/prompts";
 import {
   DECADE_CLUES,
@@ -71,6 +72,28 @@ const prompts = (kind: TruthOrDare["kind"], source: Record<ChaosLevel, string[]>
   );
 
 export const GAME_BANKS: Record<string, Bank[]> = {
+  "memory-match": [
+    {
+      id: "symbol",
+      label: "Card symbols",
+      min: 8,
+      fields: [{ key: "text", label: "Symbol or emoji", type: "text" }],
+      defaults: MEMORY_SYMBOLS.map((text) => ({ text })),
+    },
+  ],
+  "word-scramble": [
+    {
+      id: "word",
+      label: "Words",
+      min: 10,
+      fields: [{ key: "text", label: "Word", type: "text" }],
+      check: (item) =>
+        /^[a-z]{3,12}$/i.test(item.text) && new Set(item.text.toLowerCase()).size > 1
+          ? null
+          : "Use one word of 3 to 12 letters",
+      defaults: SCRAMBLE_WORDS.map((text) => ({ text })),
+    },
+  ],
   "would-you-rather": [
     {
       id: "dilemma",
@@ -83,7 +106,7 @@ export const GAME_BANKS: Record<string, Bank[]> = {
           key: "category",
           label: "Category",
           type: "select",
-          choices: words("funny", "moral", "extreme", "weird"),
+          choices: words("funny", "moral", "extreme", "weird", "work"),
         },
       ],
       defaults: DILEMMAS as unknown as BankItem[],

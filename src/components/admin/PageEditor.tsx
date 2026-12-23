@@ -16,15 +16,16 @@ import {
 import { TextEditor } from "@/components/admin/TextEditor";
 import { MediaPicker } from "@/components/admin/MediaLibrary";
 import { QuestionBank } from "@/components/admin/QuestionBank";
-import { fetchAllGames } from "@/lib/cms";
+import { GameInfoFields, LookFields } from "@/components/admin/GameFields";
+import { fetchAllGames, type Game } from "@/lib/cms";
 import {
   deletePage,
   draftPath,
+  HAS_HERO,
   HOME_AREAS,
   loadDraft,
   loadGameContent,
   PAGE_TYPE_LABEL,
-  readTime,
   saveBank,
   saveDraft,
   searchTitle,
@@ -32,7 +33,7 @@ import {
   type PageDraft,
   type PageSummary,
 } from "@/lib/cms-pages";
-import { pageHead, type ContentBlock, type SeoExtras } from "@/lib/page-content";
+import { pageHead, readTime, type ContentBlock, type SeoExtras } from "@/lib/page-content";
 import {
   bankItems,
   GAME_BANKS,
@@ -156,7 +157,7 @@ export function PageEditor({
   const h1 =
     type === "home"
       ? `${heroArea?.title ?? ""} ${heroArea?.subtitle ?? ""}`
-      : (type === "game" || type.endsWith("-index") ? content.h1 : row.title) || "";
+      : (HAS_HERO.includes(type) ? content.h1 || row.title : row.title) || "";
   const writtenTitle: string = (hasOwnSeo ? row.seo_title : content.seo.title) ?? "";
   const writtenDescription: string =
     (hasOwnSeo ? row.seo_description : content.seo.description) ?? "";
@@ -330,13 +331,13 @@ export function PageEditor({
               />
             )}
 
-            {(type === "game" || type.endsWith("-index")) && (
+            {HAS_HERO.includes(type) && type !== "category" && (
               <Card title="Top of the page">
                 <TextField
                   label="Main heading (H1)"
                   value={content.h1}
                   onChange={(v) => setContent({ h1: v })}
-                  help={type === "game" ? "Put *stars* around a word to colour it." : undefined}
+                  help="Put *stars* around a word to colour it."
                 />
                 <TextField
                   label="Intro line"
@@ -346,7 +347,7 @@ export function PageEditor({
                 />
                 {type === "game" && (
                   <TextField
-                    label="Small label above the heading"
+                    label="Small label above the game"
                     value={content.label}
                     onChange={(v) => setContent({ label: v })}
                   />
@@ -397,7 +398,15 @@ export function PageEditor({
                   alt={content.alts.cover}
                   onAltChange={(v) => setAlt("cover", v)}
                 />
+                <LookFields look={draft.look} onChange={(look) => setDraft({ look })} />
               </Card>
+            )}
+            {type === "game" && (
+              <GameInfoFields
+                info={content.game}
+                game={row as Game}
+                onChange={(patch) => setContent({ game: { ...content.game, ...patch } })}
+              />
             )}
 
             {type === "post" && (
@@ -489,14 +498,29 @@ export function PageEditor({
             {type === "category" && (
               <Card title="Top of the page">
                 <TextField
-                  label="Title (H1)"
+                  label="Name"
                   value={row.title}
                   onChange={(v) => setRow({ title: v })}
+                  help="Used in menus, on cards and in breadcrumbs."
+                />
+                <TextField
+                  label="Main heading (H1)"
+                  value={content.h1}
+                  onChange={(v) => setContent({ h1: v })}
+                  placeholder={row.title}
+                  help="Put *stars* around a word to colour it. Empty uses the name."
+                />
+                <TextField
+                  label="Small label above the heading"
+                  value={content.label}
+                  onChange={(v) => setContent({ label: v })}
+                  help="Empty shows the number of games."
                 />
                 <TextField
                   label="Tagline"
                   value={row.tagline}
                   onChange={(v) => setRow({ tagline: v })}
+                  help="Shown on the category's card."
                 />
                 <TextEditor
                   label="Intro text"
@@ -504,6 +528,7 @@ export function PageEditor({
                   value={row.description}
                   onChange={(v) => setRow({ description: v })}
                 />
+                <LookFields look={draft.look} onChange={(look) => setDraft({ look })} />
               </Card>
             )}
             {type === "category" && (
@@ -682,7 +707,7 @@ export function PageEditor({
         )}
 
         {tab === "seo" && (
-          <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
+          <div className="grid gap-5 *:min-w-0 lg:grid-cols-[3fr_2fr]">
             <div className="space-y-5">
               <Card title="Google result">
                 <div className="rounded-xl border border-border bg-background p-4">

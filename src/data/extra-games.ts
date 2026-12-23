@@ -14,7 +14,11 @@ export const FLAG_ITEMS: FlagItem[] = [
   { text: "Asks 'wyd' at 11:47pm and nothing else.", green: false, category: "Dating" },
   { text: "Has a 5-year plan and a library card.", green: true, category: "Dating" },
   { text: "Won't tell you their last name on date three.", green: false, category: "Dating" },
-  { text: "Remembers the small thing you mentioned weeks ago.", green: true, category: "Friendship" },
+  {
+    text: "Remembers the small thing you mentioned weeks ago.",
+    green: true,
+    category: "Friendship",
+  },
   { text: "Only calls when they need something.", green: false, category: "Friendship" },
   { text: "Sends memes that are scarily specific to you.", green: true, category: "Friendship" },
   { text: "Air-quotes 'just kidding' after every insult.", green: false, category: "Friendship" },
@@ -26,6 +30,18 @@ export const FLAG_ITEMS: FlagItem[] = [
   { text: "Sends 'as per my last email' twice a week.", green: false, category: "Work" },
   { text: "Schedules a meeting that could be an email.", green: false, category: "Work" },
   { text: "Cancels meetings when there's no agenda.", green: true, category: "Work" },
+  { text: "Remembers your coffee order after one date.", green: true, category: "Dating" },
+  { text: "Checks their phone all through dinner.", green: false, category: "Dating" },
+  { text: "Is kind to waiting staff.", green: true, category: "Dating" },
+  { text: "Only gets in touch when they need something.", green: false, category: "Friendship" },
+  { text: "Celebrates your wins like their own.", green: true, category: "Friendship" },
+  { text: "Cancels plans last minute every time.", green: false, category: "Friendship" },
+  { text: "Labels everything in the fridge.", green: true, category: "Roommate" },
+  { text: "Leaves one square of toilet roll.", green: false, category: "Roommate" },
+  { text: "Asks before having friends over.", green: true, category: "Roommate" },
+  { text: "Takes credit for your idea in a meeting.", green: false, category: "Work" },
+  { text: "Blocks focus time in the shared calendar.", green: true, category: "Work" },
+  { text: "Says thank you in the team chat.", green: true, category: "Work" },
 ];
 
 export interface HotTake {
@@ -53,6 +69,20 @@ export const HOT_TAKES: HotTake[] = [
   { text: "Open floor plans were a 20-year mistake.", baselineAgree: 51 },
   { text: "The Office US peaked in season 4.", baselineAgree: 55 },
   { text: "Mondays don't actually deserve the hate.", baselineAgree: 32 },
+  { text: "Breakfast is overrated.", baselineAgree: 41 },
+  { text: "Meetings should never be longer than 25 minutes.", baselineAgree: 78 },
+  { text: "Tea is better than coffee.", baselineAgree: 46 },
+  { text: "Sequels are often better than the original.", baselineAgree: 27 },
+  { text: "Board games are better than video games.", baselineAgree: 43 },
+  { text: "Socks with sandals are fine.", baselineAgree: 22 },
+  { text: "Monday is a better day than Friday.", baselineAgree: 12 },
+  { text: "Ketchup belongs in the fridge.", baselineAgree: 63 },
+  { text: "Voice notes should be banned.", baselineAgree: 49 },
+  { text: "Christmas music before December is fine.", baselineAgree: 35 },
+  { text: "Cold pizza beats hot pizza.", baselineAgree: 38 },
+  { text: "Open-plan offices are a mistake.", baselineAgree: 71 },
+  { text: "Audiobooks count as reading.", baselineAgree: 69 },
+  { text: "The window seat is the only seat.", baselineAgree: 61 },
 ];
 
 export interface EmojiPuzzle {
@@ -62,18 +92,86 @@ export interface EmojiPuzzle {
 }
 
 export const EMOJI_PUZZLES: EmojiPuzzle[] = [
-  { emoji: "🦁👑", answer: "The Lion King", options: ["The Lion King", "Madagascar", "Tarzan", "Mufasa Returns"] },
-  { emoji: "🕷️👨", answer: "Spider-Man", options: ["Spider-Man", "Ant-Man", "Venom", "Black Widow"] },
+  {
+    emoji: "🦁👑",
+    answer: "The Lion King",
+    options: ["The Lion King", "Madagascar", "Tarzan", "Mufasa Returns"],
+  },
+  {
+    emoji: "🕷️👨",
+    answer: "Spider-Man",
+    options: ["Spider-Man", "Ant-Man", "Venom", "Black Widow"],
+  },
   { emoji: "❄️⛄👸", answer: "Frozen", options: ["Frozen", "Tangled", "Brave", "Cinderella"] },
-  { emoji: "🚢💔🧊", answer: "Titanic", options: ["Titanic", "The Perfect Storm", "Pirates of the Caribbean", "Life of Pi"] },
+  {
+    emoji: "🚢💔🧊",
+    answer: "Titanic",
+    options: ["Titanic", "The Perfect Storm", "Pirates of the Caribbean", "Life of Pi"],
+  },
   { emoji: "👽📞🏠", answer: "E.T.", options: ["E.T.", "Arrival", "Signs", "Contact"] },
-  { emoji: "🧙‍♂️💍🌋", answer: "The Lord of the Rings", options: ["The Lord of the Rings", "Harry Potter", "Eragon", "The Hobbit"] },
-  { emoji: "🐟👨🌊", answer: "Finding Nemo", options: ["Finding Nemo", "The Little Mermaid", "Shark Tale", "Moana"] },
-  { emoji: "🦖🏝️", answer: "Jurassic Park", options: ["Jurassic Park", "King Kong", "Godzilla", "Cast Away"] },
+  {
+    emoji: "🧙‍♂️💍🌋",
+    answer: "The Lord of the Rings",
+    options: ["The Lord of the Rings", "Harry Potter", "Eragon", "The Hobbit"],
+  },
+  {
+    emoji: "🐟👨🌊",
+    answer: "Finding Nemo",
+    options: ["Finding Nemo", "The Little Mermaid", "Shark Tale", "Moana"],
+  },
+  {
+    emoji: "🦖🏝️",
+    answer: "Jurassic Park",
+    options: ["Jurassic Park", "King Kong", "Godzilla", "Cast Away"],
+  },
   { emoji: "🤡🎈🚪", answer: "It", options: ["It", "The Conjuring", "Get Out", "Hereditary"] },
-  { emoji: "💊🐰🕶️", answer: "The Matrix", options: ["The Matrix", "Inception", "Tron", "Donnie Darko"] },
+  {
+    emoji: "💊🐰🕶️",
+    answer: "The Matrix",
+    options: ["The Matrix", "Inception", "Tron", "Donnie Darko"],
+  },
   { emoji: "🏠🎈👴", answer: "Up", options: ["Up", "Wall-E", "Coco", "Toy Story"] },
   { emoji: "🃏🤡🌃", answer: "Joker", options: ["Joker", "Batman", "Watchmen", "V for Vendetta"] },
+  {
+    emoji: "🌹🏰👹",
+    answer: "Beauty and the Beast",
+    options: ["Beauty and the Beast", "Shrek", "Tangled", "Maleficent"],
+  },
+  {
+    emoji: "🐀👨‍🍳🇫🇷",
+    answer: "Ratatouille",
+    options: ["Ratatouille", "Chef", "Paddington", "Stuart Little"],
+  },
+  {
+    emoji: "🦖🏝️🚙",
+    answer: "Jurassic World",
+    options: ["Jurassic World", "King Kong", "Godzilla", "Rampage"],
+  },
+  {
+    emoji: "🧙‍♂️⚡👓",
+    answer: "Harry Potter",
+    options: ["Harry Potter", "The Hobbit", "Merlin", "Fantastic Beasts"],
+  },
+  {
+    emoji: "🐠🔍👨‍👦",
+    answer: "Finding Dory",
+    options: ["Finding Dory", "Shark Tale", "Luca", "The Little Mermaid"],
+  },
+  {
+    emoji: "👻👻🚫",
+    answer: "Ghostbusters",
+    options: ["Ghostbusters", "Casper", "Beetlejuice", "The Others"],
+  },
+  {
+    emoji: "🚀👨‍🚀🌽",
+    answer: "Interstellar",
+    options: ["Interstellar", "Gravity", "The Martian", "Apollo 13"],
+  },
+  {
+    emoji: "🧸🍯🎈",
+    answer: "Winnie the Pooh",
+    options: ["Winnie the Pooh", "Paddington", "Ted", "Toy Story"],
+  },
 ];
 
 export interface VibeQuestion {
@@ -142,7 +240,8 @@ export const VIBES: Record<string, { name: string; emoji: string; blurb: string 
   cottagecore: {
     name: "Cottagecore Oracle",
     emoji: "🌿",
-    blurb: "You're 30% sourdough starter, 70% main character of a slow indie film. You give us peace.",
+    blurb:
+      "You're 30% sourdough starter, 70% main character of a slow indie film. You give us peace.",
   },
   gremlin: {
     name: "Feral Gremlin",
@@ -188,7 +287,12 @@ export const THIS_OR_THAT: ThisOrThat[] = [
   { a: "Never use TikTok", b: "Never use Instagram", aPct: 41, category: "Life" },
   { a: "Coffee", b: "Tea", aPct: 66, category: "Food" },
   { a: "Cats", b: "Dogs", aPct: 39, category: "Vibes" },
-  { a: "Own a private jet, no friends", b: "Broke with 6 best friends", aPct: 28, category: "Chaos" },
+  {
+    a: "Own a private jet, no friends",
+    b: "Broke with 6 best friends",
+    aPct: 28,
+    category: "Chaos",
+  },
   { a: "Always be 10 minutes early", b: "Always be 10 minutes late", aPct: 82, category: "Life" },
   { a: "Summer forever", b: "Winter forever", aPct: 61, category: "Vibes" },
   { a: "Text", b: "Call", aPct: 79, category: "Life" },
@@ -207,6 +311,20 @@ export const THIS_OR_THAT: ThisOrThat[] = [
   { a: "Books", b: "Podcasts", aPct: 58, category: "Vibes" },
   { a: "Emoji only texts", b: "No emojis ever", aPct: 41, category: "Chaos" },
   { a: "Perfect memory", b: "Perfect sleep", aPct: 33, category: "Chaos" },
+  { a: "Coffee", b: "Tea", aPct: 55, category: "Food" },
+  { a: "Breakfast for dinner", b: "Dinner for breakfast", aPct: 71, category: "Food" },
+  { a: "Chips", b: "Crisps", aPct: 52, category: "Food" },
+  { a: "Call", b: "Text", aPct: 29, category: "Life" },
+  { a: "Early bird", b: "Night owl", aPct: 41, category: "Life" },
+  { a: "City break", b: "Countryside escape", aPct: 48, category: "Life" },
+  { a: "Work from home", b: "Work from the office", aPct: 68, category: "Life" },
+  { a: "Books", b: "Podcasts", aPct: 53, category: "Vibes" },
+  { a: "Summer", b: "Winter", aPct: 60, category: "Vibes" },
+  { a: "Cats", b: "Dogs", aPct: 45, category: "Vibes" },
+  { a: "Sunrise", b: "Sunset", aPct: 34, category: "Vibes" },
+  { a: "Time travel to the past", b: "Time travel to the future", aPct: 47, category: "Chaos" },
+  { a: "Invisibility", b: "Flying", aPct: 39, category: "Chaos" },
+  { a: "Zombie apocalypse", b: "Alien invasion", aPct: 51, category: "Chaos" },
 ];
 
 export interface NHIEPrompt {
@@ -237,6 +355,26 @@ export const NHIE_PROMPTS: NHIEPrompt[] = [
   { text: "Never have I ever pretended to be sick to skip plans I RSVPed to.", spice: 3 },
   { text: "Never have I ever regifted a wedding present.", spice: 3 },
   { text: "Never have I ever kept the change when a cashier gave me too much.", spice: 3 },
+  { text: "Never have I ever burned toast.", spice: 1 },
+  { text: "Never have I ever sung in the shower.", spice: 1 },
+  { text: "Never have I ever forgotten someone's name straight after meeting them.", spice: 1 },
+  { text: "Never have I ever laughed so hard I cried.", spice: 1 },
+  { text: "Never have I ever got lost in a supermarket.", spice: 1 },
+  { text: "Never have I ever binge-watched a whole series in one weekend.", spice: 1 },
+  { text: "Never have I ever talked to a plant.", spice: 1 },
+  { text: "Never have I ever re-gifted a present.", spice: 2 },
+  { text: "Never have I ever pretended to be ill to skip something.", spice: 2 },
+  { text: "Never have I ever read someone's messages over their shoulder.", spice: 2 },
+  { text: "Never have I ever lied in a job interview.", spice: 2 },
+  { text: "Never have I ever had a crush on a friend's sibling.", spice: 2 },
+  { text: "Never have I ever faked laughing at a boss's joke.", spice: 2 },
+  { text: "Never have I ever googled myself.", spice: 2 },
+  { text: "Never have I ever sent a text to the person I was texting about.", spice: 3 },
+  { text: "Never have I ever been kicked out of somewhere.", spice: 3 },
+  { text: "Never have I ever kept a secret from my best friend for a year.", spice: 3 },
+  { text: "Never have I ever dated two people at once.", spice: 3 },
+  { text: "Never have I ever made up an excuse to leave a date early.", spice: 3 },
+  { text: "Never have I ever lied about where I was.", spice: 3 },
 ];
 
 export interface TTALSet {
@@ -334,6 +472,96 @@ export const TTAL_SETS: TTALSet[] = [
     ],
     lieIndex: 2,
   },
+  {
+    statements: [
+      "Sloths can hold their breath longer than dolphins.",
+      "Sea otters hold hands while they sleep.",
+      "Bats are blind.",
+    ],
+    lieIndex: 2,
+    hint: "Bats can see; many also use echolocation.",
+  },
+  {
+    statements: [
+      "The Moon has moonquakes.",
+      "There is no gravity on the International Space Station.",
+      "A teaspoon of a neutron star would weigh billions of tonnes.",
+    ],
+    lieIndex: 1,
+    hint: "Gravity on the ISS is about 90% of Earth's; astronauts float because they are in free fall.",
+  },
+  {
+    statements: [
+      "Carrots were originally purple.",
+      "Peanuts are a type of legume.",
+      "Eating carrots lets you see in the dark.",
+    ],
+    lieIndex: 2,
+    hint: "That myth came from WWII propaganda about radar.",
+  },
+  {
+    statements: [
+      "Lightning never strikes the same place twice.",
+      "Lightning is hotter than the surface of the Sun.",
+      "Thunder is caused by air expanding rapidly.",
+    ],
+    lieIndex: 0,
+    hint: "Tall buildings are struck many times a year.",
+  },
+  {
+    statements: [
+      "Humans only use 10% of their brain.",
+      "Your brain uses about 20% of your body's energy.",
+      "Your stomach gets a new lining every few days.",
+    ],
+    lieIndex: 0,
+    hint: "Brain scans show activity across almost all of the brain.",
+  },
+  {
+    statements: [
+      "Koalas have fingerprints very like human ones.",
+      "A shrimp's heart is in its head.",
+      "Camels store water in their humps.",
+    ],
+    lieIndex: 2,
+    hint: "The humps store fat, not water.",
+  },
+  {
+    statements: [
+      "Ostriches bury their heads in the sand.",
+      "An ostrich's eye is bigger than its brain.",
+      "Ostriches can run at about 70 km/h.",
+    ],
+    lieIndex: 0,
+    hint: "They lower their heads to turn their eggs, which may have started the myth.",
+  },
+  {
+    statements: [
+      "Mount Everest grows a few millimetres each year.",
+      "The Pacific is the largest ocean.",
+      "The Sahara is the largest desert on Earth.",
+    ],
+    lieIndex: 2,
+    hint: "Antarctica is the largest desert; the Sahara is the largest hot desert.",
+  },
+  {
+    statements: [
+      "Vikings wore horned helmets in battle.",
+      "Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.",
+      "Oxford University is older than the Aztec Empire.",
+    ],
+    lieIndex: 0,
+    hint: "Horned helmets were a 19th-century costume idea.",
+  },
+  {
+    statements: [
+      "Glass is a slow-moving liquid.",
+      "Diamonds are made of carbon.",
+      "Hot air rises because it is less dense.",
+    ],
+    lieIndex: 0,
+    hint: "Glass is an amorphous solid; old windows were simply made unevenly.",
+  },
 ];
 
 export interface DecadeClue {
@@ -342,7 +570,10 @@ export interface DecadeClue {
 }
 
 export const DECADE_CLUES: DecadeClue[] = [
-  { clues: ["Poodle skirts.", "Elvis on Ed Sullivan.", "First McDonald's franchise opens."], decade: "1950s" },
+  {
+    clues: ["Poodle skirts.", "Elvis on Ed Sullivan.", "First McDonald's franchise opens."],
+    decade: "1950s",
+  },
   { clues: ["Moon landing.", "Woodstock.", "Beatles on tour."], decade: "1960s" },
   { clues: ["Disco balls.", "First Star Wars film.", "Punk rock hits the UK."], decade: "1970s" },
   { clues: ["Walkmans everywhere.", "MTV launches.", "Reagan is president."], decade: "1980s" },

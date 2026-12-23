@@ -1,7 +1,14 @@
 // Loads what a game page needs from the CMS and builds its <head>.
 import { notFound } from "@tanstack/react-router";
-import { fetchGame, fetchGameContent, fetchSections } from "@/lib/cms";
-import { pageHead, resolvePageContent, SITE_URL } from "@/lib/page-content";
+import { fetchGame, fetchGameContent, fetchSections, type Category } from "@/lib/cms";
+import {
+  crumbSchema,
+  pageHead,
+  resolvePageContent,
+  SITE_URL,
+  type Crumb,
+} from "@/lib/page-content";
+import type { SiteIndex } from "@/lib/site";
 
 export async function loadGamePage(slug: string) {
   const [game, questions, sections] = await Promise.all([
@@ -15,9 +22,46 @@ export async function loadGamePage(slug: string) {
 
 export type GamePageLoaderData = Awaited<ReturnType<typeof loadGamePage>>;
 
+export function gameCrumbs(
+  slug: string,
+  name: string,
+  category: Pick<Category, "title" | "slug"> | null | undefined,
+): Crumb[] {
+  return [
+    { name: "Home", path: "/" },
+    category
+      ? { name: category.title, path: `/categories/${category.slug}` }
+      : { name: "All games", path: "/games" },
+    { name, path: `/games/${slug}` },
+  ];
+}
+
+/** "2 min" → PT2M, for schema.org. */
+function duration(time: string): string | undefined {
+  const longest = Math.max(0, ...(time.match(/\d+/g) ?? []).map(Number));
+  return longest ? `PT${longest}${/sec/.test(time) ? "S" : "M"}` : undefined;
+}
+function playerCount(players: string): object {
+  const min = parseInt(players, 10);
+  if (!min) return {};
+  return {
+    numberOfPlayers: {
+      "@type": "QuantitativeValue",
+      minValue: min,
+      ...(players.includes("+") ? {} : { maxValue: min }),
+    },
+  };
+}
+
 export function gameHead(slug: string, fallback: { title: string; description: string }) {
-  return (ctx: { loaderData?: GamePageLoaderData }) => {
+  return (ctx: { loaderData?: GamePageLoaderData; matches?: { loaderData?: unknown }[] }) => {
     const g = ctx.loaderData?.game;
+    const page = ctx.loaderData?.page;
+    const site = (ctx.matches?.[0]?.loaderData as { site?: SiteIndex } | undefined)?.site;
+    const categories = (site?.categories ?? []).filter(
+      (c) => g && site?.members[c.id]?.includes(g.id),
+    );
+    const main = categories.find((c) => c.slug === page?.game.category) ?? categories[0];
     const name = g?.title ?? fallback.title;
     const description = g?.seo_description || g?.description || fallback.description;
     const url = `${SITE_URL}/games/${slug}`;
@@ -28,7 +72,7 @@ export function gameHead(slug: string, fallback: { title: string; description: s
       description,
       image: g?.image_url,
       keywords: g?.keywords,
-      content: ctx.loaderData?.page,
+      content: page,
       schema: [
         {
           "@type": "VideoGame",
@@ -36,23 +80,18 @@ export function gameHead(slug: string, fallback: { title: string; description: s
           description,
           url,
           image: g?.image_url || undefined,
-          genre: g?.category ?? "Party",
+          genre: categories.length ? categories.map((c) => c.title) : (g?.category ?? "Party"),
           gamePlatform: "Web Browser",
           applicationCategory: "GameApplication",
           operatingSystem: "Any",
+          timeRequired: duration(g?.time_label ?? ""),
+          ...playerCount(page?.game.players ?? ""),
           inLanguage: "en",
           isAccessibleForFree: true,
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
           publisher: { "@type": "Organization", name: "OMG Games", url: `${SITE_URL}/` },
         },
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-            { "@type": "ListItem", position: 2, name: "Games", item: `${SITE_URL}/games` },
-            { "@type": "ListItem", position: 3, name, item: url },
-          ],
-        },
+        crumbSchema(gameCrumbs(slug, name, main)),
       ],
     });
   };

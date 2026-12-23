@@ -1,9 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
-import { Markdown, PageBody } from "@/components/PageContent";
+import { Markdown, PageBody, QuickAnswer } from "@/components/PageContent";
+import { NotFoundPage, PageHead, PostCard, PostGrid, Section } from "@/components/site/blocks";
 import { fetchClusterBySlug, fetchClusterPages, fetchSections } from "@/lib/cms";
 import { missingPage } from "@/lib/missing-page";
-import { defaultSearchTitle, pageHead, resolvePageContent } from "@/lib/page-content";
+import { crumbSchema, defaultSearchTitle, pageHead, resolvePageContent } from "@/lib/page-content";
+
+const crumbs = (hub: { title: string; slug: string }) => [
+  { name: "Home", path: "/" },
+  { name: "Blog", path: "/blog" },
+  { name: hub.title, path: `/clusters/${hub.slug}` },
+];
 
 export const Route = createFileRoute("/clusters/$slug/")({
   loader: async ({ params }) => {
@@ -31,13 +38,7 @@ export const Route = createFileRoute("/clusters/$slug/")({
       content: loaderData?.page,
       schema: [
         { "@type": "CollectionPage", name: title, description: desc, url },
-        {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
-            { "@type": "ListItem", position: 2, name, item: url },
-          ],
-        },
+        crumbSchema(crumbs({ title: name, slug: params.slug })),
         {
           "@type": "ItemList",
           name,
@@ -51,34 +52,51 @@ export const Route = createFileRoute("/clusters/$slug/")({
       ],
     });
   },
-  notFoundComponent: () => (
-    <PageShell><div className="mx-auto max-w-xl p-12 text-center"><h1 className="text-2xl font-bold">Cluster not found</h1></div></PageShell>
-  ),
+  notFoundComponent: () => <PageShell head={<NotFoundPage title="Guides not found" />} />,
   component: ClusterIndex,
 });
 
 function ClusterIndex() {
   const { cluster, pages, page } = Route.useLoaderData();
   return (
-    <PageShell>
-      <section className="mx-auto max-w-3xl px-4 pt-16">
-        <h1 className="text-4xl font-extrabold sm:text-5xl">{cluster.title}</h1>
-        {cluster.hero_copy && <Markdown text={cluster.hero_copy} className="mt-3" allowH1={page.managed} />}
-      </section>
-      <section className="mx-auto max-w-3xl px-4 py-10">
-        <ul className="space-y-3">
+    <PageShell
+      head={
+        <PageHead
+          crumbs={crumbs(cluster)}
+          pill={`${pages.length} guide${pages.length === 1 ? "" : "s"}`}
+          title={cluster.title}
+          look={{ character: "teapot", text: "", color: "lilac" }}
+        >
+          {cluster.hero_copy && (
+            <Markdown
+              text={cluster.hero_copy}
+              className="mt-4 max-w-2xl"
+              allowH1={page.managed}
+            />
+          )}
+        </PageHead>
+      }
+    >
+      {page.answer.body && (
+        <div className="mx-auto max-w-4xl px-4 pt-14 sm:px-6">
+          <QuickAnswer content={page} />
+        </div>
+      )}
+      <Section title="The guides">
+        <PostGrid>
           {pages.map((p) => (
-            <li key={p.id}>
-              <a href={`/clusters/${cluster.slug}/${p.slug}`} className="block rounded-xl border border-border bg-card p-4 hover:border-primary/50">
-                <div className="font-bold">{p.title}</div>
-                {p.seo_description && <div className="text-sm text-muted-foreground">{p.seo_description}</div>}
-              </a>
-            </li>
+            <PostCard
+              key={p.id}
+              href={`/clusters/${cluster.slug}/${p.slug}`}
+              kicker={cluster.title}
+              title={p.title}
+              text={p.seo_description}
+            />
           ))}
-          {pages.length === 0 && <p className="text-muted-foreground">No pages in this cluster yet.</p>}
-        </ul>
-      </section>
-      <PageBody content={page} />
+        </PostGrid>
+        {pages.length === 0 && <p className="text-muted-foreground">No guides here yet.</p>}
+      </Section>
+      <PageBody content={page} name={cluster.title} answerShown />
     </PageShell>
   );
 }
