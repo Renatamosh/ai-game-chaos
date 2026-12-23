@@ -122,7 +122,22 @@ export function SettingsPanel({ setDirty }: { setDirty: (d: boolean) => void }) 
           long
           value={settings.robots_txt}
           onChange={(v) => set({ robots_txt: v })}
+          help="Pages you block on their SEO tab, /admin and both sitemap addresses are added for you."
         />
+      </Card>
+      <Card
+        title="Sitemaps"
+        help="Both update themselves when you add, publish, move or delete a page. Pages set to noindex or blocked in robots.txt are left out."
+      >
+        <ul className="space-y-1 text-sm">
+          {["/sitemap.xml", "/sitemap.txt", "/robots.txt"].map((path) => (
+            <li key={path}>
+              <a className="text-primary underline" href={path} target="_blank" rel="noreferrer">
+                omg-games.com{path}
+              </a>
+            </li>
+          ))}
+        </ul>
       </Card>
     </div>
   );

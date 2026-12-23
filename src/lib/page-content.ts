@@ -9,9 +9,10 @@
 //   faq:<id>     title = question, body = answer
 //   seo          title / body = search title / description (pages without their own table row),
 //                subtitle = focus keyword, image_url = sharing image,
-//                cta_href = custom canonical, cta_label = "noindex" to hide from search
+//                cta_href = custom canonical, cta_label = crawl flags ("noindex nofollow blocked")
+//   alt:<name>   title = alt text of one of the page's fixed images (cover, hero, social…)
 //   social       title / body = sharing title / description
-import { Marked } from "marked";
+import { Marked, type TokenizerAndRendererExtension } from "marked";
 import type { PageSection } from "@/lib/cms";
 import { PAGE_DEFAULTS } from "@/data/page-defaults";
 
@@ -37,7 +38,12 @@ export interface SeoExtras {
   keyword: string;
   image_url: string;
   canonical: string;
+  /** Keep the page out of search results. */
   noindex: boolean;
+  /** Ask search engines not to follow the links on the page. */
+  nofollow: boolean;
+  /** Disallow the page in robots.txt. */
+  blocked: boolean;
   social_title: string;
   social_description: string;
 }
@@ -49,7 +55,21 @@ export interface PageContent {
   answer: { title: string; body: string };
   blocks: ContentBlock[];
   faqs: FaqItem[];
+  /** Alt text of the page's fixed images, by name. */
+  alts: Record<string, string>;
   seo: SeoExtras;
+}
+
+export type CrawlFlag = "noindex" | "nofollow" | "blocked";
+const CRAWL_FLAGS: CrawlFlag[] = ["noindex", "nofollow", "blocked"];
+
+/** Reads the flags stored in the "seo" slot's cta_label. */
+export function crawlFlags(stored: string | undefined): Record<CrawlFlag, boolean> {
+  const set = new Set((stored ?? "").split(/\s+/));
+  return { noindex: set.has("noindex"), nofollow: set.has("nofollow"), blocked: set.has("blocked") };
+}
+export function storeCrawlFlags(flags: Record<CrawlFlag, boolean>): string {
+  return CRAWL_FLAGS.filter((f) => flags[f]).join(" ");
 }
 
 type Row = Pick<
@@ -99,13 +119,16 @@ export function resolvePageContent(pageKey: string, rows: Row[]): PageContent {
     faqs: managed
       ? list("faq:").map((r) => ({ id: r.slot_key.slice("faq:".length), q: r.title, a: r.body }))
       : (defaults?.faqs ?? []).map((f, i) => ({ id: `default-${i + 1}`, ...f })),
+    alts: Object.fromEntries(
+      list("alt:").map((r) => [r.slot_key.slice("alt:".length), r.title]),
+    ),
     seo: {
       title: seo?.title ?? "",
       description: seo?.body ?? "",
       keyword: seo?.subtitle ?? "",
       image_url: seo?.image_url ?? "",
       canonical: seo?.cta_href ?? "",
-      noindex: seo?.cta_label === "noindex",
+      ...crawlFlags(seo?.cta_label),
       social_title: social?.title ?? "",
       social_description: social?.body ?? "",
     },
@@ -114,22 +137,55 @@ export function resolvePageContent(pageKey: string, rows: Row[]): PageContent {
 
 // ---------- text helpers ----------
 
-const markdown = new Marked({
+/** ==text== is highlighted text. */
+const highlight: TokenizerAndRendererExtension = {
+  name: "highlight",
+  level: "inline",
+  start: (src) => src.indexOf("=="),
+  tokenizer(src) {
+    const match = /^==(?=[^\s=])([^\n]*?[^\s=])==(?!=)/.exec(src);
+    if (!match) return undefined;
+    return {
+      type: "highlight",
+      raw: match[0],
+      tokens: this.lexer.inlineTokens(match[1]),
+    };
+  },
+  renderer(token) {
+    return `<mark>${this.parser.parseInline(token.tokens ?? [])}</mark>`;
+  },
+};
+const markdown = new Marked({ gfm: true, breaks: true, extensions: [highlight] });
+// Text written before this CMS often repeats the page title as a "# Heading".
+const oneH1 = new Marked({
   gfm: true,
   breaks: true,
-  // The page title is the only H1, so a "# Heading" inside the text becomes an H2.
+  extensions: [highlight],
   walkTokens(token) {
     if (token.type === "heading" && token.depth === 1) token.depth = 2;
   },
 });
+
+/** Turns "# Heading" into "## Heading", leaving code examples alone. */
+export function demoteH1(text: string): string {
+  let code = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      if (/^\s*(```|~~~)/.test(line)) code = !code;
+      return code ? line : line.replace(/^( {0,3})#(?=\s)/, "$1##");
+    })
+    .join("\n");
+}
 
 /** Some imported guides were stored with SQL-escaped apostrophes (don''t). */
 export function fixDoubledApostrophes(text: string): string {
   return text.replace(/([\p{L}\p{N}])''(?!')/gu, "$1'");
 }
 
-export function renderMarkdown(text: string | null | undefined): string {
-  return markdown.parse(fixDoubledApostrophes(text ?? ""), { async: false }) as string;
+/** Markdown to HTML. With `allowH1`, H1 headings in the text are kept instead of shown as H2. */
+export function renderMarkdown(text: string | null | undefined, allowH1 = false): string {
+  return (allowH1 ? markdown : oneH1).parse(fixDoubledApostrophes(text ?? ""), { async: false }) as string;
 }
 
 /** Heading text without the *accent* markers. */
@@ -212,6 +268,7 @@ export function pageHead(opts: {
   const socialTitle = seo?.social_title || opts.socialTitle || opts.title;
   const socialDescription = seo?.social_description || opts.description;
   const image = [seo?.image_url, opts.image].find(isAbsolute);
+  const imageAlt = image && (image === seo?.image_url ? opts.content?.alts.social : opts.content?.alts.cover);
   const graph = [...opts.schema, ...faqSchema(opts.content?.faqs ?? [])];
   return {
     meta: [
@@ -228,13 +285,26 @@ export function pageHead(opts: {
         ? [
             { property: "og:image", content: image },
             { name: "twitter:image", content: image },
+            ...(imageAlt
+              ? [
+                  { property: "og:image:alt", content: imageAlt },
+                  { name: "twitter:image:alt", content: imageAlt },
+                ]
+              : []),
           ]
         : []),
       ...(opts.publishedAt
         ? [{ property: "article:published_time", content: opts.publishedAt }]
         : []),
       ...(opts.keywords?.length ? [{ name: "keywords", content: opts.keywords.join(", ") }] : []),
-      ...(seo?.noindex ? [{ name: "robots", content: "noindex, follow" }] : []),
+      ...(seo?.noindex || seo?.nofollow
+        ? [
+            {
+              name: "robots",
+              content: `${seo.noindex ? "noindex" : "index"}, ${seo.nofollow ? "nofollow" : "follow"}`,
+            },
+          ]
+        : []),
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: graph.length

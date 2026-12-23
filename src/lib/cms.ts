@@ -186,14 +186,28 @@ export async function fetchRedirect(path: string): Promise<string | null> {
     .maybeSingle();
   return (data?.cta_href as string | undefined) || null;
 }
-/** Page keys that were hidden from search engines in the CMS. */
-export async function fetchHiddenPageKeys(): Promise<Set<string>> {
-  const { data } = await sb
+/** Crawl flags ("noindex nofollow blocked") saved for each page, by page key. */
+export async function fetchCrawlFlags(): Promise<Map<string, string>> {
+  const { data, error } = await sb
     .from("page_sections")
-    .select("page_key")
+    .select("page_key,cta_label")
     .eq("slot_key", "seo")
-    .eq("cta_label", "noindex");
-  return new Set(((data as { page_key: string }[]) ?? []).map((r) => r.page_key));
+    .neq("cta_label", "");
+  // Without the flags a hidden page would be listed, so callers must know this failed.
+  if (error) throw error;
+  return new Map(
+    ((data as { page_key: string; cta_label: string }[]) ?? []).map((r) => [r.page_key, r.cta_label]),
+  );
+}
+/** Alt text written for the fixed images of every page, as "<page key>|<image name>" → text. */
+export async function fetchImageAlts(): Promise<Record<string, string>> {
+  const { data } = await sb.from("page_sections").select("page_key,slot_key,title").like("slot_key", "alt:%");
+  return Object.fromEntries(
+    ((data as { page_key: string; slot_key: string; title: string }[]) ?? []).map((r) => [
+      `${r.page_key}|${r.slot_key.slice("alt:".length)}`,
+      r.title,
+    ]),
+  );
 }
 
 // Standalone pages (/about, /contact…) have no table of their own. Each is one

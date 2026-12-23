@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { TextField } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -302,11 +303,16 @@ export function MediaPicker({
   onChange,
   kind = "image",
   label = "Image",
+  alt,
+  onAltChange,
 }: {
   value: string;
   onChange: (url: string) => void;
   kind?: "image" | "audio";
   label?: string;
+  /** With onAltChange, a field for the image's alt text appears once an image is chosen. */
+  alt?: string;
+  onAltChange?: (alt: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const { data } = useMedia(kind);
@@ -339,6 +345,16 @@ export function MediaPicker({
           <Button type="button" size="sm" variant="ghost" onClick={() => onChange("")}>Clear</Button>
         )}
       </div>
+      {value && onAltChange && (
+        <div className="mt-3">
+          <TextField
+            label="What the image shows (alt text)"
+            value={alt ?? ""}
+            onChange={onAltChange}
+            placeholder="Friends playing a party game at a table"
+          />
+        </div>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-4xl">

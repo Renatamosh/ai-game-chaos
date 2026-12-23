@@ -86,7 +86,7 @@ function PostPage() {
         {post.image_url && (
           <img
             src={post.image_url}
-            alt={post.title}
+            alt={page.alts.cover || post.title}
             className="mb-6 aspect-video w-full rounded-2xl border border-border object-cover"
           />
         )}
@@ -100,7 +100,7 @@ function PostPage() {
         <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">{post.title}</h1>
         <p className="mt-3 text-lg text-muted-foreground">{post.description}</p>
 
-        <Markdown text={post.body_markdown} className="mt-10" />
+        <Markdown text={post.body_markdown} className="mt-10" allowH1={page.managed} />
       </article>
       <PageBody content={page} />
 

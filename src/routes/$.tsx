@@ -75,11 +75,11 @@ function StandalonePageView() {
         {page.image_url && (
           <img
             src={page.image_url}
-            alt={plainHeading(page.title)}
+            alt={content.alts.cover || plainHeading(page.title)}
             className="mt-8 aspect-video w-full rounded-2xl border border-border object-cover"
           />
         )}
-        <Markdown text={page.body} className="mt-8" />
+        <Markdown text={page.body} className="mt-8" allowH1={content.managed} />
       </article>
       <PageBody content={content} />
     </PageShell>

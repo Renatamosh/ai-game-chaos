@@ -63,7 +63,7 @@ export function PagesPanel({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold">Pages</h1>
-        <Button onClick={() => setAdding(true)}>New page</Button>
+        <Button onClick={() => setAdding(true)}>Add page or blog post</Button>
       </div>
       <Input
         className="mt-4"
@@ -110,6 +110,11 @@ export function PagesPanel({
                 {p.hidden && (
                   <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold">
                     Hidden from Google
+                  </span>
+                )}
+                {p.blocked && (
+                  <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold">
+                    Blocked in robots.txt
                   </span>
                 )}
                 <span
@@ -191,7 +196,7 @@ function NewPage({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New page</DialogTitle>
+          <DialogTitle>Add a page or blog post</DialogTitle>
           <DialogDescription>It starts as a draft, so nothing is public yet.</DialogDescription>
         </DialogHeader>
         <div>

@@ -2,12 +2,21 @@
 import type { ReactNode } from "react";
 import { renderMarkdown, type PageContent } from "@/lib/page-content";
 
-export function Markdown({ text, className = "" }: { text: string; className?: string }) {
+/** `allowH1` is set for text saved in the CMS; older text keeps the page title as its only H1. */
+export function Markdown({
+  text,
+  className = "",
+  allowH1 = false,
+}: {
+  text: string;
+  className?: string;
+  allowH1?: boolean;
+}) {
   return (
     <div
       className={`cms-content ${className}`}
       // Only admins can write the text these pages render.
-      dangerouslySetInnerHTML={{ __html: renderMarkdown(text) }}
+      dangerouslySetInnerHTML={{ __html: renderMarkdown(text, allowH1) }}
     />
   );
 }
@@ -71,7 +80,7 @@ export function PageBody({
       {answer.body && (
         <section className="rounded-3xl border border-border bg-game-butter p-6">
           {answer.title && <h2 className="text-xl font-extrabold">{answer.title}</h2>}
-          <Markdown text={answer.body} className={answer.title ? "mt-2" : ""} />
+          <Markdown allowH1 text={answer.body} className={answer.title ? "mt-2" : ""} />
         </section>
       )}
       {blocks.map((b) => (
@@ -89,7 +98,7 @@ export function PageBody({
               className="mt-4 w-full rounded-2xl border border-border object-cover"
             />
           )}
-          {b.body && <Markdown text={b.body} className="mt-4" />}
+          {b.body && <Markdown allowH1 text={b.body} className="mt-4" />}
           {b.cta_label && b.cta_href && (
             <a
               href={b.cta_href}
@@ -107,7 +116,7 @@ export function PageBody({
             {shownFaqs.map((f) => (
               <details key={f.id} className="rounded-2xl border border-border bg-card p-4">
                 <summary className="cursor-pointer font-bold">{f.q}</summary>
-                <Markdown text={f.a} className="mt-3" />
+                <Markdown allowH1 text={f.a} className="mt-3" />
               </details>
             ))}
           </div>

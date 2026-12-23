@@ -17,6 +17,8 @@ export interface SeoInput {
   /** All markdown on the page, in reading order. */
   text: string;
   content?: PageContent;
+  /** Names of the fixed images (cover, hero…) the page shows. */
+  images?: string[];
   others: { path: string; title: string; description: string }[];
 }
 
@@ -88,7 +90,14 @@ export function seoChecks(input: SeoInput): SeoCheck[] {
       words >= 300 ? `${words} words of text` : `Only ${words} words of text, aim for 300 or more`,
   });
 
-  const html = renderMarkdown(input.text);
+  const html = renderMarkdown(input.text, true);
+  const h1s = (html.match(/<h1[ >]/g) ?? []).length;
+  if (h1s)
+    checks.push({
+      ok: false,
+      text: `The page has ${h1s + 1} main headings (H1). Keep the title as the only one and use H2 in the text`,
+    });
+
   const links = (html.match(/<a [^>]*href="(?:\/(?!\/)|https:\/\/omg-games\.com)/g) ?? []).length;
   checks.push({
     ok: links >= 2,
@@ -100,6 +109,7 @@ export function seoChecks(input: SeoInput): SeoCheck[] {
 
   const missingAlt =
     (content?.blocks.filter((b) => b.image_url && !b.image_alt.trim()).length ?? 0) +
+    (input.images ?? []).filter((name) => !content?.alts[name]?.trim()).length +
     (html.match(/<img [^>]*alt="(?:Image)?"/g) ?? []).length;
   if (missingAlt)
     checks.push({

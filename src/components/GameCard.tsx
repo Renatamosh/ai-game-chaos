@@ -1,8 +1,10 @@
 import type { Game } from "@/lib/cms";
+import { useImageAlt } from "@/lib/use-image-alt";
 
 const CARD_COLORS = ["bg-game-peach", "bg-game-mint", "bg-game-sky", "bg-game-lilac", "bg-game-butter"];
 
 export function GameCard({ game }: { game: Game }) {
+  const imageAlt = useImageAlt();
   const colorIndex = Math.abs([...game.slug].reduce((total, letter) => total + letter.charCodeAt(0), 0)) % CARD_COLORS.length;
   const color = CARD_COLORS[colorIndex] ?? "bg-game-peach";
 
@@ -13,7 +15,7 @@ export function GameCard({ game }: { game: Game }) {
     >
       <div className={`relative flex h-32 items-center justify-center overflow-hidden ${color}`}>
         {game.image_url ? (
-          <img src={game.image_url} alt={game.title} className="h-full w-full object-cover" />
+          <img src={game.image_url} alt={imageAlt(`game:${game.slug}`, game.title)} className="h-full w-full object-cover" />
         ) : (
           <>
             <span aria-hidden="true" className="absolute -left-5 -top-7 h-20 w-20 rounded-full bg-card/45" />

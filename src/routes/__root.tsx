@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { fetchGames, fetchSections, fetchSiteSettings } from "@/lib/cms";
+import { fetchGames, fetchSections, fetchImageAlts, fetchSiteSettings } from "@/lib/cms";
 
 function NotFoundComponent() {
   return (
@@ -77,12 +77,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async ({ context }) => {
-    const [navGames, footerSections, siteSettings] = await Promise.all([
+    const [navGames, footerSections, siteSettings, imageAlts] = await Promise.all([
       context.queryClient.ensureQueryData({ queryKey: ["nav-games"], queryFn: fetchGames }),
       context.queryClient.ensureQueryData({ queryKey: ["sections", "footer"], queryFn: () => fetchSections("footer") }),
       context.queryClient.ensureQueryData({ queryKey: ["site-settings"], queryFn: fetchSiteSettings }),
+      context.queryClient.ensureQueryData({ queryKey: ["image-alts"], queryFn: fetchImageAlts }),
     ]);
-    return { navGames, footerSections, siteSettings };
+    return { navGames, footerSections, siteSettings, imageAlts };
   },
   head: ({ loaderData }) => ({
     meta: [

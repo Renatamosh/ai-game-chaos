@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DomainForSaleRouteImport } from './routes/domain-for-sale'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDottxtRouteImport } from './routes/sitemap[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -67,6 +68,11 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDottxtRoute = SitemapDottxtRouteImport.update({
+  id: '/sitemap.txt',
+  path: '/sitemap.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/domain-for-sale': typeof DomainForSaleRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/domain-for-sale': typeof DomainForSaleRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/domain-for-sale': typeof DomainForSaleRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -288,6 +297,7 @@ export interface FileRouteTypes {
     | '/domain-for-sale'
     | '/llms.txt'
     | '/robots.txt'
+    | '/sitemap.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -319,6 +329,7 @@ export interface FileRouteTypes {
     | '/domain-for-sale'
     | '/llms.txt'
     | '/robots.txt'
+    | '/sitemap.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -350,6 +361,7 @@ export interface FileRouteTypes {
     | '/domain-for-sale'
     | '/llms.txt'
     | '/robots.txt'
+    | '/sitemap.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -382,6 +394,7 @@ export interface RootRouteChildren {
   DomainForSaleRoute: typeof DomainForSaleRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDottxtRoute: typeof SitemapDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
@@ -449,6 +462,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.txt': {
+      id: '/sitemap.txt'
+      path: '/sitemap.txt'
+      fullPath: '/sitemap.txt'
+      preLoaderRoute: typeof SitemapDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -622,6 +642,7 @@ const rootRouteChildren: RootRouteChildren = {
   DomainForSaleRoute: DomainForSaleRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDottxtRoute: SitemapDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,

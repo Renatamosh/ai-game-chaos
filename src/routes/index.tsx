@@ -61,6 +61,7 @@ function Home() {
     sections: PageSection[];
     settings: SiteSettings;
   };
+  const content = resolvePageContent("home", sections);
   const hero = getSection(sections, "hero");
   const daily = getSection(sections, "daily-cta");
   const trending = getSection(sections, "trending");
@@ -98,7 +99,7 @@ function Home() {
             {hero?.image_url && (
               <img
                 src={hero.image_url}
-                alt={hero.title ? `${hero.title} — OMG Games browser games` : "Colourful OMG Games browser game collage"}
+                alt={content.alts.hero ? content.alts.hero : hero.title ? `${hero.title} — OMG Games browser games` : "Colourful OMG Games browser game collage"}
                 className="mx-auto mt-8 w-full max-w-3xl rounded-3xl border border-border object-cover shadow-glow"
               />
             )}
@@ -130,7 +131,7 @@ function Home() {
         <section className="mx-auto max-w-6xl px-4 py-10">
           <div className="flex flex-col items-start gap-6 rounded-3xl border border-acid/40 bg-acid p-8 text-acid-foreground sm:flex-row sm:items-center sm:justify-between">
             {daily.image_url && (
-              <img src={daily.image_url} alt={daily.title} className="h-32 w-32 rounded-2xl object-cover" />
+              <img src={daily.image_url} alt={content.alts["daily-cta"] || daily.title} className="h-32 w-32 rounded-2xl object-cover" />
             )}
             <div className="flex-1">
               <h2 className="text-2xl font-extrabold sm:text-3xl">{daily.title}</h2>
@@ -182,13 +183,13 @@ function Home() {
       {longform && (longform.title || longform.body) && (
         <section className="mx-auto max-w-3xl px-4 py-16">
           {longform.image_url && (
-            <img src={longform.image_url} alt={longform.title} className="mb-6 w-full rounded-2xl object-cover" />
+            <img src={longform.image_url} alt={content.alts.longform || longform.title} className="mb-6 w-full rounded-2xl object-cover" />
           )}
           <h2 className="text-3xl font-extrabold">{longform.title}</h2>
-          <Markdown text={longform.body} className="mt-6" />
+          <Markdown text={longform.body} className="mt-6" allowH1={content.managed} />
         </section>
       )}
-      <PageBody content={resolvePageContent("home", sections)} />
+      <PageBody content={content} />
     </PageShell>
   );
 }

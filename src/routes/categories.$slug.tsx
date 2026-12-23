@@ -70,7 +70,7 @@ function CategoryPage() {
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <h1 className="text-4xl font-extrabold sm:text-5xl">{cat.title}</h1>
         {cat.tagline && <p className="mt-3 text-muted-foreground">{cat.tagline}</p>}
-        {cat.description && <Markdown text={cat.description} className="mt-4 max-w-3xl" />}
+        {cat.description && <Markdown text={cat.description} className="mt-4 max-w-3xl" allowH1={page.managed} />}
       </section>
       <section className="mx-auto max-w-6xl px-4 py-10">
         <h2 className="mb-6 text-2xl font-bold">All {gamesLabel(cat.title)}</h2>

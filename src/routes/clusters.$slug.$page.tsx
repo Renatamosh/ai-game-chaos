@@ -71,7 +71,7 @@ function ClusterPageView() {
       <article className="mx-auto max-w-3xl px-4 pt-16">
         <a href={`/clusters/${cluster.slug}`} className="text-sm text-muted-foreground hover:text-primary">← {cluster.title}</a>
         <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">{page.title}</h1>
-        <Markdown text={page.body_markdown} className="mt-10" />
+        <Markdown text={page.body_markdown} className="mt-10" allowH1={content.managed} />
       </article>
       <PageBody content={content} />
     </PageShell>

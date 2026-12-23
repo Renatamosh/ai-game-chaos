@@ -63,7 +63,7 @@ function ClusterIndex() {
     <PageShell>
       <section className="mx-auto max-w-3xl px-4 pt-16">
         <h1 className="text-4xl font-extrabold sm:text-5xl">{cluster.title}</h1>
-        {cluster.hero_copy && <Markdown text={cluster.hero_copy} className="mt-3" />}
+        {cluster.hero_copy && <Markdown text={cluster.hero_copy} className="mt-3" allowH1={page.managed} />}
       </section>
       <section className="mx-auto max-w-3xl px-4 py-10">
         <ul className="space-y-3">

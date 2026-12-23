@@ -14,9 +14,12 @@ import {
   type SiteSettings,
 } from "@/lib/cms";
 import {
+  crawlFlags,
   defaultSearchTitle,
+  demoteH1,
   fixDoubledApostrophes,
   resolvePageContent,
+  storeCrawlFlags,
   withBrand,
   type PageContent,
 } from "@/lib/page-content";
@@ -70,7 +73,10 @@ export interface PageSummary {
   path: string;
   name: string;
   published: boolean;
+  /** noindex */
   hidden: boolean;
+  /** Disallowed in robots.txt */
+  blocked: boolean;
   seoTitle: string;
   seoDescription: string;
   keyword: string;
@@ -135,7 +141,8 @@ export async function listPages(): Promise<PageSummary[]> {
       id: row.id ?? "",
       name: row.title || path,
       published: row.published ?? true,
-      hidden: seo?.cta_label === "noindex",
+      hidden: crawlFlags(seo?.cta_label).noindex,
+      blocked: crawlFlags(seo?.cta_label).blocked,
       seoTitle: searchTitle(
         type,
         (hasTable(type) ? row.seo_title : seo?.title) || "",
@@ -259,6 +266,13 @@ export async function loadDraft(
     draft.parentSlug = hub.slug;
     draft.row.body_markdown = fixDoubledApostrophes(draft.row.body_markdown ?? "");
   }
+  // Until a page is saved here, a "# Heading" in its text is shown as an H2. Open it that way too.
+  if (!draft.content.managed) {
+    for (const field of ["body_markdown", "body", "description", "hero_copy"])
+      if (typeof draft.row[field] === "string") draft.row[field] = demoteH1(draft.row[field]);
+    if (draft.areas.longform)
+      draft.areas.longform = { ...draft.areas.longform, body: demoteH1(draft.areas.longform.body) };
+  }
   if (type === "game" && !draft.content.managed)
     draft.unusedText = [draft.row.intro, draft.row.outro].filter(Boolean).join("\n\n");
   return draft;
@@ -314,7 +328,7 @@ export function contentRows(d: PageDraft): SectionRow[] {
       subtitle: c.seo.keyword.trim(),
       image_url: c.seo.image_url,
       cta_href: c.seo.canonical.trim(),
-      cta_label: c.seo.noindex ? "noindex" : "",
+      cta_label: storeCrawlFlags(c.seo),
     }),
     section(key, "social", {
       title: c.seo.social_title.trim(),
@@ -331,6 +345,9 @@ export function contentRows(d: PageDraft): SectionRow[] {
         sort_order: i,
       }),
     ),
+    ...Object.entries(c.alts)
+      .filter(([, alt]) => alt.trim())
+      .map(([name, alt]) => section(key, `alt:${name}`, { title: alt.trim() })),
     ...c.faqs.map((f, i) => section(key, `faq:${f.id}`, { title: f.q, body: f.a, sort_order: i })),
     ...(d.type === "page"
       ? [
@@ -346,7 +363,7 @@ export function contentRows(d: PageDraft): SectionRow[] {
   ];
 }
 
-const isRemovable = (slot: string) => /^(block|faq):/.test(slot);
+const isRemovable = (slot: string) => /^(block|faq|alt):/.test(slot);
 
 const RESERVED = ["admin", "games", "blog", "categories", "clusters", "domain-for-sale", "api"];
 

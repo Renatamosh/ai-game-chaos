@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Label } from "@/components/ui/label";
 import { Card, ListControls, selectClass, TextField } from "@/components/admin/fields";
-import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
+import { TextEditor } from "@/components/admin/TextEditor";
 import { MediaPicker } from "@/components/admin/MediaLibrary";
 import { fetchAllGames, type PageSection } from "@/lib/cms";
 import type { Area, AreaField } from "@/lib/cms-pages";
@@ -64,10 +64,15 @@ export function AreaFields({
   areas,
   values,
   onChange,
+  alts = {},
+  onAlt,
 }: {
   areas: Area[];
   values: Record<string, PageSection>;
   onChange: (values: Record<string, PageSection>) => void;
+  /** Alt text of each area's image, by slot. */
+  alts?: Record<string, string>;
+  onAlt?: (slot: string, alt: string) => void;
 }) {
   return (
     <>
@@ -83,10 +88,19 @@ export function AreaFields({
               if (f.kind === "games")
                 return <GamePicker key={f.key} label={f.label} value={value} onChange={change} />;
               if (f.kind === "image")
-                return <MediaPicker key={f.key} label={f.label} value={value} onChange={change} />;
+                return (
+                  <MediaPicker
+                    key={f.key}
+                    label={f.label}
+                    value={value}
+                    onChange={change}
+                    alt={alts[area.slot]}
+                    onAltChange={onAlt && ((v) => onAlt(area.slot, v))}
+                  />
+                );
               if (f.kind === "markdown")
                 return (
-                  <MarkdownEditor
+                  <TextEditor
                     key={f.key}
                     label={f.label}
                     value={value}

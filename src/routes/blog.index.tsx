@@ -1,3 +1,4 @@
+import { useImageAlt } from "@/lib/use-image-alt";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
 import { PageBody } from "@/components/PageContent";
@@ -49,6 +50,7 @@ export const Route = createFileRoute("/blog/")({
 function BlogIndex() {
   const { posts, sections } = Route.useLoaderData() as { posts: BlogPost[]; sections: PageSection[] };
   const hero = getSection(sections, "hero");
+  const imageAlt = useImageAlt();
   return (
     <PageShell>
       <section className="mx-auto max-w-3xl px-4 pt-16">
@@ -67,7 +69,7 @@ function BlogIndex() {
                 className="card-tilt block rounded-2xl border border-border bg-card p-5"
               >
                 {p.image_url && (
-                  <img src={p.image_url} alt={p.title} className="mb-3 aspect-video w-full rounded-xl object-cover" />
+                  <img src={p.image_url} alt={imageAlt(`post:${p.id}`, p.title)} className="mb-3 aspect-video w-full rounded-xl object-cover" />
                 )}
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <span className="rounded-full border border-border bg-secondary px-2 py-0.5 capitalize">

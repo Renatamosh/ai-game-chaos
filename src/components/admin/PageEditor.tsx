@@ -13,7 +13,7 @@ import {
   selectClass,
   TextField,
 } from "@/components/admin/fields";
-import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
+import { TextEditor } from "@/components/admin/TextEditor";
 import { MediaPicker } from "@/components/admin/MediaLibrary";
 import { QuestionBank } from "@/components/admin/QuestionBank";
 import { fetchAllGames } from "@/lib/cms";
@@ -32,7 +32,7 @@ import {
   type PageDraft,
   type PageSummary,
 } from "@/lib/cms-pages";
-import type { ContentBlock, SeoExtras } from "@/lib/page-content";
+import { pageHead, type ContentBlock, type SeoExtras } from "@/lib/page-content";
 import {
   bankItems,
   GAME_BANKS,
@@ -64,6 +64,10 @@ async function load(page: PageSummary): Promise<Loaded> {
 }
 
 type Tab = "content" | "seo" | "questions" | "settings";
+const tag = (name: string, attrs: object) =>
+  `<${name} ${Object.entries(attrs)
+    .map(([k, v]) => `${k}="${String(v).replace(/"/g, "&quot;")}"`)
+    .join(" ")}>`;
 const newId = () => crypto.randomUUID().slice(0, 8);
 const emptyBlock = (): ContentBlock => ({
   id: newId(),
@@ -140,6 +144,8 @@ export function PageEditor({
   const setRow = (patch: Record<string, unknown>) => setDraft({ row: { ...row, ...patch } });
   const setContent = (patch: Partial<PageDraft["content"]>) =>
     setDraft({ content: { ...content, ...patch } });
+  const setAlt = (name: string, alt: string) =>
+    setContent({ alts: { ...content.alts, [name]: alt } });
   const setSeo = (patch: Partial<SeoExtras>) => setContent({ seo: { ...content.seo, ...patch } });
 
   const path = draftPath(draft);
@@ -187,10 +193,33 @@ export function PageEditor({
     h1,
     text,
     content,
+    images: [
+      ...(row.image_url ? ["cover"] : []),
+      ...(type === "home"
+        ? HOME_AREAS.map((a) => a.slot).filter((slot) => draft.areas[slot]?.image_url)
+        : []),
+    ],
     others: pages
       .filter((p) => p.key !== page.key && p.published)
       .map((p) => ({ path: p.path, title: p.seoTitle, description: p.seoDescription })),
   });
+  const head = pageHead({
+    path,
+    title,
+    description,
+    type: type === "post" ? "article" : "website",
+    image: row.image_url,
+    keywords: row.keywords,
+    content,
+    schema: [],
+  });
+  const metaTags = [
+    ...head.meta.map((m) => ("title" in m ? `<title>${m.title}</title>` : tag("meta", m))),
+    ...(content.seo.noindex || content.seo.nofollow
+      ? []
+      : [tag("meta", { name: "robots", content: "index, follow" })]),
+    ...head.links.map((l) => tag("link", l)),
+  ].join("\n");
   const failing = checks.filter((c) => !c.ok).length;
 
   async function save() {
@@ -296,6 +325,8 @@ export function PageEditor({
                 areas={HOME_AREAS}
                 values={draft.areas}
                 onChange={(areas) => setDraft({ areas })}
+                alts={content.alts}
+                onAlt={setAlt}
               />
             )}
 
@@ -363,6 +394,8 @@ export function PageEditor({
                   label="Cover image"
                   value={row.image_url ?? ""}
                   onChange={(v) => setRow({ image_url: v })}
+                  alt={content.alts.cover}
+                  onAltChange={(v) => setAlt("cover", v)}
                 />
               </Card>
             )}
@@ -385,8 +418,10 @@ export function PageEditor({
                   label="Cover image"
                   value={row.image_url ?? ""}
                   onChange={(v) => setRow({ image_url: v })}
+                  alt={content.alts.cover}
+                  onAltChange={(v) => setAlt("cover", v)}
                 />
-                <MarkdownEditor
+                <TextEditor
                   label="Text"
                   value={row.body_markdown}
                   onChange={(v) => setRow({ body_markdown: v })}
@@ -420,7 +455,7 @@ export function PageEditor({
                   value={row.title}
                   onChange={(v) => setRow({ title: v })}
                 />
-                <MarkdownEditor
+                <TextEditor
                   label="Text"
                   value={row.body_markdown}
                   onChange={(v) => setRow({ body_markdown: v })}
@@ -440,8 +475,10 @@ export function PageEditor({
                   label="Top image"
                   value={row.image_url}
                   onChange={(v) => setRow({ image_url: v })}
+                  alt={content.alts.cover}
+                  onAltChange={(v) => setAlt("cover", v)}
                 />
-                <MarkdownEditor
+                <TextEditor
                   label="Text"
                   value={row.body}
                   onChange={(v) => setRow({ body: v })}
@@ -461,7 +498,7 @@ export function PageEditor({
                   value={row.tagline}
                   onChange={(v) => setRow({ tagline: v })}
                 />
-                <MarkdownEditor
+                <TextEditor
                   label="Intro text"
                   rows={6}
                   value={row.description}
@@ -483,7 +520,7 @@ export function PageEditor({
                   value={row.title}
                   onChange={(v) => setRow({ title: v })}
                 />
-                <MarkdownEditor
+                <TextEditor
                   label="Intro text"
                   rows={6}
                   value={row.hero_copy}
@@ -526,9 +563,9 @@ export function PageEditor({
                 onChange={(v) => setContent({ answer: { ...content.answer, title: v } })}
                 placeholder="What is Would You Rather?"
               />
-              <TextField
+              <TextEditor
                 label="Answer (2–3 sentences)"
-                long
+                rows={3}
                 value={content.answer.body}
                 onChange={(v) => setContent({ answer: { ...content.answer, body: v } })}
               />
@@ -567,7 +604,7 @@ export function PageEditor({
                       value={b.title}
                       onChange={(v) => set({ title: v })}
                     />
-                    <MarkdownEditor
+                    <TextEditor
                       label="Text"
                       rows={10}
                       value={b.body}
@@ -577,14 +614,9 @@ export function PageEditor({
                       label="Image"
                       value={b.image_url}
                       onChange={(v) => set({ image_url: v })}
+                      alt={b.image_alt}
+                      onAltChange={(v) => set({ image_alt: v })}
                     />
-                    {b.image_url && (
-                      <TextField
-                        label="What the image shows (alt text)"
-                        value={b.image_alt}
-                        onChange={(v) => set({ image_alt: v })}
-                      />
-                    )}
                     <div className="grid gap-4 sm:grid-cols-2">
                       <TextField
                         label="Button text"
@@ -629,7 +661,12 @@ export function PageEditor({
                   >
                     <div className="flex-1 space-y-3">
                       <TextField label="Question" value={f.q} onChange={(v) => set({ q: v })} />
-                      <TextField label="Answer" long value={f.a} onChange={(v) => set({ a: v })} />
+                      <TextEditor
+                        label="Answer"
+                        rows={3}
+                        value={f.a}
+                        onChange={(v) => set({ a: v })}
+                      />
                     </div>
                     <ListControls
                       list={content.faqs}
@@ -702,9 +739,36 @@ export function PageEditor({
                   label="Sharing image (1200 × 630)"
                   value={content.seo.image_url}
                   onChange={(v) => setSeo({ image_url: v })}
+                  alt={content.alts.social}
+                  onAltChange={(v) => setAlt("social", v)}
                 />
               </Card>
-              <Card title="Advanced">
+              <Card
+                title="Search engines"
+                help="What Google, Bing and AI search tools may do with this page."
+              >
+                <Check
+                  label="Index: show this page in search results and in the sitemaps"
+                  checked={!content.seo.noindex}
+                  onChange={(v) => setSeo({ noindex: !v })}
+                />
+                <Check
+                  label="Follow: let search engines follow the links on this page"
+                  checked={!content.seo.nofollow}
+                  onChange={(v) => setSeo({ nofollow: !v })}
+                />
+                <Check
+                  label="Crawl: allow this page in robots.txt"
+                  checked={!content.seo.blocked}
+                  onChange={(v) => setSeo({ blocked: !v })}
+                />
+                {content.seo.blocked && (
+                  <p className="rounded-xl bg-game-butter p-3 text-sm">
+                    {content.seo.noindex || content.seo.nofollow
+                      ? "Google can't open a page that robots.txt blocks, so it never sees the noindex or nofollow setting and may still list the address. To keep the page out of Google, allow crawling and switch only Index off."
+                      : "Google can't read a page that robots.txt blocks, but may still list its address without a description. To keep the page out of Google, switch Index off instead."}
+                  </p>
+                )}
                 {type === "game" && (
                   <TextField
                     label="Keywords tag, separated by commas"
@@ -718,13 +782,16 @@ export function PageEditor({
                   value={content.seo.canonical}
                   onChange={(v) => setSeo({ canonical: v })}
                   placeholder={`https://omg-games.com${path}`}
-                  help="Only fill this in when the same text also lives at another address that should rank instead."
+                  help="Empty means this page's own address. Only fill it in when the same text also lives at another address that should rank instead."
                 />
-                <Check
-                  label="Hide this page from Google and the sitemap (noindex)"
-                  checked={content.seo.noindex}
-                  onChange={(v) => setSeo({ noindex: v })}
-                />
+                <details className="text-sm">
+                  <summary className="cursor-pointer font-semibold">
+                    See this page's meta tags
+                  </summary>
+                  <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words rounded-xl bg-muted p-3 text-xs">
+                    {metaTags}
+                  </pre>
+                </details>
               </Card>
             </div>
             <div>
