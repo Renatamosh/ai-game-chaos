@@ -3,7 +3,9 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { DILEMMAS, type DilemmaCategory } from "@/data/dilemmas";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { Dilemma, DilemmaCategory } from "@/data/dilemmas";
+import { bankItems } from "@/lib/question-banks";
 
 const CATS: ("all" | DilemmaCategory)[] = ["all", "funny", "extreme", "moral", "weird"];
 
@@ -16,8 +18,10 @@ export const Route = createFileRoute("/games/would-you-rather")({
 type Votes = Record<string, { a: number; b: number; my?: "a" | "b" }>;
 
 function WYR() {
+  const { page, questions } = Route.useLoaderData();
+  const DILEMMAS = useMemo(() => bankItems<Dilemma>("would-you-rather", "dilemma", questions), [questions]);
   const [cat, setCat] = useState<(typeof CATS)[number]>("all");
-  const pool = useMemo(() => (cat === "all" ? DILEMMAS : DILEMMAS.filter((d) => d.category === cat)), [cat]);
+  const pool = useMemo(() => (cat === "all" ? DILEMMAS : DILEMMAS.filter((d) => d.category === cat)), [cat, DILEMMAS]);
   const [idx, setIdx] = useState(0);
   const [votes, setVotes] = useState<Votes>({});
 
@@ -59,9 +63,7 @@ function WYR() {
   return (
     <PageShell>
       <section className="mx-auto max-w-3xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Party · 1 min / round</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">Would You Rather <span className="text-gradient-chaos">Infinite</span></h1>
-        <p className="mt-3 text-muted-foreground">Endless dilemmas. Vote and see how everyone else split.</p>
+        <GameHeading content={page} />
 
         <div className="mt-6 flex flex-wrap gap-2">
           {CATS.map((c) => (
@@ -79,6 +81,7 @@ function WYR() {
       </section>
 
       <section className="mx-auto max-w-3xl px-4 py-10">
+        {!d && <p className="text-center text-muted-foreground">No dilemmas in this category yet.</p>}
         {d && (
           <div className="rounded-3xl border border-border bg-card p-6 shadow-glow">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -127,42 +130,7 @@ function WYR() {
         )}
       </section>
 
-      {/* SEO content */}
-      <section className="mx-auto max-w-3xl px-4 py-10">
-        <h2 className="text-2xl font-extrabold">How to play Would You Rather online</h2>
-        <div className="mt-4 space-y-4 text-foreground/85">
-          <p>
-            Would You Rather is the oldest party game on the internet, and for good reason: it's just two impossible
-            options, and a roomful of people forced to defend their picks. Our online version takes the same loop
-            and runs it forever. Pick a category — funny, moral, extreme, or weird — and you'll never see the same
-            dilemma twice in a session.
-          </p>
-          <h3 className="text-xl font-bold">The four categories</h3>
-          <ul className="list-inside list-disc space-y-1">
-            <li><strong>Funny</strong> — silly, low-stakes, the kind that derail a group chat.</li>
-            <li><strong>Moral</strong> — ethical dilemmas with no clean answer.</li>
-            <li><strong>Extreme</strong> — gut-punch choices nobody wants to make.</li>
-            <li><strong>Weird</strong> — body-horror, surreal, unhinged.</li>
-          </ul>
-          <h3 className="text-xl font-bold">Why the global percentages matter</h3>
-          <p>
-            Half the fun of a dilemma game is realising you're the weird one. Every vote you cast updates the split
-            shown after you pick — so you can immediately see whether your call was the popular one or the
-            contrarian one. It's a tiny piece of group psychology, in a tab.
-          </p>
-          <h3 className="text-xl font-bold">Example dilemmas</h3>
-          <p>
-            "Sneeze glitter for life or cry maple syrup when sad?" "Read every dog's mind or speak fluent dolphin?"
-            "Save five strangers or one person you love?" If you want to skip ahead, our <a href="/blog/fun-dilemmas" className="text-primary underline">50 Fun Would You Rather Dilemmas</a> post
-            has the all-time greatest hits.
-          </p>
-          <p>
-            When you're done with dilemmas, the <a href="/games/truth-or-chaos" className="text-primary underline">Truth or Chaos</a> generator
-            takes the party-game format up a notch, and the <a href="/games/ai-game-master" className="text-primary underline">AI Game Master</a> swaps
-            multiple-choice for full interactive fiction.
-          </p>
-        </div>
-      </section>
+      <PageBody content={page} />
 
       <MoreGames slug="would-you-rather" />
     </PageShell>

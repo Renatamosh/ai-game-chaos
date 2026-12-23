@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { LYRIC_ROUNDS } from "@/data/seo-games";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { LyricRound } from "@/data/seo-games";
+import { bankItems, nextIndex } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/finish-the-lyric")({
   loader: () => loadGamePage("finish-the-lyric"),
@@ -16,6 +18,8 @@ export const Route = createFileRoute("/games/finish-the-lyric")({
 });
 
 function Page() {
+  const { page, questions } = Route.useLoaderData();
+  const LYRIC_ROUNDS = useMemo(() => bankItems<LyricRound>("finish-the-lyric", "lyric", questions), [questions]);
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * LYRIC_ROUNDS.length));
   const [pick, setPick] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
@@ -37,22 +41,14 @@ function Page() {
   }
 
   function next() {
-    let n = idx;
-    while (n === idx) n = Math.floor(Math.random() * LYRIC_ROUNDS.length);
-    setIdx(n);
+    setIdx(nextIndex(idx, LYRIC_ROUNDS.length));
     setPick(null);
   }
 
   return (
     <PageShell>
       <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Brain · Music quiz</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Finish the <span className="text-gradient-chaos">Lyric</span> 🎤
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          One missing word. Three options. Streak: {streak} · Best: {best}
-        </p>
+        <GameHeading content={page} status={<>Streak: {streak} · Best: {best}</>} />
       </section>
 
       <section className="mx-auto max-w-2xl px-4 py-8">
@@ -98,28 +94,7 @@ function Page() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">A finish the lyric game you can play in seconds</h2>
-        <p className="mt-4 text-foreground/85">
-          We show a line with one word missing. Pick the right word, keep your streak alive, and see how far you
-          get before your brain betrays you. Every round names the song afterwards, so you always learn something.
-        </p>
-        <h2 className="mt-8 text-2xl font-extrabold">Great for groups</h2>
-        <p className="mt-4 text-foreground/85">
-          Shout answers out loud and let the fastest person tap. First to five in a row wins bragging rights.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          More quizzes:{" "}
-          <a href="/games/emoji-movie-decoder" className="text-primary underline">
-            Emoji Movie Decoder
-          </a>{" "}
-          and{" "}
-          <a href="/games/guess-the-decade" className="text-primary underline">
-            Guess the Decade
-          </a>
-          .
-        </p>
-      </section>
+      <PageBody content={page} width="max-w-2xl" />
 
       <MoreGames slug="finish-the-lyric" />
     </PageShell>

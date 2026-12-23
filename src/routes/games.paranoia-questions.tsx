@@ -3,7 +3,9 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { PARANOIA_QUESTIONS } from "@/data/seo-games";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { ParanoiaQuestion } from "@/data/seo-games";
+import { bankItems } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/paranoia-questions")({
   loader: () => loadGamePage("paranoia-questions"),
@@ -18,8 +20,13 @@ export const Route = createFileRoute("/games/paranoia-questions")({
 const LEVELS = ["mild", "spicy", "unhinged"] as const;
 
 function Page() {
+  const { page, questions } = Route.useLoaderData();
+  const PARANOIA_QUESTIONS = useMemo(() => bankItems<ParanoiaQuestion>("paranoia-questions", "paranoia", questions), [questions]);
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("mild");
-  const pool = useMemo(() => PARANOIA_QUESTIONS.filter((q) => q.level === level), [level]);
+  const pool = useMemo(() => {
+    const list = PARANOIA_QUESTIONS.filter((q) => q.level === level);
+    return list.length ? list : PARANOIA_QUESTIONS;
+  }, [level, PARANOIA_QUESTIONS]);
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const q = pool[idx % pool.length];
@@ -32,14 +39,7 @@ function Page() {
   return (
     <PageShell>
       <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Party · Pass &amp; play</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Paranoia <span className="text-gradient-chaos">Questions</span> 👀
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Whisper a question to the person next to you. They answer out loud with a name — but nobody else hears
-          the question unless the coin flip says so.
-        </p>
+        <GameHeading content={page} />
       </section>
 
       <section className="mx-auto max-w-2xl px-4 py-8">
@@ -85,30 +85,7 @@ function Page() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">How to play the paranoia game</h2>
-        <p className="mt-4 text-foreground/85">
-          One player whispers a question to the person on their right. That player says a name out loud — everyone
-          hears the answer but not the question. Then flip the coin: heads, the question is read aloud; tails, it
-          stays a secret forever. That gap between answer and question is where the paranoia lives.
-        </p>
-        <h2 className="mt-8 text-2xl font-extrabold">Three heat levels</h2>
-        <p className="mt-4 text-foreground/85">
-          Mild works for family game night, spicy suits a group of friends who overshare, and unhinged is for
-          people who will still be arguing about it next week.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          More prompt games:{" "}
-          <a href="/games/never-have-i-ever" className="text-primary underline">
-            Never Have I Ever
-          </a>{" "}
-          and{" "}
-          <a href="/games/truth-or-chaos" className="text-primary underline">
-            Truth or Chaos
-          </a>
-          .
-        </p>
-      </section>
+      <PageBody content={page} width="max-w-2xl" />
 
       <MoreGames slug="paranoia-questions" />
     </PageShell>

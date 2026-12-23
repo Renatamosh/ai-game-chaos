@@ -3,7 +3,9 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { EMOJI_PUZZLES } from "@/data/extra-games";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { EmojiPuzzle } from "@/data/extra-games";
+import { bankItems } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/emoji-movie-decoder")({
   loader: () => loadGamePage("emoji-movie-decoder"),
@@ -21,7 +23,9 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function Page() {
-  const deck = useMemo(() => shuffle(EMOJI_PUZZLES).slice(0, 10), []);
+  const { page, questions } = Route.useLoaderData();
+  const EMOJI_PUZZLES = useMemo(() => bankItems<EmojiPuzzle>("emoji-movie-decoder", "movie", questions), [questions]);
+  const deck = useMemo(() => shuffle(EMOJI_PUZZLES).slice(0, 10), [EMOJI_PUZZLES]);
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -54,13 +58,7 @@ function Page() {
   return (
     <PageShell>
       <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Brain · 3 min</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Emoji Movie <span className="text-gradient-chaos">Decoder</span> 🎬
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          We give you the emoji. You give us the movie. 10 rounds. Best score saved to your device.
-        </p>
+        <GameHeading content={page} />
       </section>
 
       <section className="mx-auto max-w-2xl px-4 py-8">
@@ -102,18 +100,7 @@ function Page() {
         )}
       </section>
 
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">Guess the movie from emojis — instantly</h2>
-        <p className="mt-4 text-foreground/85">
-          Emoji movie quizzes are a tradition at this point, but most of them are 200 questions long and behind
-          a paywall. Ours is 10 rounds, multiple choice, and you can play it on a coffee break. Try beating your
-          own high score, or pass the phone and turn it into a quiz night.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          Brain warm? Sharpen up on <a href="/games/daily-challenge" className="text-primary underline">Daily Challenge Arena</a> or
-          fire up <a href="/games/ai-game-master" className="text-primary underline">AI Game Master</a>.
-        </p>
-      </section>
+      <PageBody content={page} width="max-w-2xl" />
 
       <MoreGames slug="emoji-movie-decoder" />
     </PageShell>

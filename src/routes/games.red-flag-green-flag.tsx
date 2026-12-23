@@ -3,7 +3,9 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { FLAG_ITEMS } from "@/data/extra-games";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { FlagItem } from "@/data/extra-games";
+import { bankItems } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/red-flag-green-flag")({
   loader: () => loadGamePage("red-flag-green-flag"),
@@ -21,7 +23,9 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function Page() {
-  const deck = useMemo(() => shuffle(FLAG_ITEMS).slice(0, 10), []);
+  const { page, questions } = Route.useLoaderData();
+  const FLAG_ITEMS = useMemo(() => bankItems<FlagItem>("red-flag-green-flag", "flag", questions), [questions]);
+  const deck = useMemo(() => shuffle(FLAG_ITEMS).slice(0, 10), [FLAG_ITEMS]);
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [last, setLast] = useState<null | { correct: boolean; meant: string }>(null);
@@ -48,13 +52,7 @@ function Page() {
   return (
     <PageShell>
       <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Party · swipe judge</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Red Flag <span className="text-gradient-chaos">or</span> Green Flag
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          10 behaviours. You decide: deal-breaker or keeper. See how your radar matches the crowd.
-        </p>
+        <GameHeading content={page} />
       </section>
 
       <section className="mx-auto max-w-2xl px-4 py-8">
@@ -96,18 +94,7 @@ function Page() {
         )}
       </section>
 
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">A red-flag green-flag game that's actually fun</h2>
-        <p className="mt-4 text-foreground/85">
-          Most "red flag" quizzes online are 40 questions about astrology. This one is 10 fast scenarios,
-          covering dating, friendship, roommates and work — the four arenas where flags really show up.
-          Try it solo, or pass the phone and watch a friend lose their mind over a salt-shaker preference.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          Calibrated your radar? Try <a href="/games/hot-take-roulette" className="text-primary underline">Hot Take Roulette</a> next,
-          or duel a friend with <a href="/games/would-you-rather" className="text-primary underline">Would You Rather Infinite</a>.
-        </p>
-      </section>
+      <PageBody content={page} width="max-w-2xl" />
 
       <MoreGames slug="red-flag-green-flag" />
     </PageShell>

@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ]);
     return { navGames, footerSections, siteSettings };
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -96,6 +96,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:locale", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@omggames" },
+      // Sharing image for pages without their own, set in /admin → Site settings.
+      ...(/^https?:\/\//.test(loaderData?.siteSettings?.social_image_url ?? "")
+        ? [
+            { property: "og:image", content: loaderData!.siteSettings.social_image_url },
+            { name: "twitter:image", content: loaderData!.siteSettings.social_image_url },
+          ]
+        : []),
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

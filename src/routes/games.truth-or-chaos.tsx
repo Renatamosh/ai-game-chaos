@@ -3,8 +3,10 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { TRUTHS, DARES, type ChaosLevel } from "@/data/prompts";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import { bankItems, type TruthOrDare } from "@/lib/question-banks";
 
+type ChaosLevel = TruthOrDare["level"];
 const LEVELS: ChaosLevel[] = ["mild", "spicy", "unhinged"];
 
 export const Route = createFileRoute("/games/truth-or-chaos")({
@@ -14,20 +16,22 @@ export const Route = createFileRoute("/games/truth-or-chaos")({
 });
 
 function TOC() {
+  const { page, questions } = Route.useLoaderData();
+  const prompts = bankItems<TruthOrDare>("truth-or-chaos", "prompt", questions);
   const [level, setLevel] = useState<ChaosLevel>("spicy");
   const [pick, setPick] = useState<{ kind: "truth" | "dare"; text: string } | null>(null);
 
   function roll(kind: "truth" | "dare") {
-    const list = kind === "truth" ? TRUTHS[level] : DARES[level];
-    setPick({ kind, text: list[Math.floor(Math.random() * list.length)] });
+    const all = prompts.filter((p) => p.kind === kind);
+    const list = all.filter((p) => p.level === level);
+    const pool = list.length ? list : all;
+    if (pool.length) setPick({ kind, text: pool[Math.floor(Math.random() * pool.length)].text });
   }
 
   return (
     <PageShell>
       <section className="mx-auto max-w-3xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Multiplayer · pass &amp; play</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">Truth or <span className="text-gradient-chaos">Chaos</span></h1>
-        <p className="mt-3 text-muted-foreground">Pass the phone. Pick truth or dare. Pick your chaos level.</p>
+        <GameHeading content={page} />
 
         <div className="mt-6 flex flex-wrap gap-2">
           {LEVELS.map((l) => (
@@ -78,21 +82,7 @@ function TOC() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-10">
-        <h2 className="text-2xl font-extrabold">An online truth or dare that doesn't suck</h2>
-        <div className="mt-4 space-y-4 text-foreground/85">
-          <p>
-            Most online truth-or-dare generators are either way too tame ("what's your favourite colour?") or instantly
-            cross the line. Truth or Chaos splits the difference with three explicit chaos levels — <strong>mild</strong>,
-            <strong> spicy</strong>, and <strong>unhinged</strong> — so you can pick the energy of the room before you start.
-          </p>
-          <p>
-            It's designed for pass-and-play: one phone, a circle of friends, and a "Pass phone" button so nobody has
-            to type. Pair it with <a href="/games/would-you-rather" className="text-primary underline">Would You Rather Infinite</a> for
-            full chaotic-evening mode, or wind the night down with <a href="/games/ai-game-master" className="text-primary underline">AI Game Master</a>.
-          </p>
-        </div>
-      </section>
+      <PageBody content={page} />
 
       <MoreGames slug="truth-or-chaos" />
     </PageShell>

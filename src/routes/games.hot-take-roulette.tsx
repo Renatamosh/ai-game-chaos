@@ -3,7 +3,9 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { HOT_TAKES } from "@/data/extra-games";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { HotTake } from "@/data/extra-games";
+import { bankItems, nextIndex } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/hot-take-roulette")({
   loader: () => loadGamePage("hot-take-roulette"),
@@ -12,6 +14,8 @@ export const Route = createFileRoute("/games/hot-take-roulette")({
 });
 
 function Page() {
+  const { page, questions } = Route.useLoaderData();
+  const HOT_TAKES = useMemo(() => bankItems<HotTake>("hot-take-roulette", "take", questions), [questions]);
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * HOT_TAKES.length));
   const [voted, setVoted] = useState<null | "agree" | "recoil">(null);
   const take = HOT_TAKES[idx];
@@ -25,22 +29,14 @@ function Page() {
   }, [take]);
 
   function next() {
-    let n = idx;
-    while (n === idx) n = Math.floor(Math.random() * HOT_TAKES.length);
-    setIdx(n);
+    setIdx(nextIndex(idx, HOT_TAKES.length));
     setVoted(null);
   }
 
   return (
     <PageShell>
       <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Party · 30 seconds</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Hot Take <span className="text-gradient-chaos">Roulette</span> 🌶️
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Random spicy opinions, one at a time. Tap how you feel. See if the world agrees.
-        </p>
+        <GameHeading content={page} />
       </section>
 
       <section className="mx-auto max-w-2xl px-4 py-8">
@@ -71,18 +67,7 @@ function Page() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">Why we built a hot take generator</h2>
-        <p className="mt-4 text-foreground/85">
-          The internet runs on opinions. Hot Take Roulette is the quickest possible version of that loop —
-          one tap, one spicy statement, one number telling you whether you're with the crowd or wildly off-grid.
-          Great for ice-breakers, road trips, or when a meeting cancels.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          For more chaos in two-button form, try <a href="/games/would-you-rather" className="text-primary underline">Would You Rather Infinite</a> or
-          test your radar in <a href="/games/red-flag-green-flag" className="text-primary underline">Red Flag or Green Flag</a>.
-        </p>
-      </section>
+      <PageBody content={page} width="max-w-2xl" />
 
       <MoreGames slug="hot-take-roulette" />
     </PageShell>

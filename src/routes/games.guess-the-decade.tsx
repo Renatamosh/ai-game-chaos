@@ -3,7 +3,9 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { DECADE_CLUES } from "@/data/extra-games";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { DecadeClue } from "@/data/extra-games";
+import { bankItems, nextIndex } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/guess-the-decade")({
   loader: () => loadGamePage("guess-the-decade"),
@@ -18,6 +20,8 @@ export const Route = createFileRoute("/games/guess-the-decade")({
 const DECADES = ["1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s"] as const;
 
 function Page() {
+  const { page, questions } = Route.useLoaderData();
+  const DECADE_CLUES = useMemo(() => bankItems<DecadeClue>("guess-the-decade", "clue", questions), [questions]);
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * DECADE_CLUES.length));
   const [guess, setGuess] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
@@ -48,22 +52,14 @@ function Page() {
   }
 
   function next() {
-    let n = idx;
-    while (n === idx && DECADE_CLUES.length > 1) n = Math.floor(Math.random() * DECADE_CLUES.length);
-    setIdx(n);
+    setIdx(nextIndex(idx, DECADE_CLUES.length));
     setGuess(null);
   }
 
   return (
     <PageShell>
       <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Brain · Trivia</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Guess the <span className="text-gradient-chaos">Decade</span> 📻
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Three pop-culture clues. Pick the decade. Streak: {streak} · Best: {best}
-        </p>
+        <GameHeading content={page} status={<>Streak: {streak} · Best: {best}</>} />
       </section>
 
       <section className="mx-auto max-w-2xl px-4 py-8">
@@ -116,24 +112,7 @@ function Page() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">A pop-culture decade quiz that respects your time</h2>
-        <p className="mt-4 text-foreground/85">
-          Three clues, four decades, one right answer. Fashion, tech, film, music — a quick nostalgia hit
-          that gets harder the closer to the present it gets.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          Love trivia? Try{" "}
-          <a href="/games/two-truths-and-a-lie" className="text-primary underline">
-            Two Truths and a Lie
-          </a>{" "}
-          or{" "}
-          <a href="/games/emoji-movie-decoder" className="text-primary underline">
-            Emoji Movie Decoder
-          </a>
-          .
-        </p>
-      </section>
+      <PageBody content={page} width="max-w-2xl" />
 
       <MoreGames slug="guess-the-decade" />
     </PageShell>

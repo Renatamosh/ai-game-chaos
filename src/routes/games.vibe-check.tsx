@@ -3,7 +3,9 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { VIBE_QUESTIONS, VIBES } from "@/data/extra-games";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { VibeQuestion } from "@/data/extra-games";
+import { bankItems, type VibeResult } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/vibe-check")({
   loader: () => loadGamePage("vibe-check"),
@@ -12,11 +14,14 @@ export const Route = createFileRoute("/games/vibe-check")({
 });
 
 function Page() {
+  const { page, questions } = Route.useLoaderData();
+  const quiz = bankItems<VibeQuestion>("vibe-check", "question", questions);
+  const results = bankItems<VibeResult>("vibe-check", "vibe", questions);
   const [step, setStep] = useState(0);
   const [tally, setTally] = useState<Record<string, number>>({});
 
-  const q = VIBE_QUESTIONS[step];
-  const done = step >= VIBE_QUESTIONS.length;
+  const q = quiz[step];
+  const done = step >= quiz.length;
 
   function answer(tags: string[]) {
     setTally((prev) => {
@@ -33,7 +38,7 @@ function Page() {
     for (const k of Object.keys(tally)) {
       if (tally[k] > max) { max = tally[k]; best = k; }
     }
-    return VIBES[best] ?? Object.values(VIBES)[0];
+    return results.find((r) => r.key === best) ?? results[0];
   })();
 
   function reset() { setStep(0); setTally({}); }
@@ -51,20 +56,14 @@ function Page() {
   return (
     <PageShell>
       <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Party · 1 min</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Vibe <span className="text-gradient-chaos">Check</span> ✨
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Six questions. One verdict. Find out which extremely specific vibe you are.
-        </p>
+        <GameHeading content={page} />
       </section>
 
       <section className="mx-auto max-w-2xl px-4 py-8">
         {!done && q ? (
           <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
             <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Question {step + 1} / {VIBE_QUESTIONS.length}
+              Question {step + 1} / {quiz.length}
             </div>
             <p className="mt-3 text-2xl font-bold leading-snug">{q.q}</p>
             <div className="mt-6 grid gap-3">
@@ -97,18 +96,7 @@ function Page() {
         ) : null}
       </section>
 
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">What kind of vibe quiz is this?</h2>
-        <p className="mt-4 text-foreground/85">
-          Not a personality test. Not based on astrology. Just six fast questions designed to land you in one of
-          six extremely specific archetypes — cottagecore oracle, feral gremlin, main character, quiet oracle,
-          soft launch, or pure chaos agent. Share the result, get into a fight about it with your friends, retake.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          Want more party fuel? Try <a href="/games/truth-or-chaos" className="text-primary underline">Truth or Chaos</a> or
-          run a round of <a href="/games/hot-take-roulette" className="text-primary underline">Hot Take Roulette</a>.
-        </p>
-      </section>
+      <PageBody content={page} width="max-w-2xl" />
 
       <MoreGames slug="vibe-check" />
     </PageShell>

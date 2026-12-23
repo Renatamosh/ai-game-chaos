@@ -343,7 +343,7 @@ export function MediaPicker({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Pick or upload a {kind}</DialogTitle>
+            <DialogTitle>Pick or upload {kind === "image" ? "an image" : "audio"}</DialogTitle>
           </DialogHeader>
           <div className="flex justify-end">
             <UploadButton kind={kind} onDone={invalidate} />

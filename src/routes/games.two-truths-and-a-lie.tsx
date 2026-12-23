@@ -3,7 +3,9 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
-import { TTAL_SETS } from "@/data/extra-games";
+import { GameHeading, PageBody } from "@/components/PageContent";
+import type { TTALSet } from "@/data/extra-games";
+import { bankItems, nextIndex } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/two-truths-and-a-lie")({
   loader: () => loadGamePage("two-truths-and-a-lie"),
@@ -15,13 +17,9 @@ export const Route = createFileRoute("/games/two-truths-and-a-lie")({
   component: Page,
 });
 
-function shuffledIndex(prev: number) {
-  let n = prev;
-  while (n === prev && TTAL_SETS.length > 1) n = Math.floor(Math.random() * TTAL_SETS.length);
-  return n;
-}
-
 function Page() {
+  const { page, questions } = Route.useLoaderData();
+  const TTAL_SETS = useMemo(() => bankItems<TTALSet>("two-truths-and-a-lie", "set", questions), [questions]);
   const [idx, setIdx] = useState(() => Math.floor(Math.random() * TTAL_SETS.length));
   const [guess, setGuess] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
@@ -45,20 +43,14 @@ function Page() {
   }
 
   function next() {
-    setIdx(shuffledIndex(idx));
+    setIdx(nextIndex(idx, TTAL_SETS.length));
     setGuess(null);
   }
 
   return (
     <PageShell>
       <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Brain · Trivia</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Two Truths and a <span className="text-gradient-chaos">Lie</span> 🤥
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          One of these is a lie. Tap the fib to score. Streak: {streak} · Best: {best}
-        </p>
+        <GameHeading content={page} status={<>Streak: {streak} · Best: {best}</>} />
       </section>
 
       <section className="mx-auto max-w-2xl px-4 py-8">
@@ -112,24 +104,7 @@ function Page() {
         )}
       </section>
 
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">Two Truths and a Lie, trivia edition</h2>
-        <p className="mt-4 text-foreground/85">
-          Two of the three statements are real. One is a common myth or made-up fact. Pick the lie,
-          learn the truth, run the streak. It's a party classic reworked as a solo trivia game.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          For more brain teasers try{" "}
-          <a href="/games/emoji-movie-decoder" className="text-primary underline">
-            Emoji Movie Decoder
-          </a>{" "}
-          or{" "}
-          <a href="/games/guess-the-decade" className="text-primary underline">
-            Guess the Decade
-          </a>
-          .
-        </p>
-      </section>
+      <PageBody content={page} width="max-w-2xl" />
 
       <MoreGames slug="two-truths-and-a-lie" />
     </PageShell>

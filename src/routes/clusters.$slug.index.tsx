@@ -1,67 +1,55 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
-import { fetchClusterBySlug, fetchClusterPages, type Cluster, type ClusterPage } from "@/lib/cms";
+import { Markdown, PageBody } from "@/components/PageContent";
+import { fetchClusterBySlug, fetchClusterPages, fetchSections } from "@/lib/cms";
+import { missingPage } from "@/lib/missing-page";
+import { defaultSearchTitle, pageHead, resolvePageContent } from "@/lib/page-content";
 
 export const Route = createFileRoute("/clusters/$slug/")({
   loader: async ({ params }) => {
     const cluster = await fetchClusterBySlug(params.slug);
-    if (!cluster || cluster.published === false) throw notFound();
-    const pages = (await fetchClusterPages(cluster.id)).filter((p) => p.published !== false);
-    return { cluster, pages };
+    if (!cluster || cluster.published === false) return missingPage(`/clusters/${params.slug}`);
+    const key = `cluster:${cluster.id}`;
+    const [all, sections] = await Promise.all([fetchClusterPages(cluster.id), fetchSections(key)]);
+    return { cluster, pages: all.filter((p) => p.published !== false), page: resolvePageContent(key, sections) };
   },
   head: ({ loaderData, params }) => {
     const c = loaderData?.cluster;
     const pages = loaderData?.pages ?? [];
     const prettySlug = params.slug.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
     const name = c?.title || prettySlug;
-    const title = c?.seo_title || `${name} — Guides & Tips | OMG Games`;
+    const title = c?.seo_title || defaultSearchTitle("cluster", name);
     const desc =
       c?.seo_description ||
       c?.hero_copy ||
       `Guides, tips and ideas about ${name.toLowerCase()} — plus the free browser games on OMG Games that go with them. Read the collection and start playing instantly.`;
     const url = `https://omg-games.com/clusters/${params.slug}`;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: title },
-        { property: "og:description", content: desc },
-        { property: "og:url", content: url },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: desc },
-      ],
-      links: [{ rel: "canonical", href: url }],
-      scripts: [
+    return pageHead({
+      path: `/clusters/${params.slug}`,
+      title,
+      description: desc,
+      content: loaderData?.page,
+      schema: [
+        { "@type": "CollectionPage", name: title, description: desc, url },
         {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              { "@type": "CollectionPage", name: title, description: desc, url },
-              {
-                "@type": "BreadcrumbList",
-                itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
-                  { "@type": "ListItem", position: 2, name: name, item: url },
-                ],
-              },
-              {
-                "@type": "ItemList",
-                name,
-                itemListElement: pages.map((p, i) => ({
-                  "@type": "ListItem",
-                  position: i + 1,
-                  name: p.title,
-                  url: `${url}/${p.slug}`,
-                })),
-              },
-            ],
-          }),
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
+            { "@type": "ListItem", position: 2, name, item: url },
+          ],
+        },
+        {
+          "@type": "ItemList",
+          name,
+          itemListElement: pages.map((p, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: p.title,
+            url: `${url}/${p.slug}`,
+          })),
         },
       ],
-    };
+    });
   },
   notFoundComponent: () => (
     <PageShell><div className="mx-auto max-w-xl p-12 text-center"><h1 className="text-2xl font-bold">Cluster not found</h1></div></PageShell>
@@ -70,12 +58,12 @@ export const Route = createFileRoute("/clusters/$slug/")({
 });
 
 function ClusterIndex() {
-  const { cluster, pages } = Route.useLoaderData() as { cluster: Cluster; pages: ClusterPage[] };
+  const { cluster, pages, page } = Route.useLoaderData();
   return (
     <PageShell>
       <section className="mx-auto max-w-3xl px-4 pt-16">
         <h1 className="text-4xl font-extrabold sm:text-5xl">{cluster.title}</h1>
-        {cluster.hero_copy && <p className="mt-3 text-muted-foreground whitespace-pre-wrap">{cluster.hero_copy}</p>}
+        {cluster.hero_copy && <Markdown text={cluster.hero_copy} className="mt-3" />}
       </section>
       <section className="mx-auto max-w-3xl px-4 py-10">
         <ul className="space-y-3">
@@ -90,6 +78,7 @@ function ClusterIndex() {
           {pages.length === 0 && <p className="text-muted-foreground">No pages in this cluster yet.</p>}
         </ul>
       </section>
+      <PageBody content={page} />
     </PageShell>
   );
 }

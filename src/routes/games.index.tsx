@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { PageShell } from "@/components/Layout";
+import { PageBody } from "@/components/PageContent";
+import { pageHead, resolvePageContent } from "@/lib/page-content";
 import { GameCard } from "@/components/GameCard";
 import {
   fetchGames,
@@ -23,53 +25,32 @@ export const Route = createFileRoute("/games/")({
     const desc = seo?.body || hero?.subtitle || "Browse every OMG Games title — party games, AI adventures, brain teasers.";
     const url = "https://omg-games.com/games";
     const img = games.find((g) => g.image_url?.startsWith("https://"))?.image_url;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: title },
-        { property: "og:description", content: desc },
-        { property: "og:url", content: url },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: desc },
-        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : []),
-      ],
-      links: [{ rel: "canonical", href: url }],
-      scripts: [
+    return pageHead({
+      path: "/games",
+      title,
+      description: desc,
+      image: img,
+      content: resolvePageContent("games-index", loaderData?.sections ?? []),
+      schema: [
+        { "@type": "CollectionPage", name: title, description: desc, url },
         {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "CollectionPage",
-                name: title,
-                description: desc,
-                url,
-              },
-              {
-                "@type": "BreadcrumbList",
-                itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
-                  { "@type": "ListItem", position: 2, name: "Games", item: url },
-                ],
-              },
-              {
-                "@type": "ItemList",
-                itemListElement: games.map((g, i) => ({
-                  "@type": "ListItem",
-                  position: i + 1,
-                  url: `https://omg-games.com/games/${g.slug}`,
-                  name: g.title,
-                })),
-              },
-            ],
-          }),
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
+            { "@type": "ListItem", position: 2, name: "Games", item: url },
+          ],
+        },
+        {
+          "@type": "ItemList",
+          itemListElement: games.map((g, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `https://omg-games.com/games/${g.slug}`,
+            name: g.title,
+          })),
         },
       ],
-    };
+    });
   },
   component: GamesIndex,
 });
@@ -92,7 +73,7 @@ function GamesIndex() {
     <PageShell>
       <section className="mx-auto max-w-6xl px-4 pt-16">
         <h1 className="text-4xl font-extrabold sm:text-5xl">
-          {hero?.title ?? (<>All <span className="text-gradient-chaos">OMG</span> Games</>)}
+          {hero?.title || (<>All <span className="text-gradient-chaos">OMG</span> Games</>)}
         </h1>
         {hero?.subtitle && (
           <p className="mt-3 max-w-2xl text-muted-foreground">{hero.subtitle}</p>
@@ -121,6 +102,7 @@ function GamesIndex() {
           {filtered.map((g) => <GameCard key={g.slug} game={g} />)}
         </div>
       </section>
+      <PageBody content={resolvePageContent("games-index", sections)} />
     </PageShell>
   );
 }

@@ -43,6 +43,7 @@ export interface BlogPost {
   seo_description: string | null;
   published: boolean;
   image_url: string;
+  updated_at?: string;
 }
 export interface PageSection {
   id: string;
@@ -114,24 +115,12 @@ export async function fetchGameContent(slug: string): Promise<GameContent[]> {
   const { data } = await sb.from("game_content").select("*").eq("game_slug", slug).order("sort_order");
   return (data as GameContent[]) ?? [];
 }
-export async function fetchAllGameContent(): Promise<GameContent[]> {
-  const { data } = await sb.from("game_content").select("*").order("game_slug").order("sort_order");
-  return (data as GameContent[]) ?? [];
-}
 export async function fetchSections(pageKey: string): Promise<PageSection[]> {
   const { data } = await sb.from("page_sections").select("*").eq("page_key", pageKey).order("sort_order");
   return (data as PageSection[]) ?? [];
 }
-export async function fetchAllSections(): Promise<PageSection[]> {
-  const { data } = await sb.from("page_sections").select("*").order("page_key").order("sort_order");
-  return (data as PageSection[]) ?? [];
-}
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
   const { data } = await sb.from("blog_posts").select("*").eq("published", true).order("published_at", { ascending: false });
-  return (data as BlogPost[]) ?? [];
-}
-export async function fetchAllBlogPosts(): Promise<BlogPost[]> {
-  const { data } = await sb.from("blog_posts").select("*").order("published_at", { ascending: false });
   return (data as BlogPost[]) ?? [];
 }
 export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
@@ -140,10 +129,6 @@ export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
 }
 export async function fetchCategories(): Promise<Category[]> {
   const { data } = await sb.from("categories").select("*").eq("published", true).order("sort_order");
-  return (data as Category[]) ?? [];
-}
-export async function fetchAllCategories(): Promise<Category[]> {
-  const { data } = await sb.from("categories").select("*").order("sort_order");
   return (data as Category[]) ?? [];
 }
 export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
@@ -159,10 +144,6 @@ export async function fetchGamesForCategory(categoryId: string): Promise<Game[]>
 }
 export async function fetchClusters(): Promise<Cluster[]> {
   const { data } = await sb.from("clusters").select("*").eq("published", true).order("sort_order");
-  return (data as Cluster[]) ?? [];
-}
-export async function fetchAllClusters(): Promise<Cluster[]> {
-  const { data } = await sb.from("clusters").select("*").order("sort_order");
   return (data as Cluster[]) ?? [];
 }
 export async function fetchClusterBySlug(slug: string): Promise<Cluster | null> {
@@ -195,23 +176,65 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
   );
 }
 
-export function sectionMap(rows: PageSection[]): Record<string, PageSection> {
-  const m: Record<string, PageSection> = {};
-  rows.forEach((r) => {
-    m[r.slot_key] = r;
-  });
-  return m;
+/** Where an old address now lives, if a page was moved in the CMS. */
+export async function fetchRedirect(path: string): Promise<string | null> {
+  const { data } = await sb
+    .from("page_sections")
+    .select("cta_href")
+    .eq("page_key", "redirects")
+    .eq("slot_key", path)
+    .maybeSingle();
+  return (data?.cta_href as string | undefined) || null;
+}
+/** Page keys that were hidden from search engines in the CMS. */
+export async function fetchHiddenPageKeys(): Promise<Set<string>> {
+  const { data } = await sb
+    .from("page_sections")
+    .select("page_key")
+    .eq("slot_key", "seo")
+    .eq("cta_label", "noindex");
+  return new Set(((data as { page_key: string }[]) ?? []).map((r) => r.page_key));
+}
+
+// Standalone pages (/about, /contact…) have no table of their own. Each is one
+// page_sections row with slot "page": title = H1, subtitle = address,
+// body = main text, cta_label = "published" or "draft".
+export interface StandalonePage {
+  page_key: string;
+  slug: string;
+  title: string;
+  body: string;
+  image_url: string;
+  published: boolean;
+  updated_at?: string;
+}
+export function toStandalonePage(row: PageSection & { updated_at?: string }): StandalonePage {
+  return {
+    page_key: row.page_key,
+    slug: row.subtitle,
+    title: row.title,
+    body: row.body,
+    image_url: row.image_url ?? "",
+    published: row.cta_label === "published",
+    updated_at: row.updated_at,
+  };
+}
+export async function fetchStandalonePages(): Promise<StandalonePage[]> {
+  const { data } = await sb.from("page_sections").select("*").eq("slot_key", "page").eq("cta_label", "published");
+  return ((data as PageSection[]) ?? []).map(toStandalonePage);
+}
+export async function fetchStandalonePage(slug: string): Promise<StandalonePage | null> {
+  const { data } = await sb
+    .from("page_sections")
+    .select("*")
+    .eq("slot_key", "page")
+    .eq("subtitle", slug)
+    .eq("cta_label", "published")
+    .limit(1);
+  const row = (data as PageSection[] | null)?.[0];
+  return row ? toStandalonePage(row) : null;
 }
 
 export function getSection(rows: PageSection[], key: string): PageSection | undefined {
   return rows.find((r) => r.slot_key === key);
 }
-
-// All the page keys the CMS knows about — keep in sync with seeded sections.
-// New page keys can be added by inserting a row in the admin.
-export const KNOWN_PAGE_KEYS = [
-  "home",
-  "games-index",
-  "blog-index",
-  "footer",
-] as const;

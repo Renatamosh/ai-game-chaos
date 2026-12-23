@@ -3,6 +3,7 @@ import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { MoreGames } from "@/components/MoreGames";
+import { GameHeading, PageBody } from "@/components/PageContent";
 
 export const Route = createFileRoute("/games/daily-challenge")({
   loader: () => loadGamePage("daily-challenge"),
@@ -16,6 +17,7 @@ function dayKey() {
 }
 
 function Daily() {
+  const { page } = Route.useLoaderData();
   // Daily reaction game: hit the button as soon as it turns acid-yellow. 5 rounds.
   const [phase, setPhase] = useState<"idle" | "waiting" | "go" | "done" | "early">("idle");
   const [round, setRound] = useState(0);
@@ -116,9 +118,7 @@ function Daily() {
   return (
     <PageShell>
       <section className="mx-auto max-w-3xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Brain · 30 sec</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">Daily <span className="text-gradient-chaos">Challenge Arena</span></h1>
-        <p className="mt-3 text-muted-foreground">Today's mini-game: <strong>Reaction Rush</strong>. Five rounds. Hit the button the moment it flashes.</p>
+        <GameHeading content={page} />
 
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <Stat label="Your streak" value={`${streak} 🔥`} />
@@ -155,25 +155,7 @@ function Daily() {
         )}
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-10">
-        <h2 className="text-2xl font-extrabold">How the Daily Challenge works</h2>
-        <div className="mt-4 space-y-4 text-foreground/85">
-          <p>
-            The Daily Challenge Arena rotates a new bite-sized browser game every 24 hours. Today it's a five-round
-            reaction test — wait for the panel to flash acid yellow, then tap as fast as you can. Tap too early and
-            you have to restart. Your best average and your daily streak save automatically.
-          </p>
-          <p>
-            Tomorrow's challenge will be something else entirely — a sequence-memory test, a colour-matching puzzle, a
-            speed-typing burst. The point is showing up: every day you play, your streak goes up. Miss a day and it
-            resets to zero. Simple, mean, addictive.
-          </p>
-          <p>
-            Want something less time-pressured? Try <a href="/games/would-you-rather" className="text-primary underline">Would You Rather Infinite</a> for
-            slow-vote chaos, or <a href="/games/ai-game-master" className="text-primary underline">AI Game Master</a> for a longer story.
-          </p>
-        </div>
-      </section>
+      <PageBody content={page} />
 
       <MoreGames slug="daily-challenge" />
     </PageShell>

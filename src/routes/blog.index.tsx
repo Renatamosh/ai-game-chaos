@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
+import { PageBody } from "@/components/PageContent";
+import { pageHead, resolvePageContent } from "@/lib/page-content";
 import {
   fetchBlogPosts,
   fetchSections,
@@ -20,38 +22,26 @@ export const Route = createFileRoute("/blog/")({
     const title = seo?.title || hero?.title || "Blog — Browser Games & AI Play | OMG Games";
     const desc = seo?.body || hero?.subtitle || "Essays, strategy guides, and dispatches on browser games and AI entertainment.";
     const url = "https://omg-games.com/blog";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: title },
-        { property: "og:description", content: desc },
-        { property: "og:url", content: url },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: desc },
-      ],
-      links: [{ rel: "canonical", href: url }],
-      scripts: [
+    return pageHead({
+      path: "/blog",
+      title,
+      description: desc,
+      content: resolvePageContent("blog-index", loaderData?.sections ?? []),
+      schema: [
         {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Blog",
-            name: title,
-            url,
-            blogPost: posts.slice(0, 20).map((p) => ({
-              "@type": "BlogPosting",
-              headline: p.title,
-              description: p.description,
-              url: `https://omg-games.com/blog/${p.slug}`,
-              datePublished: p.published_at,
-            })),
-          }),
+          "@type": "Blog",
+          name: title,
+          url,
+          blogPost: posts.slice(0, 20).map((p) => ({
+            "@type": "BlogPosting",
+            headline: p.title,
+            description: p.description,
+            url: `https://omg-games.com/blog/${p.slug}`,
+            datePublished: p.published_at,
+          })),
         },
       ],
-    };
+    });
   },
   component: BlogIndex,
 });
@@ -63,7 +53,7 @@ function BlogIndex() {
     <PageShell>
       <section className="mx-auto max-w-3xl px-4 pt-16">
         <h1 className="text-4xl font-extrabold sm:text-5xl">
-          {hero?.title ?? (<>The <span className="text-gradient-chaos">OMG</span> Blog</>)}
+          {hero?.title || (<>The <span className="text-gradient-chaos">OMG</span> Blog</>)}
         </h1>
         {hero?.subtitle && <p className="mt-3 text-muted-foreground">{hero.subtitle}</p>}
       </section>
@@ -96,6 +86,7 @@ function BlogIndex() {
           )}
         </ul>
       </section>
+      <PageBody content={resolvePageContent("blog-index", sections)} />
     </PageShell>
   );
 }

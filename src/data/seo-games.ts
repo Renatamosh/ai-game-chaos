@@ -1,6 +1,21 @@
 // Content banks for the low-competition SEO game batch.
 
-export const PARANOIA_QUESTIONS: { text: string; level: "mild" | "spicy" | "unhinged" }[] = [
+export interface ParanoiaQuestion {
+  text: string;
+  level: "mild" | "spicy" | "unhinged";
+}
+export interface KmkRound {
+  items: [string, string, string];
+  theme: string;
+}
+export interface LyricRound {
+  line: string;
+  answer: string;
+  options: [string, string, string];
+  song: string;
+}
+
+export const PARANOIA_QUESTIONS: ParanoiaQuestion[] = [
   { text: "Who is most likely to become internet famous for something embarrassing?", level: "mild" },
   { text: "Who would survive the longest without their phone?", level: "mild" },
   { text: "Who gives the worst advice with the most confidence?", level: "mild" },
@@ -25,7 +40,7 @@ export const PARANOIA_QUESTIONS: { text: string; level: "mild" | "spicy" | "unhi
   { text: "Who would read everyone else's messages if they got the chance?", level: "unhinged" },
 ];
 
-export const KMK_ROUNDS: { items: [string, string, string]; theme: string }[] = [
+export const KMK_ROUNDS: KmkRound[] = [
   { theme: "Breakfast", items: ["Pancakes", "Cold pizza", "A protein shake"] },
   { theme: "Chores", items: ["Laundry", "Dishes", "Taking out the bins"] },
   { theme: "Transport", items: ["The bus", "A shared e-scooter", "Walking in the rain"] },
@@ -40,7 +55,7 @@ export const KMK_ROUNDS: { items: [string, string, string]; theme: string }[] = 
   { theme: "Social", items: ["Small talk", "Public speaking", "Awkward hugs"] },
 ];
 
-export const LYRIC_ROUNDS: { line: string; answer: string; options: [string, string, string]; song: string }[] = [
+export const LYRIC_ROUNDS: LyricRound[] = [
   { line: "Twinkle twinkle little ___", answer: "star", options: ["star", "cloud", "moon"], song: "Twinkle Twinkle Little Star" },
   { line: "Happy birthday to ___", answer: "you", options: ["you", "me", "us"], song: "Happy Birthday" },
   { line: "Old MacDonald had a ___", answer: "farm", options: ["farm", "barn", "goat"], song: "Old MacDonald Had a Farm" },

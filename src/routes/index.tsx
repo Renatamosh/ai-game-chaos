@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
+import { Markdown, PageBody } from "@/components/PageContent";
+import { pageHead, resolvePageContent } from "@/lib/page-content";
 import { GameCard } from "@/components/GameCard";
 import { homeGameCollections } from "@/lib/game-collections";
 import {
@@ -30,66 +32,25 @@ export const Route = createFileRoute("/")({
     const title = seo?.title || hero?.title || settings?.site_name || "OMG Games — Instant Fun, AI-Powered Browser Games";
     const desc = seo?.body || hero?.subtitle || settings?.default_description || "Play free online party games, AI story adventures, and daily challenges.";
     const url = "https://omg-games.com/";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: title },
-        { property: "og:description", content: desc },
-        { property: "og:type", content: "website" },
-        { property: "og:url", content: url },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: desc },
-      ],
-      links: [{ rel: "canonical", href: url }],
-      scripts: [
+    return pageHead({
+      path: "/",
+      title,
+      description: desc,
+      content: resolvePageContent("home", loaderData?.sections ?? []),
+      schema: [
+        { "@type": "CollectionPage", name: title, description: desc, url },
         {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "CollectionPage",
-                name: title,
-                description: desc,
-                url,
-              },
-              {
-                "@type": "ItemList",
-                name: "Featured browser games",
-                itemListElement: homeGameCollections(games, getSection(s, "featured")?.body).featured.map((g, i) => ({
-                  "@type": "ListItem",
-                  position: i + 1,
-                  url: `https://omg-games.com/games/${g.slug}`,
-                  name: g.title,
-                })),
-              },
-              {
-                "@type": "FAQPage",
-                mainEntity: [
-                  {
-                    "@type": "Question",
-                    name: "Are OMG Games free to play?",
-                    acceptedAnswer: { "@type": "Answer", text: "Yes. Every game on OMG Games is free, runs in your browser, and requires no download or signup." },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "Do I need to install anything?",
-                    acceptedAnswer: { "@type": "Answer", text: "No installs. Games load instantly in any modern browser on desktop or mobile." },
-                  },
-                  {
-                    "@type": "Question",
-                    name: "What kind of games are on OMG Games?",
-                    acceptedAnswer: { "@type": "Answer", text: "Party games, would you rather, AI story adventures, hot take generators, personality quizzes, and daily challenges." },
-                  },
-                ],
-              },
-            ],
-          }),
+          "@type": "ItemList",
+          name: "Featured browser games",
+          itemListElement: homeGameCollections(games, getSection(s, "featured")?.body).featured.map((g, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `https://omg-games.com/games/${g.slug}`,
+            name: g.title,
+          })),
         },
       ],
-    };
+    });
   },
   component: Home,
 });
@@ -125,9 +86,9 @@ function Home() {
               </span>
             )}
             <h1 className="mx-auto mt-6 max-w-4xl text-4xl leading-[1.12] sm:text-6xl">
-              <span className="text-primary">{hero?.title ?? settings.site_name ?? "OMG Games"}</span>
+              <span className="text-primary">{hero?.title || settings.site_name || "OMG Games"}</span>
               <span className="mt-3 block text-foreground">
-                {hero?.subtitle ?? "AI-Powered Free Browser Games"}
+                {hero ? hero.subtitle : "AI-Powered Free Browser Games"}
               </span>
             </h1>
 
@@ -156,7 +117,7 @@ function Home() {
       {/* Featured games */}
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="mb-6 flex items-end justify-between">
-          <h2 className="text-3xl font-extrabold">{featured?.title ?? "Featured games"}</h2>
+          <h2 className="text-3xl font-extrabold">{featured?.title || "Featured games"}</h2>
           <Link to="/games" className="text-sm font-semibold text-primary hover:underline">See all →</Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -165,7 +126,7 @@ function Home() {
       </section>
 
       {/* Daily challenge preview */}
-      {daily && (
+      {daily && (daily.title || daily.body) && (
         <section className="mx-auto max-w-6xl px-4 py-10">
           <div className="flex flex-col items-start gap-6 rounded-3xl border border-acid/40 bg-acid p-8 text-acid-foreground sm:flex-row sm:items-center sm:justify-between">
             {daily.image_url && (
@@ -184,7 +145,7 @@ function Home() {
 
       {/* Trending */}
       <section className="mx-auto max-w-6xl px-4 py-10">
-        <h2 className="mb-6 text-3xl font-extrabold">{trending?.title ?? "🔥 Trending now"}</h2>
+        <h2 className="mb-6 text-3xl font-extrabold">{trending?.title || "🔥 Trending now"}</h2>
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {collections.trending.map((g, i) => (
             <li key={g.slug} className="min-w-0">
@@ -218,17 +179,16 @@ function Home() {
       </section>
 
       {/* SEO long-form */}
-      {longform && (
+      {longform && (longform.title || longform.body) && (
         <section className="mx-auto max-w-3xl px-4 py-16">
           {longform.image_url && (
             <img src={longform.image_url} alt={longform.title} className="mb-6 w-full rounded-2xl object-cover" />
           )}
           <h2 className="text-3xl font-extrabold">{longform.title}</h2>
-          <div className="prose mt-6 space-y-4 whitespace-pre-wrap leading-7 text-foreground/85">
-            {longform.body}
-          </div>
+          <Markdown text={longform.body} className="mt-6" />
         </section>
       )}
+      <PageBody content={resolvePageContent("home", sections)} />
     </PageShell>
   );
 }
