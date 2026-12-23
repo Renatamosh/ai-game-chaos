@@ -64,7 +64,7 @@ export function NewsletterPopup({ popup, privacyLink }: { popup: Popup; privacyL
   return (
     <aside
       aria-label="Newsletter"
-      className="fixed inset-x-3 bottom-3 z-40 rounded-[28px] border-4 border-border bg-[#FFFBF5] p-5 shadow-[0_18px_40px_rgba(43,33,64,.22)] sm:left-auto sm:right-5 sm:w-[380px]"
+      className="fixed inset-x-3 bottom-3 max-sm:[body:has([data-omg-editor])_&]:bottom-20 z-40 rounded-[28px] border-4 border-border bg-[#FFFBF5] p-5 shadow-[0_18px_40px_rgba(43,33,64,.22)] sm:left-5 sm:right-auto sm:w-[380px]"
     >
       <button
         onClick={close}
