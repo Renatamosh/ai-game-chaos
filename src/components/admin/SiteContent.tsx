@@ -3,18 +3,18 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, report } from "@/components/admin/fields";
+import { downloadFile } from "@/lib/utils";
 
 // Loaded when needed: the texts are large and only used here.
 const lib = () => import("@/lib/site-content");
 
 async function downloadBackup() {
   const backup = await (await lib()).makeBackup();
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: "application/json" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `omg-games-backup-${backup.made.slice(0, 16).replace(/[:T]/g, "-")}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  downloadFile(
+    `omg-games-backup-${backup.made.slice(0, 16).replace(/[:T]/g, "-")}.json`,
+    JSON.stringify(backup),
+    "application/json",
+  );
 }
 
 export function InstallCard() {

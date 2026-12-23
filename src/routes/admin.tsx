@@ -11,6 +11,7 @@ import { listPages } from "@/lib/cms-pages";
 import { MediaLibraryPanel } from "@/components/admin/MediaLibrary";
 import { PageEditor } from "@/components/admin/PageEditor";
 import { InstallCard } from "@/components/admin/SiteContent";
+import { NewsletterPanel } from "@/components/admin/NewsletterPanel";
 import { PagesPanel } from "@/components/admin/PagesPanel";
 import { SettingsPanel } from "@/components/admin/SettingsPanel";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { isAdminRole } from "@/lib/admin-access";
 
-type Tab = "pages" | "media" | "settings";
+type Tab = "pages" | "media" | "newsletter" | "settings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/admin")({
   // ?path=/games/vibe-check opens that page in the editor.
   validateSearch: (search: Record<string, unknown>): { path?: string; tab?: Tab } => ({
     path: typeof search.path === "string" ? search.path : undefined,
-    tab: search.tab === "media" || search.tab === "settings" ? search.tab : undefined,
+    tab: search.tab === "media" || search.tab === "newsletter" || search.tab === "settings" ? search.tab : undefined,
   }),
   component: AdminPage,
 });
@@ -216,7 +217,7 @@ function Cms({ onSignOut }: { onSignOut: () => void }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <nav aria-label="Admin" className="mb-6 flex flex-wrap items-center gap-2">
-        {([["pages", "Pages"], ["media", "Media library"], ["settings", "Site settings"]] as [Tab, string][]).map(([id, label]) => (
+        {([["pages", "Pages"], ["media", "Media library"], ["newsletter", "Newsletter"], ["settings", "Site settings"]] as [Tab, string][]).map(([id, label]) => (
           <button
             key={id}
             aria-current={tab === id ? "page" : undefined}
@@ -231,6 +232,7 @@ function Cms({ onSignOut }: { onSignOut: () => void }) {
         </Button>
       </nav>
       {tab === "media" && <MediaLibraryPanel />}
+      {tab === "newsletter" && <NewsletterPanel setDirty={setDirty} onOpenPage={(to) => go({ path: to })} />}
       {tab === "settings" && <SettingsPanel setDirty={setDirty} />}
       {tab === "pages" && (
         <>

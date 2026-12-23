@@ -31,6 +31,7 @@ function Page() {
   }, [level, PARANOIA_QUESTIONS]);
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [heads, setHeads] = useState(false);
   const q = pool[idx % pool.length];
 
   function next() {
@@ -66,14 +67,15 @@ function Page() {
           {revealed && (
             <p className="mt-4 rounded-xl bg-secondary p-4 font-bold">
               Coin flip:{" "}
-              {Math.random() > 0.5
-                ? "revealed — read it out loud! 🔥"
-                : "secret — the question dies here. 🤐"}
+              {heads ? "revealed — read it out loud! 🔥" : "secret — the question dies here. 🤐"}
             </p>
           )}
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <button
-              onClick={() => setRevealed(true)}
+              onClick={() => {
+                setHeads(Math.random() > 0.5);
+                setRevealed(true);
+              }}
               className="rounded-xl bg-secondary px-6 py-3 font-bold hover:bg-secondary/70"
             >
               Flip the coin

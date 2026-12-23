@@ -22,7 +22,7 @@ function Page() {
     () => bankItems<HotTake>("hot-take-roulette", "take", questions),
     [questions],
   );
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * HOT_TAKES.length));
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * HOT_TAKES.length));
   const [voted, setVoted] = useState<null | "agree" | "recoil">(null);
   const take = HOT_TAKES[idx];
 

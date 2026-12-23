@@ -95,10 +95,12 @@ export function TextField({
 export function Check({
   label,
   checked,
+  disabled,
   onChange,
 }: {
   label: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (v: boolean) => void;
 }) {
   return (
@@ -107,6 +109,7 @@ export function Check({
         type="checkbox"
         className="mt-0.5 h-4 w-4 accent-primary"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
       {label}

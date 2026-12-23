@@ -99,7 +99,11 @@ export interface SiteSettings {
 }
 
 export async function fetchGames(): Promise<Game[]> {
-  const { data, error } = await sb.from("games").select("*").eq("published", true).order("sort_order");
+  const { data, error } = await sb
+    .from("games")
+    .select("*")
+    .eq("published", true)
+    .order("sort_order");
   if (error) throw error;
   return data ?? [];
 }
@@ -113,15 +117,27 @@ export async function fetchGame(slug: string): Promise<Game | null> {
   return (data as Game | null) ?? null;
 }
 export async function fetchGameContent(slug: string): Promise<GameContent[]> {
-  const { data } = await sb.from("game_content").select("*").eq("game_slug", slug).order("sort_order");
+  const { data } = await sb
+    .from("game_content")
+    .select("*")
+    .eq("game_slug", slug)
+    .order("sort_order");
   return (data as GameContent[]) ?? [];
 }
 export async function fetchSections(pageKey: string): Promise<PageSection[]> {
-  const { data } = await sb.from("page_sections").select("*").eq("page_key", pageKey).order("sort_order");
+  const { data } = await sb
+    .from("page_sections")
+    .select("*")
+    .eq("page_key", pageKey)
+    .order("sort_order");
   return (data as PageSection[]) ?? [];
 }
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
-  const { data } = await sb.from("blog_posts").select("*").eq("published", true).order("published_at", { ascending: false });
+  const { data } = await sb
+    .from("blog_posts")
+    .select("*")
+    .eq("published", true)
+    .order("published_at", { ascending: false });
   return (data as BlogPost[]) ?? [];
 }
 export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
@@ -129,7 +145,11 @@ export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
   return (data as BlogPost | null) ?? null;
 }
 export async function fetchCategories(): Promise<Category[]> {
-  const { data } = await sb.from("categories").select("*").eq("published", true).order("sort_order");
+  const { data } = await sb
+    .from("categories")
+    .select("*")
+    .eq("published", true)
+    .order("sort_order");
   return (data as Category[]) ?? [];
 }
 export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
@@ -152,10 +172,17 @@ export async function fetchClusterBySlug(slug: string): Promise<Cluster | null> 
   return (data as Cluster | null) ?? null;
 }
 export async function fetchClusterPages(clusterId: string): Promise<ClusterPage[]> {
-  const { data } = await sb.from("cluster_pages").select("*").eq("cluster_id", clusterId).order("sort_order");
+  const { data } = await sb
+    .from("cluster_pages")
+    .select("*")
+    .eq("cluster_id", clusterId)
+    .order("sort_order");
   return (data as ClusterPage[]) ?? [];
 }
-export async function fetchClusterPage(clusterId: string, slug: string): Promise<ClusterPage | null> {
+export async function fetchClusterPage(
+  clusterId: string,
+  slug: string,
+): Promise<ClusterPage | null> {
   const { data } = await sb
     .from("cluster_pages")
     .select("*")
@@ -197,12 +224,15 @@ export async function fetchCrawlFlags(): Promise<Map<string, string>> {
   // Without the flags a hidden page would be listed, so callers must know this failed.
   if (error) throw error;
   return new Map(
-    ((data as { page_key: string; cta_label: string }[]) ?? []).map((r) => [r.page_key, r.cta_label]),
+    ((data as { page_key: string; cta_label: string }[]) ?? []).map((r) => [
+      r.page_key,
+      r.cta_label,
+    ]),
   );
 }
 /** The games, categories and card details shown on every page. */
 export async function fetchSiteIndex(): Promise<SiteIndex> {
-  const [games, categories, links, cards, alts] = await Promise.all([
+  const [games, categories, links, cards, alts, privacy] = await Promise.all([
     fetchGames(),
     fetchCategories(),
     sb.from("games_categories").select("game_id,category_id"),
@@ -211,6 +241,12 @@ export async function fetchSiteIndex(): Promise<SiteIndex> {
       .select("page_key,slot_key,title,subtitle,cta_label")
       .in("slot_key", ["look", "game"]),
     sb.from("page_sections").select("page_key,title").eq("slot_key", "alt:cover"),
+    sb
+      .from("page_sections")
+      .select("page_key")
+      .eq("slot_key", "page")
+      .eq("subtitle", "privacy-policy")
+      .eq("cta_label", "published"),
   ]);
   const members: SiteIndex["members"] = {};
   for (const l of (links.data ?? []) as { game_id: string; category_id: string }[])
@@ -227,6 +263,7 @@ export async function fetchSiteIndex(): Promise<SiteIndex> {
     members,
     looks,
     players,
+    hasPrivacyPolicy: Boolean(privacy.data?.length),
     alts: Object.fromEntries(
       ((alts.data ?? []) as PageSection[]).map((r) => [r.page_key, r.title]),
     ),
@@ -257,7 +294,11 @@ export function toStandalonePage(row: PageSection & { updated_at?: string }): St
   };
 }
 export async function fetchStandalonePages(): Promise<StandalonePage[]> {
-  const { data } = await sb.from("page_sections").select("*").eq("slot_key", "page").eq("cta_label", "published");
+  const { data } = await sb
+    .from("page_sections")
+    .select("*")
+    .eq("slot_key", "page")
+    .eq("cta_label", "published");
   return ((data as PageSection[]) ?? []).map(toStandalonePage);
 }
 export async function fetchStandalonePage(slug: string): Promise<StandalonePage | null> {

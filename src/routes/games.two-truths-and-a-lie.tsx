@@ -22,7 +22,7 @@ function Page() {
     () => bankItems<TTALSet>("two-truths-and-a-lie", "set", questions),
     [questions],
   );
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * TTAL_SETS.length));
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * TTAL_SETS.length));
   const [guess, setGuess] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);

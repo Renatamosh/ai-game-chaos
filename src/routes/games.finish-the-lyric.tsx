@@ -22,7 +22,7 @@ function Page() {
     () => bankItems<LyricRound>("finish-the-lyric", "lyric", questions),
     [questions],
   );
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * LYRIC_ROUNDS.length));
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * LYRIC_ROUNDS.length));
   const [pick, setPick] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);

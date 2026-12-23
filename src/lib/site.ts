@@ -82,6 +82,8 @@ export interface SiteIndex {
   players: Record<string, string>;
   /** Alt text of cover images, by page key. */
   alts: Record<string, string>;
+  /** The page at /privacy-policy is published. */
+  hasPrivacyPolicy: boolean;
 }
 
 export function useSite() {
@@ -91,6 +93,7 @@ export function useSite() {
   return {
     games,
     categories,
+    hasPrivacyPolicy: data?.hasPrivacyPolicy ?? false,
     look: (key: string) => resolveLook(key, data?.looks[key]),
     alt: (key: string, fallback: string) => data?.alts[key] || fallback,
     players: (game: Game) => data?.players[`game:${game.slug}`] ?? "",

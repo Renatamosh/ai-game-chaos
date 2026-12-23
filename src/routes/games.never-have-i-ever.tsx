@@ -17,12 +17,12 @@ export const Route = createFileRoute("/games/never-have-i-ever")({
 
 const SPICE_LABEL: Record<number, string> = { 1: "Mild", 2: "Spicy", 3: "Unhinged" };
 
-function pickPrompt(prompts: NHIEPrompt[], spice: number, exclude?: string) {
+function pickPrompt(prompts: NHIEPrompt[], spice: number, exclude?: string, random = Math.random) {
   const level = prompts.filter((p) => p.spice === spice);
   const all = level.length ? level : prompts;
   const fresh = all.filter((p) => p.text !== exclude);
   const pool = fresh.length ? fresh : all;
-  return pool[Math.floor(Math.random() * pool.length)];
+  return pool[Math.floor(random() * pool.length)];
 }
 
 function Page() {
@@ -33,7 +33,9 @@ function Page() {
     [questions],
   );
   const [spice, setSpice] = useState<1 | 2 | 3>(1);
-  const [prompt, setPrompt] = useState(() => pickPrompt(NHIE_PROMPTS, 1));
+  const [prompt, setPrompt] = useState(() =>
+    pickPrompt(NHIE_PROMPTS, 1, undefined, () => data.seed),
+  );
   const [fingers, setFingers] = useState(10);
 
   const shown = useMemo(() => prompt, [prompt]);

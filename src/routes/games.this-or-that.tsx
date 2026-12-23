@@ -22,7 +22,7 @@ function Page() {
     () => bankItems<ThisOrThat>("this-or-that", "pair", questions),
     [questions],
   );
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * THIS_OR_THAT.length));
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * THIS_OR_THAT.length));
   const [picked, setPicked] = useState<null | "a" | "b">(null);
   const [streak, setStreak] = useState(0);
   const q = THIS_OR_THAT[idx];

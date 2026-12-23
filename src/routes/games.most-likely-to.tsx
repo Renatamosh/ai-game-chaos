@@ -21,7 +21,7 @@ function Page() {
     () => bankItems<{ text: string }>("most-likely-to", "likely", questions),
     [questions],
   );
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * MOST_LIKELY_TO.length));
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * MOST_LIKELY_TO.length));
   const [count, setCount] = useState(1);
 
   function next() {

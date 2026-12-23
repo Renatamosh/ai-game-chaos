@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
+import { seeded, shuffled } from "@/lib/utils";
 import { GameLayout } from "@/components/site/GameLayout";
 import type { EmojiPuzzle } from "@/data/extra-games";
 import { bankItems } from "@/lib/question-banks";
@@ -15,15 +16,6 @@ export const Route = createFileRoute("/games/emoji-movie-decoder")({
   component: Page,
 });
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 function Page() {
   const data = Route.useLoaderData();
   const { questions } = data;
@@ -31,14 +23,21 @@ function Page() {
     () => bankItems<EmojiPuzzle>("emoji-movie-decoder", "movie", questions),
     [questions],
   );
-  const deck = useMemo(() => shuffle(EMOJI_PUZZLES).slice(0, 10), [EMOJI_PUZZLES]);
+  const [game, setGame] = useState(0);
+  const deck = useMemo(
+    () => shuffled(EMOJI_PUZZLES, seeded(data.seed + game)).slice(0, 10),
+    [EMOJI_PUZZLES, data.seed, game],
+  );
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
 
   const card = deck[i];
   const done = i >= deck.length;
-  const options = useMemo(() => (card ? shuffle(card.options) : []), [card]);
+  const options = useMemo(
+    () => (card ? shuffled(card.options, seeded(data.seed + i)) : []),
+    [card, data.seed, i],
+  );
 
   // best score in localStorage
   const [best, setBest] = useState(0);
@@ -108,7 +107,11 @@ function Page() {
             </p>
             <p className="mt-3 text-muted-foreground">Best ever on this device: {best}</p>
             <button
-              onClick={() => location.reload()}
+              onClick={() => {
+                setI(0);
+                setScore(0);
+                setGame(game + 1);
+              }}
               className="mt-6 rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
             >
               Play again

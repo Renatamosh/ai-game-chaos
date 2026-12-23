@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { InlineEditor } from "@/components/InlineEditor";
 import { Character } from "@/components/site/Character";
 import { getSection, type Cluster, type PageSection, type SiteSettings } from "@/lib/cms";
+import { NewsletterPopup } from "@/components/site/NewsletterPopup";
+import { popupSettings, PRIVACY_PATH } from "@/lib/newsletter";
 import { useSite } from "@/lib/site";
 
 interface Shared {
@@ -90,7 +92,7 @@ function SurpriseBanner() {
 
 function SiteFooter() {
   const { siteSettings, footerSections = [], clusters = [] } = useShared();
-  const { categories, games } = useSite();
+  const { categories, games, hasPrivacyPolicy } = useSite();
   const intro = getSection(footerSections, "intro") ?? getSection(footerSections, "tagline");
   const picked = (getSection(footerSections, "popular-games")?.body ?? "")
     .split(/[\s,]+/)
@@ -137,6 +139,11 @@ function SiteFooter() {
         <span>
           © {new Date().getFullYear()} {siteSettings?.site_name || "OMG Games"}
         </span>
+        {hasPrivacyPolicy && (
+          <a href={PRIVACY_PATH} className="underline underline-offset-4">
+            Privacy policy
+          </a>
+        )}
         <a href="/domain-for-sale" className="underline underline-offset-4">
           This domain is for sale
         </a>
@@ -164,6 +171,8 @@ export function PageShell({
   banner?: boolean;
   children?: ReactNode;
 }) {
+  const { hasPrivacyPolicy } = useSite();
+  const popup = popupSettings(getSection(useShared().footerSections ?? [], "newsletter"));
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <div className="relative overflow-hidden px-2.5 pt-3 sm:px-6 sm:pt-8">
@@ -185,6 +194,7 @@ export function PageShell({
         {banner && <SurpriseBanner />}
       </main>
       <SiteFooter />
+      <NewsletterPopup popup={popup} privacyLink={hasPrivacyPolicy} />
       <InlineEditor />
     </div>
   );

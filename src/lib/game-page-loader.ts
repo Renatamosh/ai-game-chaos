@@ -17,7 +17,13 @@ export async function loadGamePage(slug: string) {
     fetchSections(`game:${slug}`),
   ]);
   if (game?.published === false) throw notFound();
-  return { game, questions, page: resolvePageContent(`game:${slug}`, sections) };
+  // The seed picks the first question. It travels with the page, so server and browser agree on it.
+  return {
+    game,
+    questions,
+    seed: Math.random(),
+    page: resolvePageContent(`game:${slug}`, sections),
+  };
 }
 
 export type GamePageLoaderData = Awaited<ReturnType<typeof loadGamePage>>;

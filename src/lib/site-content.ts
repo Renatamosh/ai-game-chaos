@@ -23,6 +23,8 @@ import content from "@/data/site-content.json";
 const sb = supabase as any;
 
 interface PageText {
+  /** Stays unpublished until someone has filled in the gaps. */
+  draft?: boolean;
   row?: Record<string, unknown>;
   h1?: string;
   lead?: string;
@@ -46,7 +48,7 @@ function fill(draft: PageDraft, text: PageText): PageDraft {
     row: {
       ...draft.row,
       ...text.row,
-      ...("published" in draft.row ? { published: true } : {}),
+      ...("published" in draft.row ? { published: !text.draft } : {}),
       ...(cover ? { image_url: "" } : {}),
     },
     areas: {

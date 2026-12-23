@@ -4,6 +4,8 @@ import { questionLists } from "../lib/question-lists";
 import { robotsTxt, sitemapTxt, sitemapXml } from "../lib/site-index";
 import { cupSize, resolveLook } from "../lib/site";
 import { readBackup } from "../lib/site-content";
+import { seeded, shuffled } from "../lib/utils";
+import { popupSettings, signupsCsv } from "../lib/newsletter";
 import content from "../data/site-content.json";
 
 const page = (path, flags = "") => ({
@@ -71,7 +73,7 @@ test("question lists follow the game's questions", () => {
 });
 
 test("the new texts only link to pages that exist", () => {
-  const paths = new Set(["/", "/games", "/blog", "/about"]);
+  const paths = new Set(["/", "/games", "/blog"]);
   content.games.forEach((g) => paths.add(`/games/${g.slug}`));
   content.categories.forEach((c) => paths.add(`/categories/${c.slug}`));
   content.posts.forEach((p) => paths.add(`/blog/${p.slug}`));
@@ -88,4 +90,23 @@ test("the new texts only link to pages that exist", () => {
 test("only a backup of this site can be restored", () => {
   expect(() => readBackup("nonsense")).toThrow("not a backup");
   expect(() => readBackup('{"site":"omg-games.com","tables":{}}')).toThrow("not a backup");
+});
+
+test("the signup file is safe to open in a spreadsheet", () => {
+  const row = (email) => ({ id: "1", email, page: "/", created_at: "2026-12-23T10:00:00Z" });
+  expect(signupsCsv([row("a@b.co"), row("=1+1@b.co")])).toBe(
+    `Email,Signed up on,Page\r\n"a@b.co","2026-12-23","/"\r\n"'=1+1@b.co","2026-12-23","/"`,
+  );
+});
+
+test("the newsletter popup is off until it is switched on", () => {
+  expect(popupSettings(undefined).on).toBe(false);
+  expect(popupSettings({ cta_href: "on", title: "Hi" })).toMatchObject({ on: true, title: "Hi" });
+});
+
+test("a seeded shuffle repeats for its seed and changes for the next game", () => {
+  const list = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  expect(shuffled(list, seeded(0.3))).toEqual(shuffled(list, seeded(0.3)));
+  expect(shuffled(list, seeded(0.3))).not.toEqual(shuffled(list, seeded(1.3)));
+  expect(shuffled(list, seeded(0.3)).sort((a, b) => a - b)).toEqual(list);
 });

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
+import { seeded, shuffled } from "@/lib/utils";
 import { GameLayout } from "@/components/site/GameLayout";
 import type { DecadeClue } from "@/data/extra-games";
 import { bankItems, nextIndex } from "@/lib/question-banks";
@@ -24,24 +25,16 @@ function Page() {
     () => bankItems<DecadeClue>("guess-the-decade", "clue", questions),
     [questions],
   );
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * DECADE_CLUES.length));
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * DECADE_CLUES.length));
   const [guess, setGuess] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
   const round = DECADE_CLUES[idx];
 
   const options = useMemo(() => {
-    // 4 options including the correct one, deterministic per round
-    const seed = round.decade.charCodeAt(0);
     const others = DECADES.filter((d) => d !== round.decade);
-    const shuffled = [...others].sort(
-      (a, b) => ((a.charCodeAt(0) + seed) % 7) - ((b.charCodeAt(0) + seed) % 7),
-    );
-    const picks = shuffled.slice(0, 3);
-    return [...picks, round.decade].sort(
-      (a, b) => ((a.charCodeAt(2) * seed) % 5) - ((b.charCodeAt(2) * seed) % 5),
-    );
-  }, [round]);
+    return [round.decade, ...shuffled(others, seeded(data.seed + idx)).slice(0, 3)].sort();
+  }, [round, data.seed, idx]);
 
   function pick(d: string) {
     if (guess) return;

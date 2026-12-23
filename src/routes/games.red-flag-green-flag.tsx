@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
+import { seeded, shuffled } from "@/lib/utils";
 import { GameLayout } from "@/components/site/GameLayout";
 import type { FlagItem } from "@/data/extra-games";
 import { bankItems } from "@/lib/question-banks";
@@ -15,15 +16,6 @@ export const Route = createFileRoute("/games/red-flag-green-flag")({
   component: Page,
 });
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 function Page() {
   const data = Route.useLoaderData();
   const { questions } = data;
@@ -31,7 +23,11 @@ function Page() {
     () => bankItems<FlagItem>("red-flag-green-flag", "flag", questions),
     [questions],
   );
-  const deck = useMemo(() => shuffle(FLAG_ITEMS).slice(0, 10), [FLAG_ITEMS]);
+  const [game, setGame] = useState(0);
+  const deck = useMemo(
+    () => shuffled(FLAG_ITEMS, seeded(data.seed + game)).slice(0, 10),
+    [FLAG_ITEMS, data.seed, game],
+  );
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [last, setLast] = useState<null | { correct: boolean; meant: string }>(null);
@@ -54,7 +50,7 @@ function Page() {
     setI(0);
     setScore(0);
     setLast(null);
-    location.reload();
+    setGame(game + 1);
   }
 
   return (

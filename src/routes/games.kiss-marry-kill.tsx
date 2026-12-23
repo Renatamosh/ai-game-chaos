@@ -25,7 +25,7 @@ function Page() {
     () => bankItems<KmkRound>("kiss-marry-kill", "trio", questions),
     [questions],
   );
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * KMK_ROUNDS.length));
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * KMK_ROUNDS.length));
   const [picks, setPicks] = useState<Record<string, Role>>({});
   const round = KMK_ROUNDS[idx];
   const usedRoles = Object.values(picks);
