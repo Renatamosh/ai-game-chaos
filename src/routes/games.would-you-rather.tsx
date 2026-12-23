@@ -77,7 +77,7 @@ function WYR() {
 
   return (
     <GameLayout slug="would-you-rather" data={data}>
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         {CATS.map((c) => (
           <button
             key={c}

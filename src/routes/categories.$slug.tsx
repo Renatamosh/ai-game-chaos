@@ -2,7 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
 import { Markdown, PageBody } from "@/components/PageContent";
 import { CategoryCards, GameGrid, NotFoundPage, PageHead, Section } from "@/components/site/blocks";
-import { fetchCategoryBySlug, fetchGamesForCategory, fetchSections, type Category } from "@/lib/cms";
+import {
+  fetchCategoryBySlug,
+  fetchGamesForCategory,
+  fetchSections,
+  type Category,
+} from "@/lib/cms";
 import { missingPage } from "@/lib/missing-page";
 import {
   crumbSchema,
@@ -27,7 +32,10 @@ export const Route = createFileRoute("/categories/$slug")({
     const cat = await fetchCategoryBySlug(params.slug);
     if (!cat || cat.published === false) return missingPage(`/categories/${params.slug}`);
     const key = `category:${cat.id}`;
-    const [games, sections] = await Promise.all([fetchGamesForCategory(cat.id), fetchSections(key)]);
+    const [games, sections] = await Promise.all([
+      fetchGamesForCategory(cat.id),
+      fetchSections(key),
+    ]);
     return {
       cat,
       games: games.filter((g) => g.published).sort((a, b) => a.sort_order - b.sort_order),
@@ -74,11 +82,7 @@ function CategoryPage() {
           look={look(`category:${cat.id}`)}
         >
           {cat.description ? (
-            <Markdown
-              text={cat.description}
-              className="mt-4 max-w-2xl"
-              allowH1={page.managed}
-            />
+            <Markdown text={cat.description} className="mt-4 max-w-2xl" allowH1={page.managed} />
           ) : (
             <p className="mt-4 text-lg text-muted-foreground">{cat.tagline}</p>
           )}

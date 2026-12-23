@@ -36,6 +36,7 @@ function WordScramble() {
   const [words, setWords] = useState<{ word: string; mixed: string }[]>([]);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [hint, setHint] = useState(false);
   const [guess, setGuess] = useState("");
   const [message, setMessage] = useState("");
@@ -48,6 +49,7 @@ function WordScramble() {
     );
     setIndex(0);
     setScore(0);
+    setStreak(0);
     nextWord("");
   }
   function nextWord(text: string) {
@@ -67,9 +69,11 @@ function WordScramble() {
     if (!guess.trim()) return;
     if (guess.trim().toLowerCase() !== current.word) {
       setMessage("Not quite. Try again.");
+      setStreak(0);
       return;
     }
     setScore(score + 1);
+    setStreak(hint ? 0 : streak + 1);
     setIndex(index + 1);
     nextWord(`Yes, “${current.word}”!`);
   }
@@ -80,7 +84,7 @@ function WordScramble() {
       data={data}
       status={
         <>
-          Word {Math.min(index + 1, ROUND)}/{ROUND} · Score: {score}
+          Word {Math.min(index + 1, ROUND)}/{ROUND} · Score: {score} · Streak: {streak}
         </>
       }
     >
@@ -137,6 +141,7 @@ function WordScramble() {
               <button
                 onClick={() => {
                   if (!current) return;
+                  setStreak(0);
                   setIndex(index + 1);
                   nextWord(`It was “${current.word}”.`);
                 }}

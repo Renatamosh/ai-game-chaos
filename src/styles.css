@@ -1,5 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
+/* Colours picked in the CMS, so these class names are put together at run time. */
+@source inline("{bg-candy,bg-tint,border-candy}-{yellow,salmon,mint,lilac,blue}");
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));

@@ -50,20 +50,21 @@ export const Route = createFileRoute("/clusters/$slug/$page")({
       title,
       description: desc,
       content: loaderData?.content,
-      schema: p && c
-        ? [
-            {
-              "@type": "Article",
-              headline: p.title,
-              description: desc,
-              url,
-              mainEntityOfPage: url,
-              author: { "@type": "Organization", name: "OMG Games" },
-              publisher: { "@type": "Organization", name: "OMG Games" },
-            },
-            crumbSchema(crumbs(c, p)),
-          ]
-        : [],
+      schema:
+        p && c
+          ? [
+              {
+                "@type": "Article",
+                headline: p.title,
+                description: desc,
+                url,
+                mainEntityOfPage: url,
+                author: { "@type": "Organization", name: "OMG Games" },
+                publisher: { "@type": "Organization", name: "OMG Games" },
+              },
+              crumbSchema(crumbs(c, p)),
+            ]
+          : [],
     });
   },
   notFoundComponent: () => <PageShell head={<NotFoundPage title="Guide not found" />} />,

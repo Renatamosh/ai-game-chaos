@@ -46,7 +46,7 @@ function Page() {
 
   return (
     <GameLayout slug="this-or-that" data={data} labelSuffix={q.category}>
-      <p className="mt-1 text-sm font-semibold">Majority streak: {streak} 🔥</p>
+      <p className="text-sm font-semibold">Majority streak: {streak} 🔥</p>
       <div className="mt-5 first:mt-0">
         <div className="grid gap-4 sm:grid-cols-2">
           <Choice

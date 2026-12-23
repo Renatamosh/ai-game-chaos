@@ -10,6 +10,7 @@ import { getMyRole } from "@/lib/cms-admin";
 import { listPages } from "@/lib/cms-pages";
 import { MediaLibraryPanel } from "@/components/admin/MediaLibrary";
 import { PageEditor } from "@/components/admin/PageEditor";
+import { InstallCard } from "@/components/admin/SiteContent";
 import { PagesPanel } from "@/components/admin/PagesPanel";
 import { SettingsPanel } from "@/components/admin/SettingsPanel";
 import { Button } from "@/components/ui/button";
@@ -248,6 +249,9 @@ function Cms({ onSignOut }: { onSignOut: () => void }) {
           {pages && !open && (
             <>
               {path && <p className="mb-4 rounded-xl bg-game-butter p-3 text-sm">{path} can't be edited here yet.</p>}
+              <div className="mb-6">
+                <InstallCard />
+              </div>
               <PagesPanel pages={pages} onOpen={(to) => go({ path: to })} />
             </>
           )}

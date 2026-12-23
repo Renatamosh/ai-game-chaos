@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { AreaFields } from "@/components/admin/AreaFields";
+import { BackupCard } from "@/components/admin/SiteContent";
 import { Card, report, TextField } from "@/components/admin/fields";
 import { MediaPicker } from "@/components/admin/MediaLibrary";
 import type { PageSection, SiteSettings } from "@/lib/cms";
@@ -139,6 +140,7 @@ export function SettingsPanel({ setDirty }: { setDirty: (d: boolean) => void }) 
           ))}
         </ul>
       </Card>
+      <BackupCard />
     </div>
   );
 }

@@ -487,11 +487,7 @@ export function PageEditor({
                   alt={content.alts.cover}
                   onAltChange={(v) => setAlt("cover", v)}
                 />
-                <TextEditor
-                  label="Text"
-                  value={row.body}
-                  onChange={(v) => setRow({ body: v })}
-                />
+                <TextEditor label="Text" value={row.body} onChange={(v) => setRow({ body: v })} />
               </Card>
             )}
 

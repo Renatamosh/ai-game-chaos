@@ -18,7 +18,11 @@ export const Route = createFileRoute("/clusters/$slug/")({
     if (!cluster || cluster.published === false) return missingPage(`/clusters/${params.slug}`);
     const key = `cluster:${cluster.id}`;
     const [all, sections] = await Promise.all([fetchClusterPages(cluster.id), fetchSections(key)]);
-    return { cluster, pages: all.filter((p) => p.published !== false), page: resolvePageContent(key, sections) };
+    return {
+      cluster,
+      pages: all.filter((p) => p.published !== false),
+      page: resolvePageContent(key, sections),
+    };
   },
   head: ({ loaderData, params }) => {
     const c = loaderData?.cluster;
@@ -68,11 +72,7 @@ function ClusterIndex() {
           look={{ character: "teapot", text: "", color: "lilac" }}
         >
           {cluster.hero_copy && (
-            <Markdown
-              text={cluster.hero_copy}
-              className="mt-4 max-w-2xl"
-              allowH1={page.managed}
-            />
+            <Markdown text={cluster.hero_copy} className="mt-4 max-w-2xl" allowH1={page.managed} />
           )}
         </PageHead>
       }

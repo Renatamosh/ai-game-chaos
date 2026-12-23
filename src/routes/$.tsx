@@ -43,10 +43,7 @@ export const Route = createFileRoute("/$")({
         `${name} — OMG Games, free browser games with no download and no signup.`,
       image: page.image_url,
       content,
-      schema: [
-        { "@type": "WebPage", name, url },
-        crumbSchema(crumbs(page)),
-      ],
+      schema: [{ "@type": "WebPage", name, url }, crumbSchema(crumbs(page))],
     });
   },
   notFoundComponent: () => <PageShell head={<NotFoundPage title="This cup is empty." />} />,

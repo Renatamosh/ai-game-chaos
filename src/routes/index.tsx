@@ -252,9 +252,7 @@ function HeroCards({ games }: { games: Game[] }) {
             <Character character={character} text={text} size={88} />
             <span className="font-display text-[22px] font-semibold leading-tight">{g.title}</span>
             {g.time_label && (
-              <span
-                className={`rounded-full px-3 py-0.5 text-sm font-extrabold bg-tint-${color}`}
-              >
+              <span className={`rounded-full px-3 py-0.5 text-sm font-extrabold bg-tint-${color}`}>
                 {g.time_label}
               </span>
             )}

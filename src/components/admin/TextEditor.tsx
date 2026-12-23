@@ -492,7 +492,9 @@ function ImageDialog({ editor, onClose }: { editor: Editor; onClose: () => void 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{editing ? "Edit the image" : "Add an image to the text"}</DialogTitle>
-          <DialogDescription>Pick one from the library or upload a new one there.</DialogDescription>
+          <DialogDescription>
+            Pick one from the library or upload a new one there.
+          </DialogDescription>
         </DialogHeader>
         <MediaPicker value={src} onChange={setSrc} label="Image" />
         <TextField

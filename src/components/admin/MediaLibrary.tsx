@@ -164,7 +164,15 @@ export function MediaLibraryPanel() {
   );
 }
 
-function MediaCard({ m, onChange, onCrop }: { m: MediaAsset; onChange: () => void; onCrop: () => void }) {
+function MediaCard({
+  m,
+  onChange,
+  onCrop,
+}: {
+  m: MediaAsset;
+  onChange: () => void;
+  onCrop: () => void;
+}) {
   const [title, setTitle] = useState(m.title);
   return (
     <div className="flex flex-col rounded-xl border border-border bg-card p-3">
@@ -183,25 +191,57 @@ function MediaCard({ m, onChange, onCrop }: { m: MediaAsset; onChange: () => voi
         {m.size_bytes ? `${Math.round(m.size_bytes / 1024)} KB` : ""}
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(m.url).then(() => toast.success("URL copied"))}>Copy URL</Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            navigator.clipboard.writeText(m.url).then(() => toast.success("URL copied"))
+          }
+        >
+          Copy URL
+        </Button>
         {m.kind === "image" && (
-          <Button size="sm" variant="outline" onClick={onCrop}>Crop</Button>
+          <Button size="sm" variant="outline" onClick={onCrop}>
+            Crop
+          </Button>
         )}
         {title !== m.title && (
-          <Button size="sm" onClick={async () => { await toastify("Renamed", () => renameMedia(m.id, title)); onChange(); }}>Save</Button>
+          <Button
+            size="sm"
+            onClick={async () => {
+              await toastify("Renamed", () => renameMedia(m.id, title));
+              onChange();
+            }}
+          >
+            Save
+          </Button>
         )}
-        <Button size="sm" variant="destructive" onClick={async () => {
-          if (!confirm("Delete this asset?")) return;
-          await toastify("Deleted", () => deleteMedia(m));
-          onChange();
-        }}>Delete</Button>
+        <Button
+          size="sm"
+          variant="destructive"
+          onClick={async () => {
+            if (!confirm("Delete this asset?")) return;
+            await toastify("Deleted", () => deleteMedia(m));
+            onChange();
+          }}
+        >
+          Delete
+        </Button>
       </div>
     </div>
   );
 }
 
 // ---------- Cropper dialog ----------
-function CropDialog({ asset, onClose, onSaved }: { asset: MediaAsset; onClose: () => void; onSaved: () => void }) {
+function CropDialog({
+  asset,
+  onClose,
+  onSaved,
+}: {
+  asset: MediaAsset;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [aspect, setAspect] = useState<number>(16 / 9);
@@ -253,7 +293,9 @@ function CropDialog({ asset, onClose, onSaved }: { asset: MediaAsset; onClose: (
                 key={label as string}
                 onClick={() => setAspect((v as number) || NaN)}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                  aspect === v ? "border-primary bg-primary text-primary-foreground" : "border-border"
+                  aspect === v
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border"
                 }`}
               >
                 {label as string}
@@ -262,12 +304,24 @@ function CropDialog({ asset, onClose, onSaved }: { asset: MediaAsset; onClose: (
           </div>
           <div className="ml-auto flex items-center gap-2 text-sm">
             <Label htmlFor="zoom">Zoom</Label>
-            <input id="zoom" type="range" min={1} max={4} step={0.05} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} />
+            <input
+              id="zoom"
+              type="range"
+              min={1}
+              max={4}
+              step={0.05}
+              value={zoom}
+              onChange={(e) => setZoom(Number(e.target.value))}
+            />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} disabled={busy}>{busy ? "Saving…" : "Save cropped copy"}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={save} disabled={busy}>
+            {busy ? "Saving…" : "Save cropped copy"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -339,10 +393,18 @@ export function MediaPicker({
             none
           </div>
         )}
-        <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Paste a URL or pick…" />
-        <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>Library</Button>
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Paste a URL or pick…"
+        />
+        <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
+          Library
+        </Button>
         {value && (
-          <Button type="button" size="sm" variant="ghost" onClick={() => onChange("")}>Clear</Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => onChange("")}>
+            Clear
+          </Button>
         )}
       </div>
       {value && onAltChange && (
@@ -369,7 +431,10 @@ export function MediaPicker({
               <button
                 key={m.id}
                 type="button"
-                onClick={() => { onChange(m.url); setOpen(false); }}
+                onClick={() => {
+                  onChange(m.url);
+                  setOpen(false);
+                }}
                 className="group overflow-hidden rounded-lg border border-border bg-card text-left hover:border-primary"
               >
                 <div className="aspect-video bg-background">

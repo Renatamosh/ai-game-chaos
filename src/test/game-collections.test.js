@@ -10,13 +10,15 @@ describe("homepage game collections", () => {
     expect(trending.map((g) => g.slug)).toEqual(TRENDING_GAME_SLUGS);
     expect(new Set([...featured, ...trending].map((g) => g.slug)).size).toBe(12);
   });
-  test("editable selections cannot duplicate games across sections", () => {
+  test("a list never repeats a game, and only games picked by hand may show in both lists", () => {
     const { featured, trending } = homeGameCollections(games, "ai-game-master\nai-game-master\nmissing", "ai-game-master,would-you-rather");
     expect(featured).toHaveLength(6);
     expect(trending).toHaveLength(6);
     expect(featured[0].slug).toBe("ai-game-master");
-    expect(trending.some((g) => g.slug === "would-you-rather")).toBe(false);
-    expect(new Set([...featured, ...trending].map((g) => g.slug)).size).toBe(12);
+    expect(trending.slice(0, 2).map((g) => g.slug)).toEqual(["ai-game-master", "would-you-rather"]);
+    expect(new Set(featured).size).toBe(6);
+    expect(new Set(trending).size).toBe(6);
+    expect(trending.slice(2).some((g) => featured.includes(g))).toBe(false);
   });
   test("unpublished games never appear and shortages never introduce duplicates", () => {
     const { featured, trending } = homeGameCollections([{ slug: "would-you-rather", published: false }, { slug: "this-or-that", published: true }]);

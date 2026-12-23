@@ -13,14 +13,13 @@ export const Route = createFileRoute("/games/daily-challenge")({
   component: Daily,
 });
 
-function dayKey() {
-  const d = new Date();
+function dayKey(d = new Date()) {
   return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
 }
 
 function Daily() {
   const data = Route.useLoaderData();
-  // Daily reaction game: hit the button as soon as it turns acid-yellow. 5 rounds.
+  // Daily reaction game: hit the button as soon as it turns green. 5 rounds.
   const [phase, setPhase] = useState<"idle" | "waiting" | "go" | "done" | "early">("idle");
   const [round, setRound] = useState(0);
   const [times, setTimes] = useState<number[]>([]);
@@ -35,7 +34,10 @@ function Daily() {
       const raw = localStorage.getItem("daily-challenge");
       if (raw) {
         const s = JSON.parse(raw);
-        setStreak(s.streak ?? 0);
+        // A missed day starts the streak again.
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        if ([dayKey(), dayKey(yesterday)].includes(s.lastPlayed)) setStreak(s.streak ?? 0);
         setBest(s.best ?? null);
         if (s.lastPlayed === dayKey()) setTodayDone(true);
       }
@@ -109,7 +111,7 @@ function Daily() {
 
   const bg =
     phase === "go"
-      ? "bg-acid text-acid-foreground"
+      ? "bg-candy-mint text-plum"
       : phase === "waiting"
         ? "bg-destructive text-destructive-foreground"
         : phase === "early"
@@ -134,7 +136,7 @@ function Daily() {
 
   return (
     <GameLayout slug="daily-challenge" data={data}>
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Your streak" value={`${streak} 🔥`} />
         <Stat label="Best avg" value={best != null ? `${best} ms` : "—"} />
         <Stat label="Today" value={todayDone ? "Played ✓" : "Not yet"} />

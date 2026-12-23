@@ -128,4 +128,15 @@ export const DILEMMAS: Dilemma[] = [
     b: "Write the weekly update for a year",
     category: "work",
   },
+  {
+    a: "Answer every email within a minute",
+    b: "Only be allowed to answer emails on Mondays",
+    category: "work",
+  },
+  { a: "Live a year without your phone", b: "Live a year without hot water", category: "extreme" },
+  {
+    a: "Have eyebrows that show your real mood",
+    b: "Have a shadow that waves at strangers",
+    category: "weird",
+  },
 ];

@@ -32,7 +32,7 @@ function TOC() {
 
   return (
     <GameLayout slug="truth-or-chaos" data={data}>
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         {LEVELS.map((l) => (
           <button
             key={l}

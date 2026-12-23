@@ -4,13 +4,7 @@ import { ArticlePage } from "@/components/site/ArticlePage";
 import { NotFoundPage, PostCard, PostGrid, Section } from "@/components/site/blocks";
 import { fetchBlogPost, fetchBlogPosts, fetchSections, type BlogPost } from "@/lib/cms";
 import { missingPage } from "@/lib/missing-page";
-import {
-  crumbSchema,
-  pageHead,
-  resolvePageContent,
-  SITE_URL,
-  withBrand,
-} from "@/lib/page-content";
+import { crumbSchema, pageHead, resolvePageContent, SITE_URL, withBrand } from "@/lib/page-content";
 import { longDate } from "@/lib/site";
 
 const crumbs = (post: Pick<BlogPost, "title" | "slug">) => [
@@ -32,7 +26,8 @@ export const Route = createFileRoute("/blog/$slug")({
     const post = loaderData?.post;
     const path = `/blog/${params.slug}`;
     const url = `${SITE_URL}${path}`;
-    const image = post?.image_url && /^https?:\/\//.test(post.image_url) ? post.image_url : undefined;
+    const image =
+      post?.image_url && /^https?:\/\//.test(post.image_url) ? post.image_url : undefined;
     return pageHead({
       path,
       type: "article",
