@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -13,28 +12,12 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { fetchGames, fetchSections, fetchSiteSettings } from "@/lib/cms";
+import { PageShell } from "@/components/Layout";
+import { NotFoundPage } from "@/components/site/blocks";
+import { fetchClusters, fetchSections, fetchSiteIndex, fetchSiteSettings } from "@/lib/cms";
 
 function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  return <PageShell head={<NotFoundPage title="This cup is empty." />} />;
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -77,25 +60,34 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async ({ context }) => {
-    const [navGames, footerSections, siteSettings] = await Promise.all([
-      context.queryClient.ensureQueryData({ queryKey: ["nav-games"], queryFn: fetchGames }),
-      context.queryClient.ensureQueryData({ queryKey: ["sections", "footer"], queryFn: () => fetchSections("footer") }),
-      context.queryClient.ensureQueryData({ queryKey: ["site-settings"], queryFn: fetchSiteSettings }),
+    const get = <T,>(key: string[], queryFn: () => Promise<T>) =>
+      context.queryClient.ensureQueryData({ queryKey: key, queryFn });
+    const [site, footerSections, siteSettings, clusters] = await Promise.all([
+      get(["site-index"], fetchSiteIndex),
+      get(["sections", "footer"], () => fetchSections("footer")),
+      get(["site-settings"], fetchSiteSettings),
+      get(["clusters"], fetchClusters),
     ]);
-    return { navGames, footerSections, siteSettings };
+    return { site, footerSections, siteSettings, clusters };
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "author", content: "OMG Games" },
       { name: "google-site-verification", content: "Q-26Sg_faQSGQpBV3Xo1M9hE9b4XlVGrG5Rby7Ypyd4" },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
-      { name: "theme-color", content: "#fffaf2" },
+      { name: "theme-color", content: "#fff4e6" },
       { property: "og:site_name", content: "OMG Games" },
       { property: "og:locale", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@omggames" },
+      // Sharing image for pages without their own, set in /admin → Site settings.
+      ...(/^https?:\/\//.test(loaderData?.siteSettings?.social_image_url ?? "")
+        ? [
+            { property: "og:image", content: loaderData!.siteSettings.social_image_url },
+            { name: "twitter:image", content: loaderData!.siteSettings.social_image_url },
+          ]
+        : []),
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -125,7 +117,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               name: "OMG Games",
               url: "https://omg-games.com/",
               logo: "https://omg-games.com/favicon.ico",
-              sameAs: ["https://twitter.com/omggames"],
             },
             {
               "@type": "WebSite",

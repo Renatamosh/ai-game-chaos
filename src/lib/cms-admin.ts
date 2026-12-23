@@ -8,7 +8,6 @@ import type {
   Cluster,
   ClusterPage,
   Game,
-  GameContent,
   PageSection,
   SiteSettings,
 } from "@/lib/cms";
@@ -20,31 +19,9 @@ export async function upsertGame(row: Partial<Game> & { slug: string }) {
   const { error } = await sb.from("games").upsert(row, { onConflict: "slug" });
   if (error) throw error;
 }
-export async function deleteGame(slug: string) {
-  const { error } = await sb.from("games").delete().eq("slug", slug);
-  if (error) throw error;
-}
-
-export async function upsertGameContent(row: Partial<GameContent> & { game_slug: string; kind: string }) {
-  if (row.id) {
-    const { error } = await sb.from("game_content").update(row).eq("id", row.id);
-    if (error) throw error;
-  } else {
-    const { error } = await sb.from("game_content").insert(row);
-    if (error) throw error;
-  }
-}
-export async function deleteGameContent(id: string) {
-  const { error } = await sb.from("game_content").delete().eq("id", id);
-  if (error) throw error;
-}
 
 export async function upsertBlogPost(row: Partial<BlogPost> & { slug: string }) {
   const { error } = await sb.from("blog_posts").upsert(row, { onConflict: "slug" });
-  if (error) throw error;
-}
-export async function deleteBlogPost(slug: string) {
-  const { error } = await sb.from("blog_posts").delete().eq("slug", slug);
   if (error) throw error;
 }
 
@@ -54,26 +31,14 @@ export async function upsertSection(row: Partial<PageSection> & { page_key: stri
     .upsert(row, { onConflict: "page_key,slot_key" });
   if (error) throw error;
 }
-export async function deleteSection(id: string) {
-  const { error } = await sb.from("page_sections").delete().eq("id", id);
-  if (error) throw error;
-}
 
 export async function upsertCategory(row: Partial<Category> & { slug: string }) {
   const { error } = await sb.from("categories").upsert(row, { onConflict: "slug" });
   if (error) throw error;
 }
-export async function deleteCategory(slug: string) {
-  const { error } = await sb.from("categories").delete().eq("slug", slug);
-  if (error) throw error;
-}
 
 export async function upsertCluster(row: Partial<Cluster> & { slug: string }) {
   const { error } = await sb.from("clusters").upsert(row, { onConflict: "slug" });
-  if (error) throw error;
-}
-export async function deleteCluster(slug: string) {
-  const { error } = await sb.from("clusters").delete().eq("slug", slug);
   if (error) throw error;
 }
 
@@ -85,10 +50,6 @@ export async function upsertClusterPage(row: Partial<ClusterPage> & { cluster_id
     const { error } = await sb.from("cluster_pages").insert(row);
     if (error) throw error;
   }
-}
-export async function deleteClusterPage(id: string) {
-  const { error } = await sb.from("cluster_pages").delete().eq("id", id);
-  if (error) throw error;
 }
 
 export async function updateSettings(row: Partial<SiteSettings>) {

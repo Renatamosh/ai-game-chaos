@@ -1,75 +1,104 @@
-// Per-game-route helper: fetch the DB row + its content rows so each
-// route can use admin-edited metadata in its <head> and component while
-// keeping the existing in-route game logic as a fallback for content.
-import { fetchGame, fetchGameContent, fetchSections } from "@/lib/cms";
+// Loads what a game page needs from the CMS and builds its <head>.
+import { notFound } from "@tanstack/react-router";
+import { fetchGame, fetchGameContent, fetchSections, type Category } from "@/lib/cms";
+import {
+  crumbSchema,
+  pageHead,
+  resolvePageContent,
+  SITE_URL,
+  type Crumb,
+} from "@/lib/page-content";
+import type { SiteIndex } from "@/lib/site";
 
 export async function loadGamePage(slug: string) {
-  const [game, content, sections] = await Promise.all([
+  const [game, questions, sections] = await Promise.all([
     fetchGame(slug),
     fetchGameContent(slug),
     fetchSections(`game:${slug}`),
   ]);
-  return { game, content, sections };
+  if (game?.published === false) throw notFound();
+  // The seed picks the first question. It travels with the page, so server and browser agree on it.
+  return {
+    game,
+    questions,
+    seed: Math.random(),
+    page: resolvePageContent(`game:${slug}`, sections),
+  };
 }
 
 export type GamePageLoaderData = Awaited<ReturnType<typeof loadGamePage>>;
 
+export function gameCrumbs(
+  slug: string,
+  name: string,
+  category: Pick<Category, "title" | "slug"> | null | undefined,
+): Crumb[] {
+  return [
+    { name: "Home", path: "/" },
+    category
+      ? { name: category.title, path: `/categories/${category.slug}` }
+      : { name: "All games", path: "/games" },
+    { name, path: `/games/${slug}` },
+  ];
+}
+
+/** "2 min" → PT2M, for schema.org. */
+function duration(time: string): string | undefined {
+  const longest = Math.max(0, ...(time.match(/\d+/g) ?? []).map(Number));
+  return longest ? `PT${longest}${/sec/.test(time) ? "S" : "M"}` : undefined;
+}
+function playerCount(players: string): object {
+  const min = parseInt(players, 10);
+  if (!min) return {};
+  return {
+    numberOfPlayers: {
+      "@type": "QuantitativeValue",
+      minValue: min,
+      ...(players.includes("+") ? {} : { maxValue: min }),
+    },
+  };
+}
+
 export function gameHead(slug: string, fallback: { title: string; description: string }) {
-  return (ctx: { loaderData?: GamePageLoaderData }) => {
+  return (ctx: { loaderData?: GamePageLoaderData; matches?: { loaderData?: unknown }[] }) => {
     const g = ctx.loaderData?.game;
-    const title = g?.seo_title || (g?.title ? `${g.title} | OMG Games` : fallback.title);
-    const desc = g?.seo_description || g?.description || fallback.description;
-    const path = `/games/${slug}`;
-    const url = `https://omg-games.com${path}`;
-    const img = g?.image_url;
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: g?.title ?? title },
-        { property: "og:description", content: desc },
-        { property: "og:url", content: url },
-        { property: "og:type", content: "website" },
-        ...(img ? [{ property: "og:image", content: img }, { name: "twitter:image", content: img }] : []),
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: g?.title ?? title },
-        { name: "twitter:description", content: desc },
-        ...(g?.keywords?.length ? [{ name: "keywords", content: g.keywords.join(", ") }] : []),
-      ],
-      links: [{ rel: "canonical", href: url }],
-      scripts: [
+    const page = ctx.loaderData?.page;
+    const site = (ctx.matches?.[0]?.loaderData as { site?: SiteIndex } | undefined)?.site;
+    const categories = (site?.categories ?? []).filter(
+      (c) => g && site?.members[c.id]?.includes(g.id),
+    );
+    const main = categories.find((c) => c.slug === page?.game.category) ?? categories[0];
+    const name = g?.title ?? fallback.title;
+    const description = g?.seo_description || g?.description || fallback.description;
+    const url = `${SITE_URL}/games/${slug}`;
+    return pageHead({
+      path: `/games/${slug}`,
+      title: g?.seo_title || (g?.title ? `${g.title} | OMG Games` : fallback.title),
+      socialTitle: name,
+      description,
+      image: g?.image_url,
+      keywords: g?.keywords,
+      content: page,
+      schema: [
         {
-          type: "application/ld+json",
-          children: JSON.stringify({
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "VideoGame",
-                name: g?.title ?? fallback.title,
-                description: desc,
-                url,
-                image: img || undefined,
-                genre: g?.category ?? "Party",
-                gamePlatform: "Web Browser",
-                applicationCategory: "GameApplication",
-                operatingSystem: "Any",
-                inLanguage: "en",
-                isAccessibleForFree: true,
-                offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-                publisher: { "@type": "Organization", name: "OMG Games", url: "https://omg-games.com/" },
-              },
-              {
-                "@type": "BreadcrumbList",
-                itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Home", item: "https://omg-games.com/" },
-                  { "@type": "ListItem", position: 2, name: "Games", item: "https://omg-games.com/games" },
-                  { "@type": "ListItem", position: 3, name: g?.title ?? fallback.title, item: url },
-                ],
-              },
-            ],
-          }),
+          "@type": "VideoGame",
+          name,
+          description,
+          url,
+          image: g?.image_url || undefined,
+          genre: categories.length ? categories.map((c) => c.title) : (g?.category ?? "Party"),
+          gamePlatform: "Web Browser",
+          applicationCategory: "GameApplication",
+          operatingSystem: "Any",
+          timeRequired: duration(g?.time_label ?? ""),
+          ...playerCount(page?.game.players ?? ""),
+          inLanguage: "en",
+          isAccessibleForFree: true,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          publisher: { "@type": "Organization", name: "OMG Games", url: `${SITE_URL}/` },
         },
+        crumbSchema(gameCrumbs(slug, name, main)),
       ],
-    };
+    });
   };
 }

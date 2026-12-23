@@ -381,6 +381,21 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
+## Editing the site (CMS)
+
+Sign in at `/admin` with an admin account.
+
+- **Pages** lists every page. Open one to edit its text, images, FAQs, SEO data, game questions, address and publishing state. **Add page or blog post** adds a blog post, guide, category, guide hub or standalone page, from scratch or from a Word, Markdown, text or HTML file.
+- **Media library** holds uploaded images and audio.
+- **Newsletter** holds the signup popup's texts, its on/off switch and the list of everyone who signed up. It needs `supabase/migrations/20261223170000_newsletter_signups.sql` to be run once, and a published `/privacy-policy`.
+- **Site settings** holds the site name, default sharing image, footer, redirects and robots.txt.
+
+`/sitemap.txt` and `/sitemap.xml` are written from the published pages on request and leave out pages set to noindex.
+
+On a new database, the **Add the new texts** button on the Pages screen installs the texts in `src/data/site-content.json` and first downloads a backup of what it replaces.
+
+For developers: extra page content lives in `public.page_sections` (slots are documented in `src/lib/page-content.ts`), and game questions in `public.game_content` (`src/lib/question-banks.ts`). `src/data/page-defaults.ts` is what a page shows until it is first saved in the CMS. A new game route needs an entry in both files to be fully editable.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).

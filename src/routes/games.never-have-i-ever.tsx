@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { NHIE_PROMPTS } from "@/data/extra-games";
+import { GameLayout } from "@/components/site/GameLayout";
+import type { NHIEPrompt } from "@/data/extra-games";
+import { bankItems } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/never-have-i-ever")({
   loader: () => loadGamePage("never-have-i-ever"),
@@ -17,20 +17,31 @@ export const Route = createFileRoute("/games/never-have-i-ever")({
 
 const SPICE_LABEL: Record<number, string> = { 1: "Mild", 2: "Spicy", 3: "Unhinged" };
 
-function pickPrompt(spice: number, exclude?: string) {
-  const pool = NHIE_PROMPTS.filter((p) => p.spice === spice && p.text !== exclude);
-  return pool[Math.floor(Math.random() * pool.length)];
+function pickPrompt(prompts: NHIEPrompt[], spice: number, exclude?: string, random = Math.random) {
+  const level = prompts.filter((p) => p.spice === spice);
+  const all = level.length ? level : prompts;
+  const fresh = all.filter((p) => p.text !== exclude);
+  const pool = fresh.length ? fresh : all;
+  return pool[Math.floor(random() * pool.length)];
 }
 
 function Page() {
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const NHIE_PROMPTS = useMemo(
+    () => bankItems<NHIEPrompt>("never-have-i-ever", "statement", questions),
+    [questions],
+  );
   const [spice, setSpice] = useState<1 | 2 | 3>(1);
-  const [prompt, setPrompt] = useState(() => pickPrompt(1));
+  const [prompt, setPrompt] = useState(() =>
+    pickPrompt(NHIE_PROMPTS, 1, undefined, () => data.seed),
+  );
   const [fingers, setFingers] = useState(10);
 
   const shown = useMemo(() => prompt, [prompt]);
 
   function next() {
-    setPrompt(pickPrompt(spice, prompt.text));
+    setPrompt(pickPrompt(NHIE_PROMPTS, spice, prompt.text));
   }
 
   function guilty() {
@@ -40,27 +51,17 @@ function Page() {
 
   function changeSpice(s: 1 | 2 | 3) {
     setSpice(s);
-    setPrompt(pickPrompt(s));
+    setPrompt(pickPrompt(NHIE_PROMPTS, s));
   }
 
   function reset() {
     setFingers(10);
-    setPrompt(pickPrompt(spice));
+    setPrompt(pickPrompt(NHIE_PROMPTS, spice));
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Party · Group</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Never Have I <span className="text-gradient-chaos">Ever</span> 🖐️
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Ten fingers up. Drop one when it's true. Last hand standing wins — or loses, depending on the round.
-        </p>
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-6">
+    <GameLayout slug="never-have-i-ever" data={data}>
+      <div className="mt-5 first:mt-0">
         <div className="flex flex-wrap gap-2">
           {([1, 2, 3] as const).map((s) => (
             <button
@@ -76,9 +77,9 @@ function Page() {
             </button>
           ))}
         </div>
-      </section>
+      </div>
 
-      <section className="mx-auto max-w-2xl px-4 pb-8">
+      <div className="mt-5 first:mt-0">
         <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
           <p className="text-2xl font-bold leading-snug">"{shown.text}"</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
@@ -118,28 +119,7 @@ function Page() {
             </button>
           )}
         </div>
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">Never Have I Ever, the online version</h2>
-        <p className="mt-4 text-foreground/85">
-          The classic party game — with a spice dial. Start on Mild for family game night, jump to Unhinged when the
-          group chat is unsupervised. No signup, no download, works on any browser.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          For more group chaos, try{" "}
-          <a href="/games/truth-or-chaos" className="text-primary underline">
-            Truth or Chaos
-          </a>{" "}
-          or{" "}
-          <a href="/games/would-you-rather" className="text-primary underline">
-            Would You Rather Infinite
-          </a>
-          .
-        </p>
-      </section>
-
-      <MoreGames slug="never-have-i-ever" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }

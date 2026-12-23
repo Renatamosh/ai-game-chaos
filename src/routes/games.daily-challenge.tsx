@@ -1,22 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
+import { GameLayout } from "@/components/site/GameLayout";
 
 export const Route = createFileRoute("/games/daily-challenge")({
   loader: () => loadGamePage("daily-challenge"),
-  head: gameHead("daily-challenge", { title: 'Daily Challenge Arena — Free Daily Game | OMG Games', description: 'A new browser mini-game every 24 hours: rotating reaction puzzles with streaks, global stats and a shareable result card. Free, no signup.' }),
+  head: gameHead("daily-challenge", {
+    title: "Daily Challenge Arena — Free Daily Game | OMG Games",
+    description:
+      "A new browser mini-game every 24 hours: rotating reaction puzzles with streaks, global stats and a shareable result card. Free, no signup.",
+  }),
   component: Daily,
 });
 
-function dayKey() {
-  const d = new Date();
+function dayKey(d = new Date()) {
   return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
 }
 
 function Daily() {
-  // Daily reaction game: hit the button as soon as it turns acid-yellow. 5 rounds.
+  const data = Route.useLoaderData();
+  // Daily reaction game: hit the button as soon as it turns green. 5 rounds.
   const [phase, setPhase] = useState<"idle" | "waiting" | "go" | "done" | "early">("idle");
   const [round, setRound] = useState(0);
   const [times, setTimes] = useState<number[]>([]);
@@ -31,12 +34,17 @@ function Daily() {
       const raw = localStorage.getItem("daily-challenge");
       if (raw) {
         const s = JSON.parse(raw);
-        setStreak(s.streak ?? 0);
+        // A missed day starts the streak again.
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        if ([dayKey(), dayKey(yesterday)].includes(s.lastPlayed)) setStreak(s.streak ?? 0);
         setBest(s.best ?? null);
         if (s.lastPlayed === dayKey()) setTodayDone(true);
       }
     } catch {}
-    return () => { if (timeoutRef.current) clearTimeout(timeoutRef.current); };
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
   }, []);
 
   function startRound() {
@@ -89,23 +97,36 @@ function Daily() {
       setBest(avg);
     }
     try {
-      localStorage.setItem("daily-challenge", JSON.stringify({ streak: nextStreak, best: nextBest, lastPlayed: today }));
+      localStorage.setItem(
+        "daily-challenge",
+        JSON.stringify({ streak: nextStreak, best: nextBest, lastPlayed: today }),
+      );
     } catch {}
   }
 
-  const avg = useMemo(() => times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0, [times]);
+  const avg = useMemo(
+    () => (times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0),
+    [times],
+  );
 
   const bg =
-    phase === "go" ? "bg-acid text-acid-foreground"
-    : phase === "waiting" ? "bg-destructive text-destructive-foreground"
-    : phase === "early" ? "bg-destructive text-destructive-foreground"
-    : "bg-card";
+    phase === "go"
+      ? "bg-candy-mint text-plum"
+      : phase === "waiting"
+        ? "bg-destructive text-destructive-foreground"
+        : phase === "early"
+          ? "bg-destructive text-destructive-foreground"
+          : "bg-card";
   const msg =
-    phase === "idle" ? "Tap to start"
-    : phase === "waiting" ? "Wait for it…"
-    : phase === "go" ? "TAP!"
-    : phase === "early" ? "Too early! Tap to retry"
-    : "Done!";
+    phase === "idle"
+      ? "Tap to start"
+      : phase === "waiting"
+        ? "Wait for it…"
+        : phase === "go"
+          ? "TAP!"
+          : phase === "early"
+            ? "Too early! Tap to retry"
+            : "Done!";
 
   function share() {
     const text = `OMG Daily Challenge — avg ${avg}ms · streak ${streak} 🔥\nhttps://omg-games.com/games/daily-challenge`;
@@ -114,20 +135,13 @@ function Daily() {
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-3xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Brain · 30 sec</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">Daily <span className="text-gradient-chaos">Challenge Arena</span></h1>
-        <p className="mt-3 text-muted-foreground">Today's mini-game: <strong>Reaction Rush</strong>. Five rounds. Hit the button the moment it flashes.</p>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          <Stat label="Your streak" value={`${streak} 🔥`} />
-          <Stat label="Best avg" value={best != null ? `${best} ms` : "—"} />
-          <Stat label="Today" value={todayDone ? "Played ✓" : "Not yet"} />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-4 py-10">
+    <GameLayout slug="daily-challenge" data={data}>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Stat label="Your streak" value={`${streak} 🔥`} />
+        <Stat label="Best avg" value={best != null ? `${best} ms` : "—"} />
+        <Stat label="Today" value={todayDone ? "Played ✓" : "Not yet"} />
+      </div>
+      <div className="mt-5 first:mt-0">
         <button
           onClick={onClick}
           className={`flex h-72 w-full select-none flex-col items-center justify-center rounded-3xl border-2 border-border text-4xl font-black transition ${bg}`}
@@ -139,44 +153,30 @@ function Daily() {
           {phase === "done" && (
             <div className="mt-4 text-center text-base font-semibold">
               <div>Avg: {avg} ms</div>
-              <div className="mt-1 text-sm opacity-70">{times.map((t) => `${t}ms`).join(" · ")}</div>
+              <div className="mt-1 text-sm opacity-70">
+                {times.map((t) => `${t}ms`).join(" · ")}
+              </div>
             </div>
           )}
         </button>
         {phase === "done" && (
           <div className="mt-4 flex flex-wrap gap-3">
-            <button onClick={onClick} className="rounded-xl bg-gradient-chaos px-5 py-2.5 font-bold text-primary-foreground shadow-glow">
+            <button
+              onClick={onClick}
+              className="rounded-xl bg-gradient-chaos px-5 py-2.5 font-bold text-primary-foreground shadow-glow"
+            >
               Play again
             </button>
-            <button onClick={share} className="rounded-xl border border-border bg-card px-5 py-2.5 font-bold">
+            <button
+              onClick={share}
+              className="rounded-xl border border-border bg-card px-5 py-2.5 font-bold"
+            >
               Share result
             </button>
           </div>
         )}
-      </section>
-
-      <section className="mx-auto max-w-3xl px-4 py-10">
-        <h2 className="text-2xl font-extrabold">How the Daily Challenge works</h2>
-        <div className="mt-4 space-y-4 text-foreground/85">
-          <p>
-            The Daily Challenge Arena rotates a new bite-sized browser game every 24 hours. Today it's a five-round
-            reaction test — wait for the panel to flash acid yellow, then tap as fast as you can. Tap too early and
-            you have to restart. Your best average and your daily streak save automatically.
-          </p>
-          <p>
-            Tomorrow's challenge will be something else entirely — a sequence-memory test, a colour-matching puzzle, a
-            speed-typing burst. The point is showing up: every day you play, your streak goes up. Miss a day and it
-            resets to zero. Simple, mean, addictive.
-          </p>
-          <p>
-            Want something less time-pressured? Try <a href="/games/would-you-rather" className="text-primary underline">Would You Rather Infinite</a> for
-            slow-vote chaos, or <a href="/games/ai-game-master" className="text-primary underline">AI Game Master</a> for a longer story.
-          </p>
-        </div>
-      </section>
-
-      <MoreGames slug="daily-challenge" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }
 

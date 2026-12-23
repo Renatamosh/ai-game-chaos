@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { THIS_OR_THAT } from "@/data/extra-games";
+import { GameLayout } from "@/components/site/GameLayout";
+import type { ThisOrThat } from "@/data/extra-games";
+import { bankItems, nextIndex } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/this-or-that")({
   loader: () => loadGamePage("this-or-that"),
@@ -16,7 +16,13 @@ export const Route = createFileRoute("/games/this-or-that")({
 });
 
 function Page() {
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * THIS_OR_THAT.length));
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const THIS_OR_THAT = useMemo(
+    () => bankItems<ThisOrThat>("this-or-that", "pair", questions),
+    [questions],
+  );
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * THIS_OR_THAT.length));
   const [picked, setPicked] = useState<null | "a" | "b">(null);
   const [streak, setStreak] = useState(0);
   const q = THIS_OR_THAT[idx];
@@ -34,26 +40,14 @@ function Page() {
   }
 
   function next() {
-    let n = idx;
-    while (n === idx) n = Math.floor(Math.random() * THIS_OR_THAT.length);
-    setIdx(n);
+    setIdx(nextIndex(idx, THIS_OR_THAT.length));
     setPicked(null);
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Party · {q.category}</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          This or <span className="text-gradient-chaos">That</span> 🅰️🅱️
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Two options. One tap. Ride the majority streak.
-        </p>
-        <p className="mt-1 text-sm font-semibold">Majority streak: {streak} 🔥</p>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-4 py-8">
+    <GameLayout slug="this-or-that" data={data} labelSuffix={q.category}>
+      <p className="text-sm font-semibold">Majority streak: {streak} 🔥</p>
+      <div className="mt-5 first:mt-0">
         <div className="grid gap-4 sm:grid-cols-2">
           <Choice
             label={q.a}
@@ -79,30 +73,8 @@ function Page() {
             Next round →
           </button>
         )}
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">This or That, the fastest version</h2>
-        <p className="mt-4 text-foreground/85">
-          This or That is the perfect ice-breaker: no rules, no setup, no losers. We give you two things
-          and you tap the one you'd pick. The score shows how everyone else split — sometimes you're with
-          the crowd, sometimes you're wildly alone.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          If you love this, try{" "}
-          <a href="/games/would-you-rather" className="text-primary underline">
-            Would You Rather Infinite
-          </a>{" "}
-          for harder dilemmas, or{" "}
-          <a href="/games/hot-take-roulette" className="text-primary underline">
-            Hot Take Roulette
-          </a>{" "}
-          for spicier ones.
-        </p>
-      </section>
-
-      <MoreGames slug="this-or-that" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }
 
@@ -127,10 +99,7 @@ function Choice({
       } bg-card`}
     >
       {revealed && (
-        <div
-          className="absolute inset-y-0 left-0 bg-primary/15"
-          style={{ width: `${pct}%` }}
-        />
+        <div className="absolute inset-y-0 left-0 bg-primary/15" style={{ width: `${pct}%` }} />
       )}
       <div className="relative">
         <p className="text-xl font-bold leading-snug">{label}</p>
