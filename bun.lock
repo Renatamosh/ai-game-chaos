@@ -98,7 +98,7 @@
   "overrides": {
     "esbuild": "^0.28.1",
     "flatted": "^3.6.1",
-    "seroval": "^1.9.13",
+    "seroval": "^1.9.14",
     "seroval-plugins": "^1.9.4",
     "srvx": "^1.0.11",
   },
@@ -1183,7 +1183,7 @@
 
     "semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 
-    "seroval": ["seroval@1.9.13", "", {}, "sha512-ofc/9hivE0yv0cHSzapzvNUP+Ec/lzMzmeaUhagCtIAEbi2bLcOiEK4E7Zj3IBLVpuk3tLIZl5qc5BcB6yyjRw=="],
+    "seroval": ["seroval@1.9.14", "", {}, "sha512-1u/s7NHkPIX4yPuYcBYBOY0Af0sEGD3xYOAPLgKJFE5bhH/J3HUwrmp5hq1kuUZo2Y+rJ0+K+O28JEVycGsC9A=="],
 
     "seroval-plugins": ["seroval-plugins@1.9.4", "", { "peerDependencies": { "seroval": "^1.8.0" } }, "sha512-+jArv9SjFOmQ8zs+43Hq4RJy4II6vp3y9/dgLOn6Ko2LxJZE5VBlDCL+CF/uQd+TOkckqLy+eXaIMuVRA6i3eA=="],
 

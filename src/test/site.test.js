@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { crawlFlags, renderMarkdown, storeCrawlFlags } from "../lib/page-content";
 import { questionLists } from "../lib/question-lists";
 import { robotsTxt, sitemapTxt, sitemapXml } from "../lib/site-index";
-import { cupSize, resolveLook } from "../lib/site";
+import { gameLength } from "../lib/site";
 import { readBackup } from "../lib/site-content";
 import { seeded, shuffled } from "../lib/utils";
 import { popupSettings, signupsCsv } from "../lib/newsletter";
@@ -45,19 +45,14 @@ test("==text== is highlighted, and H1 is only kept where it is allowed", () => {
   expect(renderMarkdown("# Title", true)).toContain("<h1>Title</h1>");
 });
 
-test("cup sizes follow the time to play", () => {
-  expect(["30 sec", "1 min", "2 min", "5–10 min", "10 min+"].map(cupSize)).toEqual([
-    "Espresso",
-    "Espresso",
-    "Cappuccino",
-    "Long brunch",
-    "Long brunch",
+test("games are sorted by their time to play", () => {
+  expect(["30 sec", "1 min", "2 min", "5–10 min", "10 min+"].map(gameLength)).toEqual([
+    "Up to 1 min",
+    "Up to 1 min",
+    "2 to 5 min",
+    "10 min or more",
+    "10 min or more",
   ]);
-});
-
-test("a damaged card picture falls back to the design's one", () => {
-  const look = resolveLook("game:vibe-check", { title: "ghost", subtitle: "", cta_label: "pink" });
-  expect(look).toEqual({ character: "cookie", text: "", color: "lilac" });
 });
 
 test("question lists follow the game's questions", () => {

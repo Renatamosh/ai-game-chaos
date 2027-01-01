@@ -105,7 +105,7 @@
   "overrides": {
     "esbuild": "^0.28.1",
     "flatted": "^3.6.1",
-    "seroval": "^1.9.13",
+    "seroval": "^1.9.14",
     "seroval-plugins": "^1.9.4",
     "srvx": "^1.0.11"
   }
