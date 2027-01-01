@@ -6,7 +6,6 @@ import {
   toStandalonePage,
   type BlogPost,
   type Category,
-  type Cluster,
   type ClusterPage,
   type Game,
   type GameContent,
@@ -24,6 +23,8 @@ import {
   withBrand,
   type PageContent,
 } from "@/lib/page-content";
+import { currentText } from "@/lib/moved-text";
+import { currentPath, RENAMED_CATEGORIES, RETIRED_GUIDES } from "@/lib/retired";
 import { MOODS } from "@/data/moods";
 import { CATEGORY_READING, HOME_READING } from "@/data/reading";
 import { PLAYER_GROUPS, POPULAR_GAMES } from "@/lib/game-collections";
@@ -42,7 +43,7 @@ async function must<T>(
   if (error?.code === "PGRST116")
     throw new Error("Not saved: the page is gone, or this account is not an admin.");
   if (error) throw new Error(error.message);
-  return data as T;
+  return currentText(data) as T;
 }
 
 export type PageType =
@@ -52,7 +53,6 @@ export type PageType =
   | "game"
   | "post"
   | "category"
-  | "cluster"
   | "guide"
   | "page";
 
@@ -62,9 +62,8 @@ export const PAGE_TYPE_LABEL: Record<PageType, string> = {
   "blog-index": "Main page",
   game: "Game",
   post: "Blog post",
-  category: "Category",
-  cluster: "Guide hub",
-  guide: "Guide",
+  category: "Game type",
+  guide: "Article",
   page: "Page",
 };
 
@@ -91,7 +90,6 @@ const TABLE = {
   game: "games",
   post: "blog_posts",
   category: "categories",
-  cluster: "clusters",
   guide: "cluster_pages",
 } as const;
 type TableType = keyof typeof TABLE;
@@ -108,13 +106,12 @@ export function searchTitle(type: PageType, written: string, title: string): str
 type Dated<T> = T & { updated_at?: string };
 
 export async function listPages(): Promise<PageSummary[]> {
-  const [games, posts, categories, clusters, guides, sections] = await Promise.all([
+  const [games, posts, categories, guides, sections] = await Promise.all([
     must<Dated<Game>[]>(sb.from("games").select("*").order("sort_order")),
     must<Dated<BlogPost>[]>(
       sb.from("blog_posts").select("*").order("published_at", { ascending: false }),
     ),
     must<Dated<Category>[]>(sb.from("categories").select("*").order("sort_order")),
-    must<Dated<Cluster>[]>(sb.from("clusters").select("*").order("sort_order")),
     must<Dated<ClusterPage>[]>(sb.from("cluster_pages").select("*").order("sort_order")),
     must<Dated<PageSection>[]>(
       sb.from("page_sections").select("*").in("slot_key", ["seo", "hero", "page"]),
@@ -173,16 +170,13 @@ export async function listPages(): Promise<PageSummary[]> {
       make("post", `post:${p.id}`, `/blog/${p.slug}`, p, { description: p.description }),
     ),
     ...categories.map((c) =>
-      make("category", `category:${c.id}`, `/categories/${c.slug}`, c, {
+      make("category", `category:${c.id}`, `/${c.slug}`, c, {
         description: c.description || c.tagline,
       }),
     ),
-    ...clusters.flatMap((c) => [
-      make("cluster", `cluster:${c.id}`, `/clusters/${c.slug}`, c, { description: c.hero_copy }),
-      ...guides
-        .filter((g) => g.cluster_id === c.id)
-        .map((g) => make("guide", `guide:${g.id}`, `/clusters/${c.slug}/${g.slug}`, g)),
-    ]),
+    ...guides
+      .filter((g) => !RETIRED_GUIDES.includes(g.slug))
+      .map((g) => make("guide", `guide:${g.id}`, `/blog/${g.slug}`, g)),
     ...sections
       .filter((s) => s.slot_key === "page")
       .map((s) => {
@@ -203,13 +197,11 @@ export interface PageDraft {
   areas: Record<string, PageSection>;
   /** Categories: ids of the games listed on the page. */
   gameIds: string[];
-  /** Guides: the hub's slug, which is part of the address. */
-  parentSlug: string;
   /** Text saved in the previous admin that the page never showed. */
   unusedText: string;
 }
 
-export function draftPath(d: Pick<PageDraft, "type" | "row" | "parentSlug">): string {
+export function draftPath(d: Pick<PageDraft, "type" | "row">): string {
   switch (d.type) {
     case "home":
       return "/";
@@ -220,13 +212,9 @@ export function draftPath(d: Pick<PageDraft, "type" | "row" | "parentSlug">): st
     case "game":
       return `/games/${d.row.slug}`;
     case "post":
+    case "guide":
       return `/blog/${d.row.slug}`;
     case "category":
-      return `/categories/${d.row.slug}`;
-    case "cluster":
-      return `/clusters/${d.row.slug}`;
-    case "guide":
-      return `/clusters/${d.parentSlug}/${d.row.slug}`;
     case "page":
       return `/${d.row.slug}`;
   }
@@ -249,7 +237,6 @@ export async function loadDraft(
     content: resolvePageContent(key, sections),
     areas: Object.fromEntries(sections.map((s) => [s.slot_key, s])),
     gameIds: [],
-    parentSlug: "",
     unusedText: "",
   };
   if (type === "page") {
@@ -263,17 +250,12 @@ export async function loadDraft(
     );
     draft.gameIds = links.map((l) => l.game_id);
   }
-  if (type === "guide") {
-    const hub = await must<{ slug: string }>(
-      sb.from("clusters").select("slug").eq("id", draft.row.cluster_id).single(),
-    );
-    draft.parentSlug = hub.slug;
+  if (type === "guide")
     draft.row.body_markdown = fixDoubledApostrophes(draft.row.body_markdown ?? "");
-  }
   draft.areas = withDefaultAreas(draft).areas;
   // Until a page is saved here, a "# Heading" in its text is shown as an H2. Open it that way too.
   if (!draft.content.managed) {
-    for (const field of ["body_markdown", "body", "description", "hero_copy"])
+    for (const field of ["body_markdown", "body", "description"])
       if (typeof draft.row[field] === "string") draft.row[field] = demoteH1(draft.row[field]);
     if (draft.areas.longform)
       draft.areas.longform = { ...draft.areas.longform, body: demoteH1(draft.areas.longform.body) };
@@ -385,11 +367,38 @@ const isRemovable = (slot: string) => /^(block|faq|alt):/.test(slot);
 
 const RESERVED = ["admin", "games", "blog", "categories", "clusters", "domain-for-sale", "api"];
 
+/** Game types share the top level with your own pages, and the blog holds posts and guides. */
+async function checkAddress(type: PageType, slug: string, ownKey = "") {
+  const top = type === "page" || type === "category";
+  if (!top && type !== "post" && type !== "guide") return;
+  const path = top ? `/${slug}` : `/blog/${slug}`;
+  if ((top && RESERVED.includes(slug)) || currentPath(path) !== path)
+    throw new Error(`${path} is used by the site itself.`);
+  const keys = async (table: string, prefix: string, slugs: string[]) =>
+    (await must<{ id: string }[]>(sb.from(table).select("id").in("slug", slugs))).map(
+      (r) => `${prefix}:${r.id}`,
+    );
+  const names = Object.keys(RENAMED_CATEGORIES).filter((old) => RENAMED_CATEGORIES[old] === slug);
+  const used = top
+    ? [
+        ...(await keys("categories", "category", [slug, ...names])),
+        ...(
+          await must<{ page_key: string }[]>(
+            sb.from("page_sections").select("page_key").eq("slot_key", "page").eq("subtitle", slug),
+          )
+        ).map((r) => r.page_key),
+      ]
+    : [
+        ...(await keys("blog_posts", "post", [slug])),
+        ...(await keys("cluster_pages", "guide", [slug])),
+      ];
+  if (used.some((key) => key !== ownKey))
+    throw new Error("That web address is already used by another page.");
+}
+
 function checkDraft(d: PageDraft) {
   if ("title" in d.row && !String(d.row.title).trim()) throw new Error("Add a title first.");
   if ("slug" in d.row && !d.row.slug) throw new Error("Add a web address first.");
-  if (d.type === "page" && RESERVED.includes(d.row.slug))
-    throw new Error(`/${d.row.slug} is used by the site itself.`);
   const canonical = d.content.seo.canonical.trim();
   if (canonical && !/^https?:\/\//.test(canonical))
     throw new Error("The canonical address must start with https://");
@@ -400,17 +409,7 @@ export async function saveDraft(d: PageDraft, saved: PageDraft): Promise<void> {
   const oldPath = draftPath(saved);
   const newPath = draftPath(d);
 
-  if (d.type === "page" && newPath !== oldPath) {
-    const clash = await must<{ page_key: string }[]>(
-      sb
-        .from("page_sections")
-        .select("page_key")
-        .eq("slot_key", "page")
-        .eq("subtitle", d.row.slug)
-        .neq("page_key", d.key),
-    );
-    if (clash.length) throw new Error("That web address is already used by another page.");
-  }
+  if (newPath !== oldPath) await checkAddress(d.type, d.row.slug, d.key);
 
   if (hasTable(d.type)) {
     const { id, created_at: _created, updated_at: _updated, ...values } = d.row;
@@ -448,15 +447,8 @@ export async function saveDraft(d: PageDraft, saved: PageDraft): Promise<void> {
 
   if (newPath !== oldPath) {
     // Visitors and Google keep finding a page that was live at its old address.
-    if (saved.row.published) {
-      await moveRedirects(oldPath, newPath);
-      if (d.type === "cluster") {
-        const guides = await must<{ slug: string }[]>(
-          sb.from("cluster_pages").select("slug").eq("cluster_id", d.row.id),
-        );
-        for (const g of guides) await moveRedirects(`${oldPath}/${g.slug}`, `${newPath}/${g.slug}`);
-      }
-    } else
+    if (saved.row.published) await moveRedirects(oldPath, newPath);
+    else
       await must(
         sb.from("page_sections").delete().eq("page_key", "redirects").eq("slot_key", newPath),
       );
@@ -513,21 +505,17 @@ async function moveRedirects(from: string, to: string) {
 
 // ---------- create and delete ----------
 
-export type NewPageType = "post" | "guide" | "cluster" | "category" | "page";
+export type NewPageType = "post" | "category" | "page";
 
 export async function createPage(
   type: NewPageType,
   title: string,
   slug: string,
-  opts: { clusterId?: string; body?: string } = {},
+  opts: { body?: string } = {},
 ): Promise<Pick<PageSummary, "type" | "id" | "key">> {
   const body = opts.body ?? "";
+  await checkAddress(type, slug);
   if (type === "page") {
-    if (RESERVED.includes(slug)) throw new Error(`/${slug} is used by the site itself.`);
-    const clash = await must<unknown[]>(
-      sb.from("page_sections").select("id").eq("slot_key", "page").eq("subtitle", slug),
-    );
-    if (clash.length) throw new Error("That web address is already used by another page.");
     const key = `page:${crypto.randomUUID()}`;
     await must(
       sb
@@ -539,8 +527,6 @@ export async function createPage(
   const base = { title, slug, published: false };
   const values = {
     post: { ...base, body_markdown: body, category: "general", read_time: readTime(body) },
-    guide: { ...base, body_markdown: body, cluster_id: opts.clusterId },
-    cluster: { ...base, hero_copy: body },
     category: { ...base, description: body },
   }[type];
   const row = await must<{ id: string }>(sb.from(TABLE[type]).insert(values).select("id").single());
@@ -548,15 +534,8 @@ export async function createPage(
 }
 
 export async function deletePage(d: PageDraft) {
-  const keys = [d.key];
-  if (d.type === "cluster") {
-    const guides = await must<{ id: string }[]>(
-      sb.from("cluster_pages").select("id").eq("cluster_id", d.row.id),
-    );
-    keys.push(...guides.map((g) => `guide:${g.id}`));
-  }
   if (hasTable(d.type)) await must(sb.from(TABLE[d.type]).delete().eq("id", d.row.id));
-  await must(sb.from("page_sections").delete().in("page_key", keys));
+  await must(sb.from("page_sections").delete().eq("page_key", d.key));
 }
 
 export function slugify(text: string): string {
@@ -628,19 +607,21 @@ export const HOME_AREAS: Area[] = [
       { key: "body", label: "Intro text", kind: "long" },
     ],
   },
-  ...PLAYER_GROUPS.map((group): Area => ({
-    slot: group.slot,
-    name: `Who is playing: ${group.label}`,
-    help: "The games suggested in the top banner. The first one shows first.",
-    fields: [
-      { key: "title", label: "Name on the button", kind: "text", placeholder: group.label },
-      { key: "body", label: "Games, in order", kind: "games" },
-    ],
-  })),
+  ...PLAYER_GROUPS.map(
+    (group): Area => ({
+      slot: group.slot,
+      name: `Who is playing: ${group.label}`,
+      help: "The games suggested in the top banner. The first one shows first.",
+      fields: [
+        { key: "title", label: "Name on the button", kind: "text", placeholder: group.label },
+        { key: "body", label: "Games, in order", kind: "games" },
+      ],
+    }),
+  ),
   {
     slot: "categories",
-    name: "Categories",
-    help: "Every published category. New ones appear here by themselves.",
+    name: "Game types",
+    help: "Every published game type. New ones appear here by themselves.",
     fields: [{ key: "title", label: "Heading", kind: "text", placeholder: "Pick a category" }],
   },
   {
@@ -754,7 +735,7 @@ export const FOOTER_AREAS: Area[] = [
   {
     slot: "links",
     name: "Footer page links",
-    help: "Your own pages in the Read column. One per line: name | address. Guide hubs are added by themselves.",
+    help: "Your own pages in the Ideas and guides column. One per line: name | address.",
     fields: [{ key: "body", label: "Links", kind: "long", placeholder: "About | /about" }],
   },
 ];

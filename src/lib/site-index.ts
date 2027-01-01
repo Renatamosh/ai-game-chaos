@@ -4,10 +4,9 @@
 import {
   fetchBlogPosts,
   fetchCategories,
-  fetchClusterPages,
-  fetchClusters,
   fetchCrawlFlags,
   fetchGames,
+  fetchGuides,
   fetchStandalonePages,
 } from "@/lib/cms";
 import { excludeAdminFromRobots } from "@/lib/admin-access";
@@ -25,15 +24,14 @@ export interface PublicPage {
 export const CRAWL_FILE_CACHE = "public, max-age=300";
 
 export async function listPublicPages(): Promise<PublicPage[]> {
-  const [games, posts, categories, clusters, pages, flags] = await Promise.all([
+  const [games, posts, categories, guides, pages, flags] = await Promise.all([
     fetchGames(),
     fetchBlogPosts(),
     fetchCategories(),
-    fetchClusters(),
+    fetchGuides(),
     fetchStandalonePages(),
     fetchCrawlFlags(),
   ]);
-  const guides = await Promise.all(clusters.map((c) => fetchClusterPages(c.id)));
   const page = (key: string, path: string, changefreq: string, priority: string): PublicPage => ({
     key,
     path,
@@ -47,13 +45,8 @@ export async function listPublicPages(): Promise<PublicPage[]> {
     page("blog-index", "/blog", "weekly", "0.8"),
     ...games.map((g) => page(`game:${g.slug}`, `/games/${g.slug}`, "weekly", "0.9")),
     ...posts.map((p) => page(`post:${p.id}`, `/blog/${p.slug}`, "monthly", "0.7")),
-    ...categories.map((c) => page(`category:${c.id}`, `/categories/${c.slug}`, "monthly", "0.6")),
-    ...clusters.map((c) => page(`cluster:${c.id}`, `/clusters/${c.slug}`, "monthly", "0.6")),
-    ...clusters.flatMap((c, i) =>
-      guides[i]
-        .filter((g) => g.published !== false)
-        .map((g) => page(`guide:${g.id}`, `/clusters/${c.slug}/${g.slug}`, "monthly", "0.5")),
-    ),
+    ...categories.map((c) => page(`category:${c.id}`, `/${c.slug}`, "weekly", "0.9")),
+    ...guides.map((g) => page(`guide:${g.id}`, `/blog/${g.slug}`, "monthly", "0.7")),
     ...pages.map((p) => page(p.page_key, `/${p.slug}`, "monthly", "0.5")),
   ];
 }
@@ -86,7 +79,9 @@ export function robotsTxt(rules: string, blockedPaths: string[]): string {
   const blocked = blockedPaths.flatMap((p) => [`Disallow: ${p}$`, `Disallow: ${p}?`]);
   const lines = excludeAdminFromRobots(rules)
     .split("\n")
-    .filter((line) => !/^\s*Sitemap:\s*(https:\/\/omg-games\.com)?\/sitemap\.(xml|txt)\s*$/i.test(line));
+    .filter(
+      (line) => !/^\s*Sitemap:\s*(https:\/\/omg-games\.com)?\/sitemap\.(xml|txt)\s*$/i.test(line),
+    );
   // Crawlers obey only the group that names them, so every group gets the blocked pages.
   const out = lines.flatMap((line, i) =>
     /^\s*User-agent:/i.test(line) && !/^\s*User-agent:/i.test(lines[i + 1] ?? "")

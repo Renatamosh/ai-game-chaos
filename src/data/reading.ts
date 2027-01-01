@@ -10,5 +10,5 @@ export const CATEGORY_READING: Record<string, string> = {
   "trivia-games": "games-to-play-on-zoom games-to-play-at-work",
   "personality-quizzes": "would-you-rather-questions-for-couples",
   "brain-games": "games-to-play-at-work",
-  "games-for-one": "games-to-play-at-work why-browser-games-are-back",
+  "games-to-play-by-yourself": "games-to-play-at-work why-browser-games-are-back",
 };

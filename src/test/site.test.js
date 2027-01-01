@@ -6,6 +6,9 @@ import { gameLength } from "../lib/site";
 import { readBackup } from "../lib/site-content";
 import { seeded, shuffled } from "../lib/utils";
 import { popupSettings, signupsCsv } from "../lib/newsletter";
+import { currentText } from "../lib/moved-text";
+import { currentPath, OLD_PATHS, RETIRED_PATHS } from "../lib/retired";
+import { TEXT_EDITS } from "../data/moved-texts";
 import content from "../data/site-content.json";
 
 const page = (path, flags = "") => ({
@@ -67,19 +70,49 @@ test("question lists follow the game's questions", () => {
   expect(questionLists("emoji-movie-decoder", []).rounds.length).toBeGreaterThan(9);
 });
 
-test("the new texts only link to pages that exist", () => {
+const livePaths = () => {
   const paths = new Set(["/", "/games", "/blog"]);
   content.games.forEach((g) => paths.add(`/games/${g.slug}`));
-  content.categories.forEach((c) => paths.add(`/categories/${c.slug}`));
+  content.categories.forEach((c) => paths.add(`/${c.slug}`));
   content.posts.forEach((p) => paths.add(`/blog/${p.slug}`));
   content.pages.forEach((p) => paths.add(`/${p.slug}`));
-  content.clusters.forEach((c) => {
-    paths.add(`/clusters/${c.slug}`);
-    c.guides.forEach((g) => paths.add(`/clusters/${c.slug}/${g.slug}`));
-  });
+  content.clusters.forEach((c) => c.guides.forEach((g) => paths.add(`/blog/${g.slug}`)));
+  return paths;
+};
+
+test("the new texts only link to pages that exist", () => {
+  const paths = livePaths();
   const links = [...JSON.stringify(content).matchAll(/\]\((\/[^)#]*)\)/g)].map((m) => m[1]);
   expect(links.length).toBeGreaterThan(50);
   expect(links.filter((l) => !paths.has(l))).toEqual([]);
+});
+
+test("every old address leads to a live page in one step", () => {
+  const paths = livePaths();
+  for (const [old, now] of Object.entries({ ...RETIRED_PATHS, ...OLD_PATHS })) {
+    expect(paths.has(old)).toBe(false);
+    expect([old, now, paths.has(now)]).toEqual([old, now, true]);
+    expect(currentPath(now)).toBe(now);
+  }
+  expect(currentPath("/categories/word-games")).toBe("/word-games");
+  expect(currentPath("/clusters/party-games/new-guide")).toBe("/blog/new-guide");
+});
+
+test("saved texts get the new addresses, and keep what was written since", () => {
+  const row = (updated_at, body) => ({ page_key: "page:home", slot_key: "cms", updated_at, body });
+  const body =
+    "[Party](/categories/party-games), [hub](https://omg-games.com/clusters/browser-games) and [all](/#categories)";
+  const moved =
+    "[Party](/party-games), [hub](https://omg-games.com/blog/why-browser-games-are-back) and [all](/#game-types)";
+  for (const time of ["2027-01-01T21:40:00Z", "2027-03-01T10:00:00Z"])
+    expect(currentText([row(time, body)])[0].body).toBe(moved);
+  const [from, to] = TEXT_EDITS[0];
+  expect(currentText(row("2027-01-01T21:40:00Z", from)).body).toBe(to);
+  expect(currentText(row("2027-03-01T10:00:00Z", from)).body).toBe(from);
+  // Reading a page twice, or saving it again, changes nothing more.
+  for (const [, text] of TEXT_EDITS)
+    expect(currentText(row("2027-01-01T21:40:00Z", text)).body).toBe(text);
+  expect(currentText({ slug: "games-for-one" }).slug).toBe("games-to-play-by-yourself");
 });
 
 test("only a backup of this site can be restored", () => {

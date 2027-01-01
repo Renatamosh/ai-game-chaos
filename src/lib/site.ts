@@ -13,6 +13,15 @@ export function gameLength(time: string): GameLength {
   return /sec/.test(time) || minutes <= 1 ? "Up to 1 min" : "2 to 5 min";
 }
 
+/** In the footer of every page, named after what people search for. */
+export const FOOTER_ARTICLES: [name: string, slug: string][] = [
+  ["Icebreaker questions for work", "icebreaker-questions-for-work"],
+  ["Questions for couples", "would-you-rather-questions-for-couples"],
+  ["Two truths and a lie ideas", "two-truths-and-a-lie-ideas"],
+  ["Best online party games", "best-party-games-online"],
+  ["Games to play at work", "games-to-play-at-work"],
+];
+
 export interface SiteIndex {
   games: Game[];
   categories: Category[];
@@ -22,6 +31,8 @@ export interface SiteIndex {
   players: Record<string, string>;
   /** Alt text of cover images, by page key. */
   alts: Record<string, string>;
+  /** The articles of FOOTER_ARTICLES that are published, by address ending. */
+  reading: string[];
   /** The page at /privacy-policy is published. */
   hasPrivacyPolicy: boolean;
 }
@@ -33,6 +44,7 @@ export function useSite() {
   return {
     games,
     categories,
+    reading: data?.reading ?? [],
     hasPrivacyPolicy: data?.hasPrivacyPolicy ?? false,
     alt: (key: string, fallback: string) => data?.alts[key] || fallback,
     players: (game: Game) => data?.players[`game:${game.slug}`] ?? "",

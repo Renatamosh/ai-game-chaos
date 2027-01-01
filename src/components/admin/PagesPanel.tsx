@@ -24,10 +24,9 @@ import { snippetChecks } from "@/lib/seo-check";
 /** The groups of the list, in the order of the site. */
 const GROUPS = [
   { id: "main", name: "Main pages", types: ["home", "games-index", "blog-index"] },
-  { id: "categories", name: "Categories", types: ["category"] },
+  { id: "categories", name: "Game types", types: ["category"] },
   { id: "games", name: "Games", types: ["game"] },
-  { id: "blog", name: "Blog", types: ["post"] },
-  { id: "guides", name: "Guides", types: ["cluster", "guide"] },
+  { id: "blog", name: "Blog", types: ["post", "guide"] },
   { id: "pages", name: "Other pages", types: ["page"] },
 ] as const;
 type Filter = "all" | (typeof GROUPS)[number]["id"] | "fix" | "draft";
@@ -108,7 +107,7 @@ export function PagesPanel({
       {GROUPS.map((g) => {
         const list = shown
           .filter((p) => (g.types as readonly string[]).includes(p.type))
-          .sort((a, b) => (g.id === "guides" ? 0 : Number(b.published) - Number(a.published)));
+          .sort((a, b) => Number(b.published) - Number(a.published));
         if (!list.length) return null;
         const pictures = g.id === "categories" || g.id === "games";
         return (
@@ -122,10 +121,7 @@ export function PagesPanel({
               }
             >
               {list.map((p) => (
-                <li
-                  key={p.key}
-                  className={`break-inside-avoid ${p.type === "guide" ? "pl-5" : ""}`}
-                >
+                <li key={p.key} className="break-inside-avoid">
                   <PageLine
                     page={p}
                     todo={problems.get(p.key) ?? []}
@@ -156,7 +152,7 @@ export function PagesPanel({
       {shown.length === 0 && (
         <p className="p-8 text-center text-muted-foreground">No pages match.</p>
       )}
-      <NewPage open={adding} onOpenChange={setAdding} pages={pages} onOpen={onOpen} />
+      <NewPage open={adding} onOpenChange={setAdding} onOpen={onOpen} />
     </div>
   );
 }
@@ -197,10 +193,7 @@ function PageLine({
         <strong className="block text-[19px] font-extrabold leading-tight decoration-[3px] underline-offset-4 group-hover:underline">
           {p.name}
         </strong>
-        <span className="block truncate text-muted-foreground">
-          {p.type === "cluster" ? "Guide hub: " : ""}
-          {p.path}
-        </span>
+        <span className="block truncate text-muted-foreground">{p.path}</span>
         {marks.length > 0 && (
           <span className="mt-1 flex flex-wrap gap-1.5">
             {marks.map(([text, color]) => (
@@ -217,44 +210,34 @@ function PageLine({
 
 const NEW_TYPES: { type: NewPageType; name: string; prefix: string }[] = [
   { type: "post", name: "Blog post", prefix: "/blog/" },
-  { type: "guide", name: "Guide", prefix: "/clusters/" },
-  { type: "category", name: "Game category", prefix: "/categories/" },
-  { type: "cluster", name: "Guide hub", prefix: "/clusters/" },
+  { type: "category", name: "Type of game, such as Party Games", prefix: "/" },
   { type: "page", name: "Standalone page, such as About or Contact", prefix: "/" },
 ];
 
 function NewPage({
   open,
   onOpenChange,
-  pages,
   onOpen,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  pages: PageSummary[];
   onOpen: (path: string) => void;
 }) {
   const queryClient = useQueryClient();
-  const hubs = pages.filter((p) => p.type === "cluster");
   const [type, setType] = useState<NewPageType>("post");
-  const [hubId, setHubId] = useState("");
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState<string | null>(null);
   const [file, setFile] = useState<{ name: string; body: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const hub = hubs.find((h) => h.id === hubId) ?? hubs[0];
   const ending = slug ?? slugify(title);
-  const prefix =
-    type === "guide"
-      ? `${hub?.path ?? "/clusters/…"}/`
-      : NEW_TYPES.find((t) => t.type === type)!.prefix;
+  const prefix = NEW_TYPES.find((t) => t.type === type)!.prefix;
 
   async function create() {
     setBusy(true);
     try {
-      await createPage(type, title.trim(), ending, { clusterId: hub?.id, body: file?.body });
+      await createPage(type, title.trim(), ending, { body: file?.body });
       await queryClient.invalidateQueries({ queryKey: ["cms-pages"] });
       toast.success("Created as a draft. Publish it when it's ready.");
       onOpenChange(false);
@@ -291,23 +274,6 @@ function NewPage({
             ))}
           </select>
         </div>
-        {type === "guide" && (
-          <div>
-            <Label htmlFor="new-hub">Guide hub</Label>
-            <select
-              id="new-hub"
-              className={`mt-1.5 w-full ${selectClass}`}
-              value={hub?.id ?? ""}
-              onChange={(e) => setHubId(e.target.value)}
-            >
-              {hubs.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
         <div className="rounded-xl border border-dashed border-border p-4 text-sm">
           <input
             ref={fileRef}
@@ -353,10 +319,7 @@ function NewPage({
           help={`omg-games.com${prefix}${ending}`}
         />
         <div className="flex justify-end">
-          <Button
-            onClick={create}
-            disabled={busy || !title.trim() || !ending || (type === "guide" && !hub)}
-          >
+          <Button onClick={create} disabled={busy || !title.trim() || !ending}>
             {busy ? "Creating…" : "Create draft"}
           </Button>
         </div>

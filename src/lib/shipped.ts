@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import type {
   BlogPost,
   Category,
-  Cluster,
   ClusterPage,
   Game,
   PageSection,
@@ -22,12 +21,10 @@ export interface ShippedSite {
   /** Ids of the games in each category, by category id. */
   members: Record<string, string[]>;
   posts: BlogPost[];
-  clusters: Cluster[];
   guides: ClusterPage[];
   pages: StandalonePage[];
   /** The text of each page that is not saved in the CMS yet, by page key. */
   sections: Record<string, PageSection[]>;
-  redirects: Record<string, string>;
   /** Fills in the site settings that still hold the old texts. */
   settings: (saved: SiteSettings) => SiteSettings;
 }

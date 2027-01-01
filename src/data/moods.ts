@@ -1,6 +1,6 @@
 import { getSection, type PageSection } from "@/lib/cms";
 
-// The three moods at the table on /categories/question-games.
+// The three moods at the table on /question-games.
 export type MoodId = "friends" | "date" | "work";
 
 export interface Mood {
@@ -30,7 +30,7 @@ export const MOODS: Mood[] = [
     title: "Question games to play with friends",
     text: "Party games for adults that need one phone and no setup. Read a question out loud, point at someone and let the table argue.",
     games: "most-likely-to never-have-i-ever truth-or-chaos paranoia-questions",
-    more: { label: "All party games", href: "/categories/party-games" },
+    more: { label: "All party games", href: "/party-games" },
   },
   {
     id: "date",
@@ -45,7 +45,7 @@ export const MOODS: Mood[] = [
     title: "Question games for couples",
     text: "Fun questions for date night, long drives and quiet evenings in. Some are sweet, some start a debate, and all of them beat scrolling.",
     games: "would-you-rather red-flag-green-flag this-or-that vibe-check",
-    more: { label: "All couples games", href: "/categories/couples-games" },
+    more: { label: "All couples games", href: "/couples-games" },
   },
   {
     id: "work",
@@ -60,7 +60,7 @@ export const MOODS: Mood[] = [
     title: "Icebreaker games for work",
     text: "Quick icebreakers for team meetings, video calls and new starters. Each one takes a few minutes, and nobody has to share anything awkward.",
     games: "this-or-that two-truths-and-a-lie most-likely-to hot-take-roulette",
-    more: { label: "All icebreaker games", href: "/categories/icebreaker-games" },
+    more: { label: "All icebreaker games", href: "/icebreaker-games" },
   },
 ];
 

@@ -2,15 +2,7 @@
 // with role='admin' can mutate these tables — these helpers just wrap the
 // supabase calls so the admin UI stays compact.
 import { supabase } from "@/integrations/supabase/client";
-import type {
-  BlogPost,
-  Category,
-  Cluster,
-  ClusterPage,
-  Game,
-  PageSection,
-  SiteSettings,
-} from "@/lib/cms";
+import type { BlogPost, Category, ClusterPage, Game, PageSection, SiteSettings } from "@/lib/cms";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
@@ -25,24 +17,24 @@ export async function upsertBlogPost(row: Partial<BlogPost> & { slug: string }) 
   if (error) throw error;
 }
 
-export async function upsertSection(row: Partial<PageSection> & { page_key: string; slot_key: string }) {
-  const { error } = await sb
-    .from("page_sections")
-    .upsert(row, { onConflict: "page_key,slot_key" });
+export async function upsertSection(
+  row: Partial<PageSection> & { page_key: string; slot_key: string },
+) {
+  const { error } = await sb.from("page_sections").upsert(row, { onConflict: "page_key,slot_key" });
   if (error) throw error;
 }
 
 export async function upsertCategory(row: Partial<Category> & { slug: string }) {
-  const { error } = await sb.from("categories").upsert(row, { onConflict: "slug" });
+  // By id: the row may still hold the address ending from before it was renamed.
+  const { error } = row.id
+    ? await sb.from("categories").update(row).eq("id", row.id)
+    : await sb.from("categories").insert(row);
   if (error) throw error;
 }
 
-export async function upsertCluster(row: Partial<Cluster> & { slug: string }) {
-  const { error } = await sb.from("clusters").upsert(row, { onConflict: "slug" });
-  if (error) throw error;
-}
-
-export async function upsertClusterPage(row: Partial<ClusterPage> & { cluster_id: string; slug: string }) {
+export async function upsertClusterPage(
+  row: Partial<ClusterPage> & { cluster_id: string; slug: string },
+) {
   if (row.id) {
     const { error } = await sb.from("cluster_pages").update(row).eq("id", row.id);
     if (error) throw error;

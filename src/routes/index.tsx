@@ -62,7 +62,7 @@ function Home() {
         />
       }
     >
-      <Section id="categories" title={area("categories")?.title || "Pick a category"}>
+      <Section id="game-types" title={area("categories")?.title || "Pick a category"}>
         <CategoryCards />
       </Section>
       <Section title={area("popular")?.title || "Popular games"}>

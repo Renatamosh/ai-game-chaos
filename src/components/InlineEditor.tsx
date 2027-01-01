@@ -12,9 +12,8 @@ import { toast } from "sonner";
 import {
   fetchBlogPost,
   fetchCategoryBySlug,
-  fetchClusterBySlug,
-  fetchClusterPage,
   fetchGame,
+  fetchGuide,
   fetchSections,
   fetchSiteSettings,
   type PageSection,
@@ -24,7 +23,6 @@ import {
   updateSettings,
   upsertBlogPost,
   upsertCategory,
-  upsertCluster,
   upsertClusterPage,
   upsertGame,
   upsertSection,
@@ -125,8 +123,26 @@ async function buildGroups(pathname: string): Promise<EditGroup[]> {
         save: async (v) => upsertBlogPost({ ...post, ...v, slug: post.slug }),
       });
     }
-  } else if (parts[0] === "categories" && parts[1]) {
-    const cat = await fetchCategoryBySlug(parts[1]);
+    const guide = post ? null : await fetchGuide(parts[1]);
+    if (guide) {
+      const fields: FieldDef[] = [
+        { key: "title", label: "Page title", kind: "text" },
+        { key: "body_markdown", label: "Page text", kind: "long" },
+        { key: "seo_title", label: "Search title", kind: "text" },
+        { key: "seo_description", label: "Search description", kind: "long" },
+      ];
+      groups.push({
+        id: `cpage:${guide.id}`,
+        label: "Article",
+        fields,
+        values: Object.fromEntries(
+          fields.map((f) => [f.key, (guide as unknown as Record<string, string>)[f.key] ?? ""]),
+        ),
+        save: async (v) => upsertClusterPage({ ...guide, ...v }),
+      });
+    }
+  } else if (parts.length === 1) {
+    const cat = await fetchCategoryBySlug(parts[0]);
     if (cat) {
       const fields: FieldDef[] = [
         { key: "title", label: "Category title", kind: "text" },
@@ -144,46 +160,6 @@ async function buildGroups(pathname: string): Promise<EditGroup[]> {
         ),
         save: async (v) => upsertCategory({ ...cat, ...v, slug: cat.slug }),
       });
-    }
-  } else if (parts[0] === "clusters" && parts[1]) {
-    const cluster = await fetchClusterBySlug(parts[1]);
-    if (cluster) {
-      const fields: FieldDef[] = [
-        { key: "title", label: "Hub title", kind: "text" },
-        { key: "hero_copy", label: "Hub intro", kind: "long" },
-        { key: "seo_title", label: "Search title", kind: "text" },
-        { key: "seo_description", label: "Search description", kind: "long" },
-      ];
-      groups.push({
-        id: `cluster:${cluster.slug}`,
-        label: "Hub page",
-        fields,
-        values: Object.fromEntries(
-          fields.map((f) => [f.key, (cluster as unknown as Record<string, string>)[f.key] ?? ""]),
-        ),
-        save: async (v) => upsertCluster({ ...cluster, ...v, slug: cluster.slug }),
-      });
-      if (parts[2]) {
-        const page = await fetchClusterPage(cluster.id, parts[2]);
-        if (page) {
-          const fields2: FieldDef[] = [
-            { key: "title", label: "Page title", kind: "text" },
-            { key: "body_markdown", label: "Page text", kind: "long" },
-            { key: "seo_title", label: "Search title", kind: "text" },
-            { key: "seo_description", label: "Search description", kind: "long" },
-          ];
-          groups.push({
-            id: `cpage:${page.id}`,
-            label: "Article",
-            fields: fields2,
-            values: Object.fromEntries(
-              fields2.map((f) => [f.key, (page as unknown as Record<string, string>)[f.key] ?? ""]),
-            ),
-            save: async (v) =>
-              upsertClusterPage({ ...page, ...v, cluster_id: page.cluster_id, slug: page.slug }),
-          });
-        }
-      }
     }
   }
 

@@ -178,13 +178,12 @@ export function PageEditor({
   const description =
     writtenDescription ||
     row.description ||
-    row.hero_copy ||
     row.tagline ||
     (type === "home" ? heroArea?.body : content.lead) ||
     "";
   const text = [
     ...(type === "home" ? [heroArea?.body] : []),
-    type === "game" ? content.lead : (row.description ?? row.hero_copy),
+    type === "game" ? content.lead : row.description,
     row.body_markdown ?? row.body,
     ...(type === "category"
       ? topAreas.flatMap(({ slot }) => [draft.areas[slot]?.title, draft.areas[slot]?.body])
@@ -428,7 +427,7 @@ export function PageEditor({
               )}
 
               {type === "guide" && (
-                <Card title="Guide">
+                <Card title="Article">
                   <TextField
                     label="Title (H1)"
                     value={row.title}
@@ -486,7 +485,7 @@ export function PageEditor({
                     label="Tagline"
                     value={row.tagline}
                     onChange={(v) => setRow({ tagline: v })}
-                    help="Shown on the category's card."
+                    help="Shown on the game type's card."
                   />
                   <TextEditor
                     label="Intro text"
@@ -505,25 +504,6 @@ export function PageEditor({
               )}
               {type === "category" && (
                 <CategoryGames ids={draft.gameIds} onChange={(gameIds) => setDraft({ gameIds })} />
-              )}
-
-              {type === "cluster" && (
-                <Card
-                  title="Top of the page"
-                  help="The guides in this hub are listed below this text automatically."
-                >
-                  <TextField
-                    label="Title (H1)"
-                    value={row.title}
-                    onChange={(v) => setRow({ title: v })}
-                  />
-                  <TextEditor
-                    label="Intro text"
-                    rows={6}
-                    value={row.hero_copy}
-                    onChange={(v) => setRow({ hero_copy: v })}
-                  />
-                </Card>
               )}
 
               {draft.unusedText && (
@@ -678,7 +658,7 @@ export function PageEditor({
               {type === "game" && (
                 <Card
                   title="Poster"
-                  help="How the game looks on the homepage, in categories and in lists. Every game has its own drawn poster; a cover image replaces it."
+                  help="How the game looks on the homepage, with its game types and in lists. Every game has its own drawn poster; a cover image replaces it."
                 >
                   <div className="grid gap-4 sm:grid-cols-2">
                     <TextField
@@ -944,11 +924,7 @@ export function PageEditor({
               {deletable && (
                 <Card
                   title="Delete"
-                  help={
-                    type === "cluster"
-                      ? "Also deletes every guide in this hub. This can't be undone."
-                      : "This can't be undone. To take the page offline and keep the text, unpublish it instead."
-                  }
+                  help="This can't be undone. To take the page offline and keep the text, unpublish it instead."
                 >
                   <Button
                     variant="destructive"
