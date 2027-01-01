@@ -17,6 +17,7 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDottxtRouteImport } from './routes/sitemap[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ApiContactRouteImport } from './routes/api/contact'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
@@ -76,6 +77,11 @@ const SitemapDottxtRoute = SitemapDottxtRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiContactRoute = ApiContactRouteImport.update({
+  id: '/api/contact',
+  path: '/api/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/contact': typeof ApiContactRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/contact': typeof ApiContactRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -249,6 +257,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/contact': typeof ApiContactRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -281,6 +290,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/contact'
     | '/blog/$slug'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -311,6 +321,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/contact'
     | '/blog/$slug'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -341,6 +352,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/contact'
     | '/blog/$slug'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -372,6 +384,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDottxtRoute: typeof SitemapDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiContactRoute: typeof ApiContactRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
   GamesEmojiMovieDecoderRoute: typeof GamesEmojiMovieDecoderRoute
@@ -450,6 +463,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/contact': {
+      id: '/api/contact'
+      path: '/api/contact'
+      fullPath: '/api/contact'
+      preLoaderRoute: typeof ApiContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -604,6 +624,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDottxtRoute: SitemapDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiContactRoute: ApiContactRoute,
   BlogSlugRoute: BlogSlugRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,
   GamesEmojiMovieDecoderRoute: GamesEmojiMovieDecoderRoute,
