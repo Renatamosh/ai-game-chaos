@@ -48,7 +48,7 @@ export const GAMES: GameMeta[] = [
     title: "Red Flag or Green Flag",
     tagline: "Swipe-judge dating, friendship & roommate chaos.",
     description:
-      "We show you a behaviour. You decide: red flag or green flag. See how your radar compares to everyone else.",
+      "We show you a behaviour. You decide: red flag or green flag. See whether your radar matches our verdict.",
     category: "Party",
     time: "2 min",
     emoji: "🚩",

@@ -67,7 +67,7 @@ function Page() {
               <div
                 className={`mt-6 rounded-xl p-4 text-center font-bold ${last.correct ? "bg-acid text-acid-foreground" : "bg-destructive text-destructive-foreground"}`}
               >
-                {last.correct ? "Matches the crowd ✓" : "Crowd disagrees ✗"} — most say {last.meant}
+                {last.correct ? "We agree ✓" : "We disagree ✗"} — our verdict: {last.meant}
               </div>
             ) : (
               <div className="mt-6 grid grid-cols-2 gap-3">

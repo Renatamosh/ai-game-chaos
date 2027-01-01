@@ -209,7 +209,7 @@ More prompt games: [Never Have I Ever](/games/never-have-i-ever) and [Truth or C
   "game:red-flag-green-flag": {
     label: "Party · swipe judge",
     h1: "Red Flag *or* Green Flag",
-    lead: "10 behaviours. You decide: deal-breaker or keeper. See how your radar matches the crowd.",
+    lead: "10 behaviours. You decide: deal-breaker or keeper. See whether your radar matches our verdict.",
     blocks: [
       {
         title: "A red-flag green-flag game that's actually fun",
