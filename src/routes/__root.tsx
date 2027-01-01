@@ -17,7 +17,7 @@ import { NotFoundPage } from "@/components/site/blocks";
 import { fetchClusters, fetchSections, fetchSiteIndex, fetchSiteSettings } from "@/lib/cms";
 
 function NotFoundComponent() {
-  return <PageShell head={<NotFoundPage title="This cup is empty." />} />;
+  return <PageShell head={<NotFoundPage title="We can’t find that page" />} />;
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -76,8 +76,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "author", content: "OMG Games" },
       { name: "google-site-verification", content: "Q-26Sg_faQSGQpBV3Xo1M9hE9b4XlVGrG5Rby7Ypyd4" },
+      { name: "msvalidate.01", content: "3F176DA9A2B0962E3A1F9C1694171755" },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
-      { name: "theme-color", content: "#fff4e6" },
+      { name: "theme-color", content: "#ffffff" },
       { property: "og:site_name", content: "OMG Games" },
       { property: "og:locale", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -92,7 +93,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bowlby+One&family=Gabarito:wght@400;500;600;700;800;900&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico" },
       { rel: "sitemap", type: "application/xml", href: "/sitemap.xml" },

@@ -1,74 +1,16 @@
-// What every page needs to know about the rest of the site: games, categories and
-// how they look. Loaded once by the root route, so cards and menus follow the CMS.
+// What every page needs to know about the rest of the site: games and categories.
+// Loaded once by the root route, so cards and menus follow the CMS.
 import { getRouteApi } from "@tanstack/react-router";
 import type { Category, Game } from "@/lib/cms";
 
-export const CHARACTERS = ["cookie", "dice", "teapot", "card", "cup", "mug"] as const;
-export type CharacterName = (typeof CHARACTERS)[number];
-export const COLORS = ["yellow", "salmon", "mint", "lilac", "blue"] as const;
-export type Color = (typeof COLORS)[number];
-
-/** The picture on a game or category card: a character, the text it holds, and a colour. */
-export interface Look {
-  character: CharacterName;
-  text: string;
-  color: Color;
-}
-
-const look = (character: CharacterName, text: string, color: Color): Look => ({
-  character,
-  text,
-  color,
-});
-const LOOKS: Record<string, Look> = {
-  "game:would-you-rather": look("card", "A/B", "yellow"),
-  "game:daily-challenge": look("cup", "", "mint"),
-  "game:truth-or-chaos": look("dice", "", "salmon"),
-  "game:red-flag-green-flag": look("card", "⚑", "salmon"),
-  "game:hot-take-roulette": look("mug", "", "yellow"),
-  "game:emoji-movie-decoder": look("card", "▶", "blue"),
-  "game:vibe-check": look("cookie", "", "lilac"),
-  "game:this-or-that": look("dice", "", "mint"),
-  "game:never-have-i-ever": look("cookie", "", "salmon"),
-  "game:two-truths-and-a-lie": look("card", "?", "blue"),
-  "game:guess-the-decade": look("card", "?", "yellow"),
-  "game:paranoia-questions": look("cup", "", "lilac"),
-  "game:kiss-marry-kill": look("card", "3", "salmon"),
-  "game:finish-the-lyric": look("card", "♪", "mint"),
-  "game:most-likely-to": look("teapot", "", "blue"),
-  "game:memory-match": look("card", "★", "blue"),
-  "game:word-scramble": look("card", "Aa", "yellow"),
-};
-
-type LookRow = { title: string; subtitle: string; cta_label: string };
-
-/** The saved picture, or the one that comes with the design. */
-export function resolveLook(key: string, saved?: LookRow): Look {
-  const base = LOOKS[key] ?? {
-    character: CHARACTERS[hash(key) % CHARACTERS.length],
-    text: "",
-    color: COLORS[hash(key) % COLORS.length],
-  };
-  if (!saved) return base;
-  return {
-    character: CHARACTERS.find((c) => c === saved.title) ?? base.character,
-    text: saved.subtitle,
-    color: COLORS.find((c) => c === saved.cta_label) ?? base.color,
-  };
-}
-
-function hash(text: string): number {
-  return [...text].reduce((total, letter) => (total * 31 + letter.charCodeAt(0)) >>> 0, 7);
-}
-
-export type CupSize = "Espresso" | "Cappuccino" | "Long brunch";
-export const CUP_SIZES: CupSize[] = ["Espresso", "Cappuccino", "Long brunch"];
+export type GameLength = "Up to 1 min" | "2 to 5 min" | "10 min or more";
+export const GAME_LENGTHS: GameLength[] = ["Up to 1 min", "2 to 5 min", "10 min or more"];
 
 /** Sorts a game by its time to play ("30 sec", "2 min", "10 min+"). */
-export function cupSize(time: string): CupSize {
+export function gameLength(time: string): GameLength {
   const minutes = Math.max(0, ...(time.match(/\d+/g) ?? []).map(Number));
-  if (time.includes("+") || (!/sec/.test(time) && minutes >= 10)) return "Long brunch";
-  return /sec/.test(time) || minutes <= 1 ? "Espresso" : "Cappuccino";
+  if (!/sec/.test(time) && minutes >= 10) return "10 min or more";
+  return /sec/.test(time) || minutes <= 1 ? "Up to 1 min" : "2 to 5 min";
 }
 
 export interface SiteIndex {
@@ -76,7 +18,6 @@ export interface SiteIndex {
   categories: Category[];
   /** Ids of the games in each category, by category id. */
   members: Record<string, string[]>;
-  looks: Record<string, LookRow>;
   /** Number of players ("2+ players"), by page key of the game. */
   players: Record<string, string>;
   /** Alt text of cover images, by page key. */
@@ -93,7 +34,6 @@ export function useSite() {
     games,
     categories,
     hasPrivacyPolicy: data?.hasPrivacyPolicy ?? false,
-    look: (key: string) => resolveLook(key, data?.looks[key]),
     alt: (key: string, fallback: string) => data?.alts[key] || fallback,
     players: (game: Game) => data?.players[`game:${game.slug}`] ?? "",
     gamesIn: (category: Category) => {

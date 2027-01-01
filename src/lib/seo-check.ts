@@ -27,8 +27,20 @@ const normal = (s: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+const SMALL = new Set(
+  "a an and are at by for from how in is it of on or re s the to when with you your".split(" "),
+);
+const words = (s: string) =>
+  normal(s)
+    .split(" ")
+    .filter((w) => w && !SMALL.has(w))
+    .map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
+/** True when one sentence holds every word of the phrase. Search engines read close variants alike. */
 const mentions = (text: string, keyword: string) =>
-  ` ${normal(text)} `.includes(` ${normal(keyword)} `);
+  text.split(/[.!?\n]+\s/).some((sentence) => {
+    const found = new Set(words(sentence));
+    return words(keyword).every((w) => found.has(w));
+  });
 
 function length(name: string, value: string, [min, max]: readonly [number, number]): SeoCheck {
   const n = value.length;
@@ -83,11 +95,11 @@ export function seoChecks(input: SeoInput): SeoCheck[] {
       });
     }
 
-  const words = plainText(input.text).split(" ").filter(Boolean).length;
+  const count = plainText(input.text).split(" ").filter(Boolean).length;
   checks.push({
-    ok: words >= 300,
+    ok: count >= 300,
     text:
-      words >= 300 ? `${words} words of text` : `Only ${words} words of text, aim for 300 or more`,
+      count >= 300 ? `${count} words of text` : `Only ${count} words of text, aim for 300 or more`,
   });
 
   const html = renderMarkdown(input.text, true);

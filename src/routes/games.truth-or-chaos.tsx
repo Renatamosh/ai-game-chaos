@@ -48,13 +48,15 @@ function TOC() {
         ))}
       </div>
       <div className="mt-5 first:mt-0">
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-glow">
+        <div>
           {pick ? (
             <>
               <div className="text-xs font-bold uppercase tracking-wider text-primary">
                 {pick.kind}
               </div>
-              <p className="mt-3 text-2xl font-bold leading-snug">{pick.text}</p>
+              <p className="mt-3 text-[1.75rem] font-extrabold leading-tight text-balance sm:text-4xl">
+                {pick.text}
+              </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   onClick={() => roll("truth")}
@@ -64,7 +66,7 @@ function TOC() {
                 </button>
                 <button
                   onClick={() => roll("dare")}
-                  className="rounded-xl bg-gradient-chaos px-5 py-2.5 font-bold text-primary-foreground shadow-glow"
+                  className="rounded-xl bg-plum px-5 py-2.5 font-bold text-primary-foreground"
                 >
                   New dare
                 </button>
@@ -82,13 +84,13 @@ function TOC() {
               <div className="mt-6 flex justify-center gap-3">
                 <button
                   onClick={() => roll("truth")}
-                  className="rounded-xl bg-electric px-6 py-3 font-bold text-electric-foreground"
+                  className="rounded-xl bg-electric px-9 py-4 text-xl font-bold text-electric-foreground"
                 >
                   Truth
                 </button>
                 <button
                   onClick={() => roll("dare")}
-                  className="rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+                  className="rounded-xl bg-plum px-9 py-4 text-xl font-bold text-primary-foreground"
                 >
                   Dare
                 </button>

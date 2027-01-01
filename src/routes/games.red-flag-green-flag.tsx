@@ -57,11 +57,13 @@ function Page() {
     <GameLayout slug="red-flag-green-flag" data={data}>
       <div className="mt-5 first:mt-0">
         {!done && card ? (
-          <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
+          <div>
             <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {card.category} · {i + 1} / {deck.length}
             </div>
-            <p className="mt-4 text-2xl font-bold leading-snug">"{card.text}"</p>
+            <p className="mt-4 text-[1.75rem] font-extrabold leading-tight text-balance sm:text-4xl">
+              "{card.text}"
+            </p>
 
             {last ? (
               <div
@@ -75,21 +77,21 @@ function Page() {
                   onClick={() => judge(false)}
                   className="rounded-xl bg-destructive px-6 py-4 text-lg font-extrabold text-destructive-foreground"
                 >
-                  🚩 Red
+                  Red
                 </button>
                 <button
                   onClick={() => judge(true)}
-                  className="rounded-xl bg-acid px-6 py-4 text-lg font-extrabold text-acid-foreground shadow-acid"
+                  className="rounded-xl bg-play-green px-6 py-4 text-lg font-extrabold text-white"
                 >
-                  🟢 Green
+                  Green
                 </button>
               </div>
             )}
           </div>
         ) : (
-          <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-glow">
+          <div className="text-center">
             <p className="text-sm uppercase tracking-wider text-muted-foreground">Final score</p>
-            <p className="mt-2 text-6xl font-extrabold text-gradient-chaos">
+            <p className="mt-2 text-6xl font-extrabold text-plum">
               {score} / {deck.length}
             </p>
             <p className="mt-3 text-muted-foreground">
@@ -101,7 +103,7 @@ function Page() {
             </p>
             <button
               onClick={reset}
-              className="mt-6 rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+              className="mt-6 rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
             >
               Play again
             </button>

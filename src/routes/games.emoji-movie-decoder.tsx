@@ -72,7 +72,7 @@ function Page() {
     <GameLayout slug="emoji-movie-decoder" data={data}>
       <div className="mt-5 first:mt-0">
         {!done && card ? (
-          <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-glow">
+          <div className="text-center">
             <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Round {i + 1} / {deck.length} · Score {score}
             </div>
@@ -100,9 +100,9 @@ function Page() {
             </div>
           </div>
         ) : (
-          <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-glow">
+          <div className="text-center">
             <p className="text-sm uppercase tracking-wider text-muted-foreground">Final score</p>
-            <p className="mt-2 text-6xl font-extrabold text-gradient-chaos">
+            <p className="mt-2 text-6xl font-extrabold text-plum">
               {score} / {deck.length}
             </p>
             <p className="mt-3 text-muted-foreground">Best ever on this device: {best}</p>
@@ -112,7 +112,7 @@ function Page() {
                 setScore(0);
                 setGame(game + 1);
               }}
-              className="mt-6 rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+              className="mt-6 rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
             >
               Play again
             </button>

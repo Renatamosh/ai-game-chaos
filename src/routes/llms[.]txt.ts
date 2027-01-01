@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { fetchGames, fetchBlogPosts, fetchSiteSettings } from "@/lib/cms";
+import { fetchGames, fetchBlogPosts, fetchCategories, fetchSiteSettings } from "@/lib/cms";
 
 const BASE_URL = "https://omg-games.com";
 
@@ -10,8 +10,9 @@ export const Route = createFileRoute("/llms.txt")({
   server: {
     handlers: {
       GET: async () => {
-        const [games, posts, settings] = await Promise.all([
+        const [games, categories, posts, settings] = await Promise.all([
           fetchGames(),
+          fetchCategories(),
           fetchBlogPosts(),
           fetchSiteSettings(),
         ]);
@@ -19,11 +20,15 @@ export const Route = createFileRoute("/llms.txt")({
         const lines: string[] = [
           `# ${settings.site_name || "OMG Games"}`,
           "",
-          `> ${settings.default_description || "Free, instant, browser games — party games, would you rather, brain teasers, and daily challenges. No installs, no signup, just play in your browser."}`,
+          `> ${settings.default_description || "Free, instant browser games: party games, would you rather, brain teasers, and daily challenges. No installs, no signup, just play in your browser."}`,
           "",
           "## About",
           "",
-          "OMG Games is a collection of free online browser games designed for quick, social, and viral play. All games run instantly in the browser with no downloads.",
+          "OMG Games is a collection of free online browser games for playing alone, as a couple, with friends or with a team. All games run instantly in the browser with no downloads.",
+          "",
+          "## Categories",
+          "",
+          ...categories.map((c) => `- [${c.title}](${BASE_URL}/categories/${c.slug}): ${c.tagline}`),
           "",
           "## Games",
           "",

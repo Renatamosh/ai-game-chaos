@@ -42,22 +42,14 @@ function Page() {
       <p className="text-sm font-semibold">Picks made: {rounds}</p>
       <div className="mt-5 first:mt-0">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Choice
-            label={q.a}
-            picked={picked === "a"}
-            onClick={() => pick("a")}
-          />
-          <Choice
-            label={q.b}
-            picked={picked === "b"}
-            onClick={() => pick("b")}
-          />
+          <Choice label={q.a} picked={picked === "a"} onClick={() => pick("a")} />
+          <Choice label={q.b} picked={picked === "b"} onClick={() => pick("b")} />
         </div>
 
         {picked && (
           <button
             onClick={next}
-            className="mt-6 w-full rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+            className="mt-6 w-full rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
           >
             Next round →
           </button>
@@ -77,15 +69,9 @@ function Choice({
   onClick: () => void;
 }) {
   return (
-    <button
-      onClick={onClick}
-      aria-pressed={picked}
-      className={`rounded-3xl border-2 p-6 text-left transition ${
-        picked ? "border-primary bg-primary/10 shadow-glow" : "border-border bg-card hover:border-primary/50"
-      }`}
-    >
-      <p className="text-xl font-bold leading-snug">{label}</p>
-      {picked && <p className="mt-3 text-sm font-semibold text-muted-foreground">Your pick</p>}
+    <button onClick={onClick} aria-pressed={picked} className="choice odd:choice-a even:choice-b">
+      <p className="text-[1.6em] font-black leading-tight">{label}</p>
+      {picked && <p className="mt-3 text-sm font-bold">Your pick</p>}
     </button>
   );
 }

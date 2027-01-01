@@ -66,7 +66,7 @@ function WYR() {
           <p className="text-center text-muted-foreground">No dilemmas in this category yet.</p>
         )}
         {d && (
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-glow">
+          <div>
             <div className="grid gap-4 sm:grid-cols-2">
               {(["a", "b"] as const).map((side) => {
                 const text = side === "a" ? d.a : d.b;
@@ -75,16 +75,12 @@ function WYR() {
                     key={side}
                     aria-pressed={picked === side}
                     onClick={() => setPicked(side)}
-                    className={`rounded-2xl border-2 p-6 text-left transition ${
-                      picked === side
-                        ? "border-primary bg-primary/10"
-                        : "border-border bg-secondary hover:border-primary hover:-translate-y-0.5"
-                    }`}
+                    className={`choice ${side === "a" ? "choice-a" : "choice-b"}`}
                   >
-                    <div className="text-xs font-bold uppercase text-muted-foreground">
+                    <div className="text-base font-bold">
                       {picked === side ? "Your pick" : `Option ${side.toUpperCase()}`}
                     </div>
-                    <div className="mt-2 text-xl font-bold">{text}</div>
+                    <div className="mt-2 text-[1.6em] font-black leading-tight">{text}</div>
                   </button>
                 );
               })}
@@ -100,7 +96,7 @@ function WYR() {
               </span>
               <button
                 onClick={next}
-                className="rounded-xl bg-gradient-chaos px-5 py-2.5 font-bold text-primary-foreground shadow-glow"
+                className="rounded-xl bg-plum px-5 py-2.5 font-bold text-primary-foreground"
               >
                 Next dilemma →
               </button>

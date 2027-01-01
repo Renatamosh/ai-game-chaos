@@ -46,7 +46,7 @@ export const Route = createFileRoute("/$")({
       schema: [{ "@type": "WebPage", name, url }, crumbSchema(crumbs(page))],
     });
   },
-  notFoundComponent: () => <PageShell head={<NotFoundPage title="This cup is empty." />} />,
+  notFoundComponent: () => <PageShell head={<NotFoundPage title="We can’t find that page" />} />,
   component: StandalonePageView,
 });
 

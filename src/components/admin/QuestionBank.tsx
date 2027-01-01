@@ -228,7 +228,7 @@ export function QuestionBank({
       </ul>
 
       <Dialog open={importing} onOpenChange={setImporting}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="cms max-w-2xl">
           <DialogHeader>
             <DialogTitle>Upload many: {bank.label.toLowerCase()}</DialogTitle>
             <DialogDescription>

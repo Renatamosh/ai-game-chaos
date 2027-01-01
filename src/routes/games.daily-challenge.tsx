@@ -131,7 +131,7 @@ function Daily() {
   function share() {
     const text = `OMG Daily Challenge — avg ${avg}ms · streak ${streak} 🔥\nhttps://omg-games.com/games/daily-challenge`;
     if (navigator.share) navigator.share({ text }).catch(() => {});
-    else navigator.clipboard?.writeText(text);
+    else navigator.clipboard?.writeText(text).catch(() => {});
   }
 
   return (
@@ -163,7 +163,7 @@ function Daily() {
           <div className="mt-4 flex flex-wrap gap-3">
             <button
               onClick={onClick}
-              className="rounded-xl bg-gradient-chaos px-5 py-2.5 font-bold text-primary-foreground shadow-glow"
+              className="rounded-xl bg-plum px-5 py-2.5 font-bold text-primary-foreground"
             >
               Play again
             </button>

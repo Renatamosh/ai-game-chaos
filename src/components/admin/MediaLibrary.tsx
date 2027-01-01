@@ -117,6 +117,7 @@ export function MediaLibraryPanel() {
 
   return (
     <div className="space-y-4">
+      <h1 className="title-2">Images and sound</h1>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4">
         <div className="flex gap-2">
           {(["all", "image", "audio"] as const).map((k) => (
@@ -265,7 +266,7 @@ function CropDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="cms max-w-3xl">
         <DialogHeader>
           <DialogTitle>Crop image</DialogTitle>
         </DialogHeader>
@@ -419,7 +420,7 @@ export function MediaPicker({
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="cms max-w-4xl">
           <DialogHeader>
             <DialogTitle>Pick or upload {kind === "image" ? "an image" : "audio"}</DialogTitle>
           </DialogHeader>

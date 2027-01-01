@@ -1,13 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { Markdown, PageBody } from "@/components/PageContent";
-import { CategoryCards, GameGrid, NotFoundPage, PageHead, Section } from "@/components/site/blocks";
+import {
+  Crumbs,
+  GameGrid,
+  GameRow,
+  MoreCategories,
+  NotFoundPage,
+  PageHead,
+  Section,
+} from "@/components/site/blocks";
+import { QuestionTable } from "@/components/site/QuestionTable";
+import { savedMoods, type Mood, type MoodId } from "@/data/moods";
+import { CATEGORY_READING } from "@/data/reading";
 import {
   fetchCategoryBySlug,
   fetchGamesForCategory,
+  fetchPostLinks,
   fetchSections,
+  getSection,
   type Category,
+  type Game,
 } from "@/lib/cms";
+import { pickGames } from "@/lib/game-collections";
 import { missingPage } from "@/lib/missing-page";
 import {
   crumbSchema,
@@ -15,6 +31,7 @@ import {
   gameListSchema,
   gamesLabel,
   pageHead,
+  plainHeading,
   plainText,
   resolvePageContent,
   SITE_URL,
@@ -23,7 +40,6 @@ import { useSite } from "@/lib/site";
 
 const crumbs = (c: Pick<Category, "title" | "slug">) => [
   { name: "Home", path: "/" },
-  { name: "All games", path: "/games" },
   { name: c.title, path: `/categories/${c.slug}` },
 ];
 
@@ -36,8 +52,13 @@ export const Route = createFileRoute("/categories/$slug")({
       fetchGamesForCategory(cat.id),
       fetchSections(key),
     ]);
+    const posts = await fetchPostLinks(
+      getSection(sections, "read")?.body ?? CATEGORY_READING[params.slug] ?? "",
+    );
     return {
       cat,
+      posts,
+      moods: params.slug === "question-games" ? savedMoods(sections) : [],
       games: games.filter((g) => g.published).sort((a, b) => a.sort_order - b.sort_order),
       page: resolvePageContent(key, sections),
     };
@@ -69,33 +90,40 @@ export const Route = createFileRoute("/categories/$slug")({
 });
 
 function CategoryPage() {
-  const { cat, games, page } = Route.useLoaderData();
-  const { look, players } = useSite();
+  const { cat, games, page, posts, moods } = Route.useLoaderData();
+  const { players } = useSite();
   const label = gamesLabel(cat.title);
+  const table = cat.slug === "question-games";
   return (
     <PageShell
       head={
-        <PageHead
-          crumbs={crumbs(cat)}
-          pill={page.label || `${games.length} free games · no sign-up`}
-          title={page.h1 || cat.title}
-          look={look(`category:${cat.id}`)}
-        >
-          {cat.description ? (
-            <Markdown text={cat.description} className="mt-4 max-w-2xl" allowH1={page.managed} />
-          ) : (
-            <p className="mt-4 text-lg text-muted-foreground">{cat.tagline}</p>
-          )}
-        </PageHead>
+        !table && (
+          <PageHead
+            crumbs={crumbs(cat)}
+            pill={page.label}
+            title={page.h1 || cat.title}
+            category={cat.slug}
+          >
+            <Markdown
+              text={cat.description || cat.tagline}
+              className="mt-4 max-w-xl text-xl"
+              allowH1={page.managed}
+            />
+          </PageHead>
+        )
       }
     >
-      <Section kicker="On the menu" title={`All ${label.toLowerCase()}`}>
-        <GameGrid games={games} />
-        {games.length === 0 && (
-          <p className="text-muted-foreground">No games in this category yet.</p>
-        )}
-      </Section>
-      <PageBody content={page} name={label}>
+      {table ? (
+        <QuestionGames cat={cat} moods={moods} games={games} title={page.h1 || cat.title} />
+      ) : (
+        <Section>
+          <GameGrid games={games} />
+          {games.length === 0 && (
+            <p className="text-muted-foreground">No games in this category yet.</p>
+          )}
+        </Section>
+      )}
+      <PageBody content={page} links={posts}>
         {games.length > 1 && (
           <section className="cms-content">
             <h2>Which one should you play?</h2>
@@ -127,9 +155,57 @@ function CategoryPage() {
           </section>
         )}
       </PageBody>
-      <Section title="More moods to try">
-        <CategoryCards skip={cat.slug} />
-      </Section>
+      <MoreCategories skip={cat.slug} />
     </PageShell>
+  );
+}
+
+/** The question games page opens with the table, and its mood chooses the games below. */
+function QuestionGames({
+  cat,
+  moods,
+  games,
+  title,
+}: {
+  cat: Category;
+  moods: Mood[];
+  games: Game[];
+  title: string;
+}) {
+  const site = useSite();
+  const [mood, setMood] = useState<MoodId>("friends");
+  return (
+    <>
+      <QuestionTable
+        crumbs={<Crumbs items={crumbs(cat)} />}
+        title={plainHeading(title)}
+        lead={plainText(cat.description || cat.tagline)}
+        moods={moods}
+        mood={mood}
+        onMood={setMood}
+      />
+      {/* All three are in the page, so search engines read every mood. */}
+      {moods.map((m) => (
+        <div key={m.id} hidden={m.id !== mood}>
+          <Section>
+            <div className="mb-7 grid items-end gap-x-16 gap-y-3 md:grid-cols-2">
+              <h2 className="title-2">{m.title}</h2>
+              <p className="text-lg sm:text-xl">{m.text}</p>
+            </div>
+            <GameGrid games={pickGames(site.games, m.games)} />
+            <a href={m.more.href} className="big-link mt-6">
+              {m.more.label}
+            </a>
+          </Section>
+        </div>
+      ))}
+      <Section title="All question games">
+        <div className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          {games.map((g) => (
+            <GameRow key={g.slug} game={g} />
+          ))}
+        </div>
+      </Section>
+    </>
   );
 }

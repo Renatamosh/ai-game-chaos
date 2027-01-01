@@ -1,5 +1,5 @@
 // The one-click installer for the new design's texts, and the backup of everything in the CMS.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, report } from "@/components/admin/fields";
@@ -17,28 +17,35 @@ async function downloadBackup() {
   );
 }
 
-export function InstallCard() {
+/** Until the new texts are in the CMS, this stands in front of the page list. */
+export function FirstTime({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const { data: installed } = useQuery({
+  const { data: installed, error } = useQuery({
     queryKey: ["site-content"],
     queryFn: async () => (await lib()).siteContentInstalled(),
   });
   const [progress, setProgress] = useState("");
-  if (installed !== false) return null;
+  if (error) return <p className="p-8 text-destructive">{error.message}</p>;
+  if (installed === undefined) return <p className="p-8 text-muted-foreground">Loading…</p>;
+  if (installed) return children;
   return (
-    <Card
-      title="Add the texts of the new design"
-      help="Fills all pages with the approved texts, FAQs and SEO data, adds the new games and pages, and redirects the old category addresses. Pages you already saved here stay as they are."
-    >
-      <p className="text-sm">
-        A backup file of the current site downloads first. With it you can put everything back under
-        Site settings → Backup.
+    <section className="rounded-[26px] bg-[#ffe08a] p-6 sm:p-10">
+      <h1 className="title-2 max-w-2xl">One step before you can edit the new site</h1>
+      <p className="mt-4 max-w-2xl text-lg">
+        The new design already shows its new texts to visitors. This button puts them in the admin,
+        so you can change every page here. It takes about a minute, and the site looks the same.
       </p>
-      <Button
+      <ul className="mt-4 max-w-2xl list-disc space-y-1 pl-5">
+        <li>A backup of the old site downloads first. Settings → Backup puts it back.</li>
+        <li>Pages you already saved here keep your text.</li>
+        <li>Old category addresses keep working and lead to the new ones.</li>
+      </ul>
+      <button
+        className="btn mt-6"
         disabled={Boolean(progress)}
         onClick={async () => {
           setProgress("Making a backup…");
-          await report("The new texts are live. Open any page to edit them.", async () => {
+          await report("Done. Every page is ready to edit.", async () => {
             await downloadBackup();
             const { installSiteContent } = await lib();
             await installSiteContent((done, total) => setProgress(`Page ${done} of ${total}…`));
@@ -48,8 +55,8 @@ export function InstallCard() {
         }}
       >
         {progress || "Add the new texts"}
-      </Button>
-    </Card>
+      </button>
+    </section>
   );
 }
 

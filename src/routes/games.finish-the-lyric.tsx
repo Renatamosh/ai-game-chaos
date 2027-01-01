@@ -58,7 +58,7 @@ function Page() {
       }
     >
       <div className="mt-5 first:mt-0">
-        <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
+        <div>
           <p className="text-2xl font-extrabold leading-snug">&ldquo;{round.line}&rdquo;</p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -71,7 +71,7 @@ function Page() {
                   onClick={() => choose(o)}
                   className={`rounded-xl px-4 py-3 font-extrabold transition ${
                     right
-                      ? "bg-acid text-acid-foreground shadow-acid"
+                      ? "bg-acid text-acid-foreground"
                       : wrong
                         ? "bg-destructive text-destructive-foreground"
                         : "bg-secondary hover:bg-secondary/70"
@@ -91,7 +91,7 @@ function Page() {
               </p>
               <button
                 onClick={next}
-                className="mt-4 w-full rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+                className="mt-4 w-full rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
               >
                 Next lyric →
               </button>

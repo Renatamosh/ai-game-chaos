@@ -1,71 +1,40 @@
-export const FEATURED_GAME_SLUGS = [
-  "would-you-rather", "never-have-i-ever", "most-likely-to",
-  "truth-or-chaos", "red-flag-green-flag", "emoji-movie-decoder",
-];
-export const TRENDING_GAME_SLUGS = [
-  "memory-match", "daily-challenge", "hot-take-roulette",
-  "vibe-check", "this-or-that", "two-truths-and-a-lie",
-];
-// Most-visited public game pages, December 12–19, 2026. Editable in footer sections.
-export const POPULAR_GAME_SLUGS = [
-  "daily-challenge", "would-you-rather", "two-truths-and-a-lie",
-  "guess-the-decade", "hot-take-roulette", "this-or-that",
-];
+// Which games the homepage suggests, until other ones are picked in the CMS.
 
-type ListedGame = { slug: string; published: boolean };
-
-export function selectGames<T extends ListedGame>(
-  games: T[], selection: string | undefined, defaults: string[], excluded: string[] = [],
-): T[] {
-  const available = new Map(games.filter((g) => g.published).map((g) => [g.slug, g]));
-  const preferred = selection?.trim() ? selection.trim().split(/[\s,]+/) : defaults;
-  // Games chosen by hand always show; only the automatic ones avoid repeating another list.
-  const chosen = new Set(selection?.trim() ? preferred : []);
-  const skip = new Set(excluded.filter((slug) => !chosen.has(slug)));
-  const used = new Set<string>();
-  const picked: T[] = [];
-  for (const slug of [...preferred, ...defaults, ...available.keys()]) {
-    const game = available.get(slug);
-    if (game && !used.has(slug) && !skip.has(slug)) {
-      picked.push(game);
-      used.add(slug);
-    }
-    if (picked.length === 6) break;
-  }
-  return picked;
-}
-
-export function homeGameCollections<T extends ListedGame>(games: T[], featuredSelection?: string, trendingSelection?: string) {
-  const featured = selectGames(games, featuredSelection, FEATURED_GAME_SLUGS);
-  const trending = selectGames(games, trendingSelection, TRENDING_GAME_SLUGS, featured.map((g) => g.slug));
-  return { featured, trending };
-}
-
-/** The break planner: a line-up of games for each length of break. */
-export const BREAK_PLANS = [
+/** "Who is playing?" on the homepage: the buttons, and the games each one suggests. */
+export const PLAYER_GROUPS = [
   {
-    slot: "plan-1",
-    minutes: 1,
-    title: "Espresso · 1 min",
-    subtitle: "A sip, not a cup. Two tiny games before your coffee cools.",
-    body: "daily-challenge vibe-check",
+    id: "one",
+    slot: "group-one",
+    label: "Just me",
+    games: "word-scramble daily-challenge memory-match vibe-check",
   },
   {
-    slot: "plan-5",
-    minutes: 5,
-    title: "Cappuccino · 5 min",
-    subtitle: "Enough for a cappuccino and three quick games. We'll line them up for you.",
-    body: "would-you-rather guess-the-decade vibe-check",
+    id: "two",
+    slot: "group-two",
+    label: "Two of us",
+    games: "would-you-rather red-flag-green-flag this-or-that",
   },
   {
-    slot: "plan-15",
-    minutes: 15,
-    title: "Long brunch · 15 min",
-    subtitle: "A long brunch. Three rounds to share with whoever is at the table.",
-    body: "most-likely-to hot-take-roulette two-truths-and-a-lie",
+    id: "few",
+    slot: "group-few",
+    label: "Friends",
+    games: "most-likely-to never-have-i-ever truth-or-chaos paranoia-questions",
   },
-];
+  {
+    id: "team",
+    slot: "group-team",
+    label: "My team",
+    games: "two-truths-and-a-lie this-or-that guess-the-decade",
+  },
+] as const;
+export type GroupId = (typeof PLAYER_GROUPS)[number]["id"];
 
+export const POPULAR_GAMES =
+  "daily-challenge would-you-rather two-truths-and-a-lie guess-the-decade";
+
+/** The published games named in a list like "would-you-rather, vibe-check", in that order. */
 export function pickGames<T extends { slug: string }>(games: T[], selection: string): T[] {
-  return selection.split(/[\s,]+/).flatMap((slug) => games.filter((g) => g.slug === slug));
+  return [...new Set(selection.split(/[\s,]+/))].flatMap((slug) =>
+    games.filter((g) => g.slug === slug),
+  );
 }

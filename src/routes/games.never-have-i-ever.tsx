@@ -69,7 +69,7 @@ function Page() {
               onClick={() => changeSpice(s)}
               className={`rounded-full px-4 py-2 text-sm font-bold transition ${
                 spice === s
-                  ? "bg-primary text-primary-foreground shadow-glow"
+                  ? "bg-primary text-primary-foreground"
                   : "border border-border bg-card hover:border-primary/50"
               }`}
             >
@@ -80,20 +80,22 @@ function Page() {
       </div>
 
       <div className="mt-5 first:mt-0">
-        <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
-          <p className="text-2xl font-bold leading-snug">"{shown.text}"</p>
+        <div>
+          <p className="text-[1.75rem] font-extrabold leading-tight text-balance sm:text-4xl">
+            "{shown.text}"
+          </p>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <button
               onClick={guilty}
               className="rounded-xl bg-destructive px-6 py-4 font-extrabold text-destructive-foreground"
             >
-              👇 Guilty (–1 finger)
+              Guilty (–1 finger)
             </button>
             <button
               onClick={next}
-              className="rounded-xl bg-acid px-6 py-4 font-extrabold text-acid-foreground shadow-acid"
+              className="rounded-xl bg-play-green px-6 py-4 font-extrabold text-white"
             >
-              😇 Never (next)
+              Never (next)
             </button>
           </div>
         </div>
@@ -106,7 +108,7 @@ function Page() {
           {fingers === 0 ? (
             <button
               onClick={reset}
-              className="rounded-xl bg-gradient-chaos px-4 py-2 font-bold text-primary-foreground shadow-glow"
+              className="rounded-xl bg-plum px-4 py-2 font-bold text-primary-foreground"
             >
               You're out — reset
             </button>

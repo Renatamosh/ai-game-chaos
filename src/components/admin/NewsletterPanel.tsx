@@ -33,8 +33,8 @@ export function NewsletterPanel({
   const { data: signups, error } = useQuery({ queryKey: ["signups"], queryFn: fetchSignups });
   return (
     <div className="space-y-5">
-      <h1 className="text-3xl font-extrabold">Newsletter</h1>
-      {error && <p className="text-primary">{error.message}</p>}
+      <h1 className="title-2">Newsletter</h1>
+      {error && <p className="text-destructive">{error.message}</p>}
       {signups === null && <SetupCard />}
       <PopupCard ready={Boolean(signups)} setDirty={setDirty} onOpenPage={onOpenPage} />
       {signups && <SignupList signups={signups} />}
@@ -101,7 +101,7 @@ function PopupCard({
     setDirty(dirty);
     return () => setDirty(false);
   }, [dirty, setDirty]);
-  if (error) return <p className="text-primary">{error}</p>;
+  if (error) return <p className="text-destructive">{error}</p>;
   if (!state) return null;
   const set = (patch: Partial<Settings>) => setState({ ...state, ...patch });
   const on = state.cta_href === "on";

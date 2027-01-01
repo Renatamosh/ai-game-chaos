@@ -2,28 +2,30 @@
 // the backup that can undo it. Runs once, from Site settings. Pages already saved in this CMS
 // are left alone.
 import { supabase } from "@/integrations/supabase/client";
-import type { PageSection } from "@/lib/cms";
+import type { PageSection, SiteSettings } from "@/lib/cms";
+import { updateSettings } from "@/lib/cms-admin";
 import {
   createPage,
   listPages,
   loadAreas,
   loadDraft,
+  loadSettings,
   saveAreas,
   saveDraft,
   saveRedirect,
+  withDefaultAreas,
   type NewPageType,
   type PageDraft,
   type PageSummary,
 } from "@/lib/cms-pages";
 import { readTime, type GameInfo } from "@/lib/page-content";
 import { RETIRED_PATHS } from "@/lib/retired";
-import type { Look } from "@/lib/site";
 import content from "@/data/site-content.json";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
 
-interface PageText {
+export interface PageText {
   /** Stays unpublished until someone has filled in the gaps. */
   draft?: boolean;
   row?: Record<string, unknown>;
@@ -34,18 +36,31 @@ interface PageText {
   blocks?: { title: string; body: string }[];
   faqs?: { q: string; a: string }[];
   game?: GameInfo;
-  look?: Look;
   seo?: { title: string; description: string };
   areas?: Record<string, Partial<PageSection>>;
 }
 
-function fill(draft: PageDraft, text: PageText): PageDraft {
+const OLD_SETTINGS: Partial<SiteSettings> = {
+  site_tagline: "Small games. Big chaos.",
+  default_description: "Free browser games — party, AI, brain teasers and daily challenges.",
+};
+/** New site texts for the settings nobody has changed since the old design. */
+export function newSettings(saved: SiteSettings): Partial<SiteSettings> {
+  return Object.fromEntries(
+    Object.entries(content.settings).filter(([key]) => {
+      const now = saved[key as keyof SiteSettings];
+      return !now || now === OLD_SETTINGS[key as keyof SiteSettings];
+    }),
+  );
+}
+
+/** The draft with the shipped text filled in. */
+export function fill(draft: PageDraft, text: PageText): PageDraft {
   const { content: c } = draft;
   // The design shows a character where a cover was. The old cover stays as the sharing image.
   const cover = draft.type === "game" ? (draft.row.image_url ?? "") : "";
-  return {
+  return withDefaultAreas({
     ...draft,
-    look: text.look ?? draft.look,
     row: {
       ...draft.row,
       ...text.row,
@@ -84,7 +99,7 @@ function fill(draft: PageDraft, text: PageText): PageDraft {
         ...text.seo,
       },
     },
-  };
+  });
 }
 const EMPTY_AREA = {
   title: "",
@@ -149,7 +164,11 @@ export async function installSiteContent(
   const gameId = (slug: string) => pages.find((p) => p.key === `game:${slug}`)!.id;
   const categoryGames = (slug: string) =>
     (categories.find((c) => c.slug === slug)?.games ?? []).map(gameId);
-  for (const g of games) await save(pages.find((p) => p.key === `game:${g.slug}`)!, g as PageText);
+  for (const g of games)
+    await save(
+      pages.find((p) => p.key === `game:${g.slug}`)!,
+      g as PageText,
+    );
 
   for (const [i, c] of categories.entries()) {
     const paths = [c.slug, c.oldSlug].filter(Boolean).map((s) => `/categories/${s}`);
@@ -184,6 +203,7 @@ export async function installSiteContent(
     await save(hub, { ...c, row: { ...c.row, sort_order: i } });
     for (const [j, g] of c.guides.entries())
       await save(await open("guide", [`/clusters/${c.slug}/${g.slug}`], g.row.title, hub.id), {
+        ...g,
         row: { ...g.row, sort_order: j },
       });
   }
@@ -191,7 +211,12 @@ export async function installSiteContent(
   for (const p of content.pages) await save(await open("page", [`/${p.slug}`], p.row.title), p);
 
   for (const [type, text] of Object.entries({ home, ...indexes }))
-    await save(pages.find((p) => p.type === type)!, text as PageText);
+    await save(
+      pages.find((p) => p.type === type)!,
+      text as PageText,
+    );
+  const settings = await loadSettings();
+  await updateSettings({ ...settings, ...newSettings(settings) });
   await saveAreas("footer", footer);
   await saveAreas("site-content", { installed: { title: new Date().toISOString() } });
   return { added: added - kept.length, kept };

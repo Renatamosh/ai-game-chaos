@@ -16,8 +16,8 @@ export const PRIVACY_PATH = "/privacy-policy";
 
 /** The popup's texts. They are saved in the footer's "newsletter" slot; cta_href "on" shows it. */
 export const POPUP_TEXT = {
-  title: "A new game with your coffee?",
-  body: "Get new games, question lists and break ideas by email. Unsubscribe whenever you like.",
+  title: "New games in your inbox?",
+  body: "Get new games, question lists and game ideas by email. Unsubscribe whenever you like.",
   button: "Sign me up",
 };
 export interface Popup {

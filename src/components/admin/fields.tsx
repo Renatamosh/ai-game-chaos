@@ -19,12 +19,15 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5">
+    <section
+      data-card={title}
+      className="scroll-mt-40 rounded-[22px] border-2 border-border bg-card p-5 sm:p-6"
+    >
       {title && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold">{title}</h2>
-            {help && <p className="mt-0.5 max-w-2xl text-sm text-muted-foreground">{help}</p>}
+            <h2 className="text-[22px] leading-tight">{title}</h2>
+            {help && <p className="mt-0.5 max-w-2xl text-muted-foreground">{help}</p>}
           </div>
           {action}
         </div>
@@ -63,7 +66,7 @@ export function TextField({
         <Label htmlFor={id}>{label}</Label>
         {range && (
           <span
-            className={`shrink-0 text-xs ${good ? "text-muted-foreground" : "font-semibold text-primary"}`}
+            className={`shrink-0 text-xs ${good ? "text-muted-foreground" : "font-semibold text-destructive"}`}
           >
             {n} of {range[0]}–{range[1]} characters
           </span>
@@ -114,6 +117,41 @@ export function Check({
       />
       {label}
     </label>
+  );
+}
+
+export const pill = "rounded-[13px] px-4 py-2 font-extrabold";
+
+/** A row of choices, like the category and mood buttons on the site. */
+export function Choices<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  tabs = false,
+}: {
+  label: string;
+  options: [T, string][];
+  value: T;
+  onChange: (v: T) => void;
+  tabs?: boolean;
+}) {
+  return (
+    <div role={tabs ? "tablist" : "group"} aria-label={label} className="flex flex-wrap gap-2">
+      {options.map(([id, name]) => (
+        <button
+          key={id}
+          type="button"
+          {...(tabs
+            ? { role: "tab", "aria-selected": value === id }
+            : { "aria-pressed": value === id })}
+          onClick={() => onChange(id)}
+          className={`${pill} ${value === id ? "bg-plum text-white" : "bg-muted hover:bg-secondary"}`}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
   );
 }
 

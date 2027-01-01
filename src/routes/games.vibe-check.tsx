@@ -61,7 +61,7 @@ function Page() {
     if (navigator.share) {
       navigator.share({ title: "My vibe", text }).catch(() => {});
     } else {
-      navigator.clipboard?.writeText(text);
+      navigator.clipboard?.writeText(text).catch(() => {});
     }
   }
 
@@ -69,11 +69,13 @@ function Page() {
     <GameLayout slug="vibe-check" data={data}>
       <div className="mt-5 first:mt-0">
         {!done && q ? (
-          <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
+          <div>
             <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Question {step + 1} / {quiz.length}
             </div>
-            <p className="mt-3 text-2xl font-bold leading-snug">{q.q}</p>
+            <p className="mt-3 text-[1.75rem] font-extrabold leading-tight text-balance sm:text-4xl">
+              {q.q}
+            </p>
             <div className="mt-6 grid gap-3">
               {q.options.map((o) => (
                 <button
@@ -87,10 +89,10 @@ function Page() {
             </div>
           </div>
         ) : winner ? (
-          <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-glow">
+          <div className="text-center">
             <p className="text-sm uppercase tracking-wider text-muted-foreground">Your vibe is</p>
             <p className="mt-2 text-7xl">{winner.emoji}</p>
-            <p className="mt-2 text-3xl font-extrabold text-gradient-chaos">{winner.name}</p>
+            <p className="mt-2 text-3xl font-extrabold text-plum">{winner.name}</p>
             <p className="mt-3 text-foreground/85">{winner.blurb}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button

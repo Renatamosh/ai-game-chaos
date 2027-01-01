@@ -24,8 +24,9 @@ import {
   withBrand,
   type PageContent,
 } from "@/lib/page-content";
-import { BREAK_PLANS } from "@/lib/game-collections";
-import { resolveLook, type Look } from "@/lib/site";
+import { MOODS } from "@/data/moods";
+import { CATEGORY_READING, HOME_READING } from "@/data/reading";
+import { PLAYER_GROUPS, POPULAR_GAMES } from "@/lib/game-collections";
 import { bankKind, type Bank, type BankItem } from "@/lib/question-banks";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -198,10 +199,8 @@ export interface PageDraft {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   row: Record<string, any>;
   content: PageContent;
-  /** Fixed homepage areas (banner, featured games…), by slot. */
+  /** The fixed areas of the page (banner, moods, articles…), by slot. See pageAreas. */
   areas: Record<string, PageSection>;
-  /** Games and categories: the picture on their card. */
-  look: Look | null;
   /** Categories: ids of the games listed on the page. */
   gameIds: string[];
   /** Guides: the hub's slug, which is part of the address. */
@@ -249,13 +248,6 @@ export async function loadDraft(
     row,
     content: resolvePageContent(key, sections),
     areas: Object.fromEntries(sections.map((s) => [s.slot_key, s])),
-    look:
-      type === "game" || type === "category"
-        ? resolveLook(
-            key,
-            sections.find((s) => s.slot_key === "look"),
-          )
-        : null,
     gameIds: [],
     parentSlug: "",
     unusedText: "",
@@ -278,6 +270,7 @@ export async function loadDraft(
     draft.parentSlug = hub.slug;
     draft.row.body_markdown = fixDoubledApostrophes(draft.row.body_markdown ?? "");
   }
+  draft.areas = withDefaultAreas(draft).areas;
   // Until a page is saved here, a "# Heading" in its text is shown as an H2. Open it that way too.
   if (!draft.content.managed) {
     for (const field of ["body_markdown", "body", "description", "hero_copy"])
@@ -332,30 +325,20 @@ export function contentRows(d: PageDraft): SectionRow[] {
           }),
         ]
       : []),
-    ...(d.look
-      ? [
-          section(key, "look", {
-            title: d.look.character,
-            subtitle: d.look.text,
-            cta_label: d.look.color,
-          }),
-        ]
-      : []),
-    ...(d.type === "home"
-      ? Object.entries(d.areas)
-          .filter(([slot]) => HOME_AREAS.some((a) => a.slot === slot))
-          .map(([slot, a]) =>
-            section(key, slot, {
-              title: a.title,
-              subtitle: a.subtitle,
-              body: a.body,
-              cta_label: a.cta_label,
-              cta_href: a.cta_href,
-              image_url: a.image_url,
-              sort_order: a.sort_order,
-            }),
-          )
-      : []),
+    ...pageAreas(d).flatMap(({ slot }) => {
+      const a = d.areas[slot];
+      return a
+        ? section(key, slot, {
+            title: a.title,
+            subtitle: a.subtitle,
+            body: a.body,
+            cta_label: a.cta_label,
+            cta_href: a.cta_href,
+            image_url: a.image_url,
+            sort_order: a.sort_order,
+          })
+        : [];
+    }),
     section(key, "answer", { title: c.answer.title, body: c.answer.body }),
     section(key, "seo", {
       title: seoInRow ? "" : c.seo.title.trim(),
@@ -620,7 +603,7 @@ export async function saveBank(slug: string, bank: Bank, items: BankItem[]) {
     );
 }
 
-// ---------- fixed areas of the homepage and footer ----------
+// ---------- fixed areas of the homepage, categories and footer ----------
 
 export type AreaField = "title" | "subtitle" | "body" | "cta_label" | "cta_href" | "image_url";
 export interface Area {
@@ -630,7 +613,7 @@ export interface Area {
   fields: {
     key: AreaField;
     label: string;
-    kind: "text" | "long" | "markdown" | "image" | "games";
+    kind: "text" | "long" | "markdown" | "image" | "games" | "posts";
     placeholder?: string;
   }[];
 }
@@ -642,103 +625,124 @@ export const HOME_AREAS: Area[] = [
     help: "The first thing visitors and Google see. The heading is the page's H1.",
     fields: [
       { key: "title", label: "Main heading (H1)", kind: "text" },
-      { key: "subtitle", label: "Second part of the heading, in colour", kind: "text" },
-      { key: "cta_label", label: "Small label above the heading", kind: "text" },
       { key: "body", label: "Intro text", kind: "long" },
-      { key: "image_url", label: "Image (replaces the game cards)", kind: "image" },
     ],
   },
-  {
-    slot: "featured",
-    name: "Games in the top banner",
-    help: "Up to five are shown. Any places you leave open are filled automatically.",
-    fields: [{ key: "body", label: "Games, in order", kind: "games" }],
-  },
-  {
-    slot: "planner",
-    name: "Break planner",
-    help: "Visitors pick how long their break is and get a line-up of games.",
+  ...PLAYER_GROUPS.map((group): Area => ({
+    slot: group.slot,
+    name: `Who is playing: ${group.label}`,
+    help: "The games suggested in the top banner. The first one shows first.",
     fields: [
-      { key: "cta_label", label: "Small label", kind: "text", placeholder: "Today's menu" },
-      { key: "title", label: "Heading", kind: "text", placeholder: "How long is your break?" },
+      { key: "title", label: "Name on the button", kind: "text", placeholder: group.label },
+      { key: "body", label: "Games, in order", kind: "games" },
     ],
-  },
-  ...BREAK_PLANS.map(
-    (plan): Area => ({
-      slot: plan.slot,
-      name: `Break planner: ${plan.minutes} minute${plan.minutes > 1 ? "s" : ""}`,
-      help: "One of the three line-ups.",
-      fields: [
-        { key: "title", label: "Name on the button", kind: "text", placeholder: plan.title },
-        { key: "subtitle", label: "Text", kind: "long", placeholder: plan.subtitle },
-        { key: "body", label: "Games, in order", kind: "games" },
-      ],
-    }),
-  ),
+  })),
   {
-    slot: "daily-cta",
-    name: "Daily challenge banner",
-    help: "Leave the heading and text empty to hide this banner.",
-    fields: [
-      { key: "title", label: "Heading", kind: "text" },
-      { key: "body", label: "Text", kind: "long" },
-      { key: "cta_label", label: "Button text", kind: "text", placeholder: "Play today →" },
-      {
-        key: "cta_href",
-        label: "Button link",
-        kind: "text",
-        placeholder: "/games/daily-challenge",
-      },
-      { key: "image_url", label: "Image", kind: "image" },
-    ],
+    slot: "categories",
+    name: "Categories",
+    help: "Every published category. New ones appear here by themselves.",
+    fields: [{ key: "title", label: "Heading", kind: "text", placeholder: "Pick a category" }],
   },
   {
-    slot: "trending",
-    name: "Trending games",
-    help: "Up to six games. Any places you leave open are filled automatically.",
+    slot: "popular",
+    name: "Popular games",
+    help: "Up to four games.",
     fields: [
-      { key: "title", label: "Heading", kind: "text", placeholder: "What everyone's playing" },
+      { key: "title", label: "Heading", kind: "text", placeholder: "Popular games" },
       { key: "body", label: "Games, in order", kind: "games" },
     ],
   },
+];
+
+/** Articles to read next. Shown beside the FAQs. */
+export const READING_AREA: Area = {
+  slot: "read",
+  name: "From the blog",
+  help: "The articles linked beside the questions. Drafts are left out until you publish them.",
+  fields: [{ key: "body", label: "Articles, in order", kind: "posts" }],
+};
+
+/** The three moods at the table of the question games page. */
+export const MOOD_AREAS: Area[] = MOODS.flatMap((m): Area[] => [
   {
-    slot: "all-games",
-    name: "All games",
-    help: "Every published game, with filters. New games appear here by themselves.",
+    slot: `table:${m.id}`,
+    name: `At the table: ${m.label}`,
+    help: "The mood's button and the questions people tap an answer to.",
     fields: [
-      { key: "title", label: "Heading", kind: "text", placeholder: "All free games" },
-      { key: "body", label: "Text", kind: "long" },
+      { key: "title", label: "Name on the button", kind: "text", placeholder: m.label },
+      { key: "body", label: "Questions, one per line", kind: "long" },
     ],
   },
   {
-    slot: "how-it-works",
-    name: "How it works",
-    help: "One step per line, written as “Name: text”. Leave the steps empty to hide this part.",
-    fields: [
-      { key: "title", label: "Heading", kind: "text" },
-      { key: "body", label: "Steps", kind: "long" },
-    ],
-  },
-  {
-    slot: "group-play",
-    name: "Group play text",
-    help: "Would You Rather, Never Have I Ever and Most Likely To turn into links automatically. Leave the text empty to hide this part.",
-    fields: [
-      { key: "title", label: "Heading", kind: "text" },
-      { key: "body", label: "Text", kind: "long" },
-    ],
-  },
-  {
-    slot: "longform",
-    name: "Long text",
-    help: "The main text Google reads on the homepage.",
+    slot: `mood:${m.id}`,
+    name: `Under the table: ${m.label}`,
+    help: "Shown when this mood is picked.",
     fields: [
       { key: "title", label: "Heading (H2)", kind: "text" },
-      { key: "body", label: "Text", kind: "markdown" },
-      { key: "image_url", label: "Image", kind: "image" },
+      { key: "body", label: "Text", kind: "long" },
+      { key: "subtitle", label: "Games, in order", kind: "games" },
+      { key: "cta_label", label: "Link text", kind: "text" },
+      { key: "cta_href", label: "Link address", kind: "text" },
     ],
   },
-];
+]);
+
+/** The fixed areas a page has, in the order of the page. */
+export function pageAreas(d: Pick<PageDraft, "type" | "row">): Area[] {
+  if (d.type === "home") return [...HOME_AREAS, READING_AREA];
+  if (d.type !== "category") return [];
+  return [...(d.row.slug === "question-games" ? MOOD_AREAS : []), READING_AREA];
+}
+
+/** What the site shows for an area nobody filled in, so the editor shows it too. */
+export function withDefaultAreas(draft: PageDraft): PageDraft {
+  const areas = { ...draft.areas };
+  for (const [slot, area] of Object.entries(defaultAreas(draft))) {
+    const own = areas[slot];
+    // An emptied list of articles stays empty.
+    if (own && slot === "read") continue;
+    const missing = Object.entries(area).filter(([field]) => !own?.[field as AreaField]);
+    areas[slot] = {
+      ...section(draft.key, slot, own),
+      ...Object.fromEntries(missing),
+    } as PageSection;
+  }
+  return { ...draft, areas };
+}
+
+function defaultAreas(
+  d: Pick<PageDraft, "type" | "row">,
+): Record<string, Partial<Record<AreaField, string>>> {
+  if (d.type === "home")
+    return {
+      ...Object.fromEntries(PLAYER_GROUPS.map((g) => [g.slot, { title: g.label, body: g.games }])),
+      categories: { title: "Pick a category" },
+      popular: { title: "Popular games", body: POPULAR_GAMES },
+      read: { body: HOME_READING },
+    };
+  if (d.type !== "category") return {};
+  const reading = CATEGORY_READING[d.row.slug];
+  const read = reading ? { read: { body: reading } } : undefined;
+  if (d.row.slug !== "question-games") return { ...read };
+  return {
+    ...read,
+    ...Object.fromEntries(
+      MOODS.flatMap((m) => [
+        [`table:${m.id}`, { title: m.label, body: m.questions.join("\n") }],
+        [
+          `mood:${m.id}`,
+          {
+            title: m.title,
+            body: m.text,
+            subtitle: m.games,
+            cta_label: m.more.label,
+            cta_href: m.more.href,
+          },
+        ],
+      ]),
+    ),
+  };
+}
 
 export const FOOTER_AREAS: Area[] = [
   {
@@ -748,36 +752,10 @@ export const FOOTER_AREAS: Area[] = [
     fields: [{ key: "body", label: "Text", kind: "long" }],
   },
   {
-    slot: "popular-games",
-    name: "Footer game links",
-    help: "Up to six games linked from every page.",
-    fields: [{ key: "body", label: "Games, in order", kind: "games" }],
-  },
-  {
     slot: "links",
     name: "Footer page links",
     help: "Your own pages in the Read column. One per line: name | address. Guide hubs are added by themselves.",
     fields: [{ key: "body", label: "Links", kind: "long", placeholder: "About | /about" }],
-  },
-  {
-    slot: "surprise",
-    name: "Yellow banner above the footer",
-    help: "Its button opens a random game.",
-    fields: [
-      { key: "title", label: "Heading", kind: "text", placeholder: "Got a minute right now?" },
-      {
-        key: "body",
-        label: "Text",
-        kind: "text",
-        placeholder: "That's enough for one game. Go on.",
-      },
-      {
-        key: "cta_label",
-        label: "Button text",
-        kind: "text",
-        placeholder: "Surprise me with a game →",
-      },
-    ],
   },
 ];
 
