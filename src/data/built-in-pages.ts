@@ -5,7 +5,7 @@
 export const CONTACT_EMAIL = "hello@omg-games.com";
 
 /** Who runs the site, as the privacy policy and the terms name them. */
-const OPERATOR = "Renata, based in Switzerland";
+const OPERATOR = "Renata Moshkovich, based in Switzerland";
 
 export interface BuiltInPage {
   slug: string;
