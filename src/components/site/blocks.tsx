@@ -160,7 +160,7 @@ export function CategoryCards() {
   return (
     <div className="grid grid-cols-2 gap-x-3.5 gap-y-7 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-9">
       {categories.map((c) => (
-        <a key={c.id} href={`/categories/${c.slug}`} className="group leading-snug">
+        <a key={c.id} href={`/${c.slug}`} className="group leading-snug">
           <span
             className="block overflow-hidden rounded-[22px] transition-transform group-hover:-translate-y-1.5 motion-reduce:transform-none"
             style={{ backgroundColor: categoryColor(c.slug) }}
@@ -189,12 +189,12 @@ export function MoreCategories({ skip }: { skip?: string }) {
   const shown = useSite().categories.filter((c) => c.slug !== skip);
   if (!shown.length) return null;
   return (
-    <Section title="More categories">
+    <Section title="More types of games">
       <p className="flex flex-wrap gap-x-8 gap-y-1">
         {shown.map((c) => (
           <a
             key={c.id}
-            href={`/categories/${c.slug}`}
+            href={`/${c.slug}`}
             className="text-xl font-extrabold leading-[44px] underline decoration-2 underline-offset-[6px]"
           >
             {c.title}
@@ -242,19 +242,5 @@ export function PostGrid({ children }: { children: ReactNode }) {
     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-x-8 gap-y-9">
       {children}
     </div>
-  );
-}
-
-export function NotFoundPage({ title }: { title: string }) {
-  return (
-    <Band className="py-20 text-center">
-      <h1 className="title-1">{title}</h1>
-      <p className="mt-4 text-lg text-muted-foreground">
-        That page doesn't exist or has moved.{" "}
-        <a href="/games" className="font-bold text-primary underline">
-          See all games
-        </a>
-      </p>
-    </Band>
   );
 }

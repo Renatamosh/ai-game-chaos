@@ -36,7 +36,7 @@ export function gameCrumbs(
   return [
     { name: "Home", path: "/" },
     category
-      ? { name: category.title, path: `/categories/${category.slug}` }
+      ? { name: category.title, path: `/${category.slug}` }
       : { name: "All games", path: "/games" },
     { name, path: `/games/${slug}` },
   ];

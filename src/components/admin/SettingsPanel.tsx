@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { AreaFields } from "@/components/admin/AreaFields";
+import { RETIRED_PATHS } from "@/lib/retired";
 import { BackupCard } from "@/components/admin/SiteContent";
 import { Card, report, TextField } from "@/components/admin/fields";
 import { MediaPicker } from "@/components/admin/MediaLibrary";
@@ -151,13 +152,15 @@ function Redirects() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["cms-redirects"] });
+  // The site answers these itself, whatever is saved here.
+  const own = (data ?? []).filter((r) => !(r.from in RETIRED_PATHS));
   return (
     <Card
       title="Redirects"
       help="Send an old address to a new one. Changing a page's address adds one for you. A redirect only applies when no page exists at the old address."
     >
       <ul className="space-y-1 text-sm">
-        {(data ?? []).map((r) => (
+        {own.map((r) => (
           <li
             key={r.from}
             className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-1"
@@ -187,9 +190,12 @@ function Redirects() {
           disabled={!from || !to}
           onClick={async () => {
             if (
-              !(await report("Redirect added", () =>
-                saveRedirect(from.trim().replace(/(.)\/+$/, "$1"), to.trim()),
-              ))
+              !(await report("Redirect added", async () => {
+                const old = from.trim().replace(/(.)\/+$/, "$1");
+                if (old in RETIRED_PATHS)
+                  throw new Error(`${old} already leads to ${RETIRED_PATHS[old]}.`);
+                await saveRedirect(old, to.trim());
+              }))
             )
               return;
             setFrom("");
@@ -200,6 +206,18 @@ function Redirects() {
           Add redirect
         </Button>
       </div>
+      <details className="text-sm">
+        <summary className="cursor-pointer font-bold">
+          {Object.keys(RETIRED_PATHS).length} old addresses that are always redirected
+        </summary>
+        <ul className="mt-2 space-y-1">
+          {Object.entries(RETIRED_PATHS).map(([old, now]) => (
+            <li key={old} className="break-words">
+              {old} → {now}
+            </li>
+          ))}
+        </ul>
+      </details>
     </Card>
   );
 }

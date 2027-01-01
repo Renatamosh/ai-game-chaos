@@ -1,9 +1,9 @@
-// Standalone pages made in the CMS (/about, /contact…). Every address no other
-// route claims ends up here, so this is also where old addresses get redirected.
+// The top level: types of games (/party-games) and standalone pages made in the CMS (/about).
+// Every address no other route claims ends up here, so this is also where old addresses get redirected.
 import { createFileRoute } from "@tanstack/react-router";
-import { PageShell } from "@/components/Layout";
 import { ArticlePage } from "@/components/site/ArticlePage";
-import { NotFoundPage } from "@/components/site/blocks";
+import { CategoryPage, categoryHead, loadCategory } from "@/components/site/CategoryPage";
+import { NotFound } from "@/components/site/NotFound";
 import { fetchSections, fetchStandalonePage, type StandalonePage } from "@/lib/cms";
 import { missingPage } from "@/lib/missing-page";
 import {
@@ -23,7 +23,10 @@ const crumbs = (page: Pick<StandalonePage, "title" | "slug">) => [
 export const Route = createFileRoute("/$")({
   loader: async ({ params }) => {
     const slug = (params._splat ?? "").replace(/\/+$/, "");
-    const page = slug && !slug.includes("/") ? await fetchStandalonePage(slug) : null;
+    const top = slug.includes("/") ? "" : slug;
+    const category = await loadCategory(top);
+    if (category) return { category };
+    const page = top ? await fetchStandalonePage(top) : null;
     if (!page) return missingPage(`/${slug}`);
     return { page, content: resolvePageContent(page.page_key, await fetchSections(page.page_key)) };
   },
@@ -32,6 +35,7 @@ export const Route = createFileRoute("/$")({
       return {
         meta: [{ title: "Page not found | OMG Games" }, { name: "robots", content: "noindex" }],
       };
+    if (loaderData.category) return categoryHead(loaderData.category);
     const { page, content } = loaderData;
     const name = plainHeading(page.title);
     const url = `${SITE_URL}/${page.slug}`;
@@ -46,12 +50,14 @@ export const Route = createFileRoute("/$")({
       schema: [{ "@type": "WebPage", name, url }, crumbSchema(crumbs(page))],
     });
   },
-  notFoundComponent: () => <PageShell head={<NotFoundPage title="We can’t find that page" />} />,
-  component: StandalonePageView,
+  notFoundComponent: NotFound,
+  component: TopLevelPage,
 });
 
-function StandalonePageView() {
-  const { page, content } = Route.useLoaderData();
+function TopLevelPage() {
+  const data = Route.useLoaderData();
+  if (data.category) return <CategoryPage data={data.category} />;
+  const { page, content } = data;
   return (
     <ArticlePage
       crumbs={crumbs(page)}
