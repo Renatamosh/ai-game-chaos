@@ -10,10 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DomainForSaleRouteImport } from './routes/domain-for-sale'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDottxtRouteImport } from './routes/sitemap[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -26,6 +28,7 @@ import { Route as GamesFinishTheLyricRouteImport } from './routes/games.finish-t
 import { Route as GamesGuessTheDecadeRouteImport } from './routes/games.guess-the-decade'
 import { Route as GamesHotTakeRouletteRouteImport } from './routes/games.hot-take-roulette'
 import { Route as GamesKissMarryKillRouteImport } from './routes/games.kiss-marry-kill'
+import { Route as GamesMemoryMatchRouteImport } from './routes/games.memory-match'
 import { Route as GamesMostLikelyToRouteImport } from './routes/games.most-likely-to'
 import { Route as GamesNeverHaveIEverRouteImport } from './routes/games.never-have-i-ever'
 import { Route as GamesParanoiaQuestionsRouteImport } from './routes/games.paranoia-questions'
@@ -34,6 +37,7 @@ import { Route as GamesThisOrThatRouteImport } from './routes/games.this-or-that
 import { Route as GamesTruthOrChaosRouteImport } from './routes/games.truth-or-chaos'
 import { Route as GamesTwoTruthsAndALieRouteImport } from './routes/games.two-truths-and-a-lie'
 import { Route as GamesVibeCheckRouteImport } from './routes/games.vibe-check'
+import { Route as GamesWordScrambleRouteImport } from './routes/games.word-scramble'
 import { Route as GamesWouldYouRatherRouteImport } from './routes/games.would-you-rather'
 import { Route as ClustersSlugIndexRouteImport } from './routes/clusters.$slug.index'
 import { Route as ClustersSlugPageRouteImport } from './routes/clusters.$slug.$page'
@@ -41,6 +45,11 @@ import { Route as ClustersSlugPageRouteImport } from './routes/clusters.$slug.$p
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -61,6 +70,11 @@ const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDottxtRoute = SitemapDottxtRouteImport.update({
+  id: '/sitemap.txt',
+  path: '/sitemap.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -123,6 +137,11 @@ const GamesKissMarryKillRoute = GamesKissMarryKillRouteImport.update({
   path: '/games/kiss-marry-kill',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesMemoryMatchRoute = GamesMemoryMatchRouteImport.update({
+  id: '/games/memory-match',
+  path: '/games/memory-match',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamesMostLikelyToRoute = GamesMostLikelyToRouteImport.update({
   id: '/games/most-likely-to',
   path: '/games/most-likely-to',
@@ -163,6 +182,11 @@ const GamesVibeCheckRoute = GamesVibeCheckRouteImport.update({
   path: '/games/vibe-check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesWordScrambleRoute = GamesWordScrambleRouteImport.update({
+  id: '/games/word-scramble',
+  path: '/games/word-scramble',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamesWouldYouRatherRoute = GamesWouldYouRatherRouteImport.update({
   id: '/games/would-you-rather',
   path: '/games/would-you-rather',
@@ -181,10 +205,12 @@ const ClustersSlugPageRoute = ClustersSlugPageRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/admin': typeof AdminRoute
   '/domain-for-sale': typeof DomainForSaleRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -195,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/games/guess-the-decade': typeof GamesGuessTheDecadeRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
   '/games/kiss-marry-kill': typeof GamesKissMarryKillRoute
+  '/games/memory-match': typeof GamesMemoryMatchRoute
   '/games/most-likely-to': typeof GamesMostLikelyToRoute
   '/games/never-have-i-ever': typeof GamesNeverHaveIEverRoute
   '/games/paranoia-questions': typeof GamesParanoiaQuestionsRoute
@@ -203,6 +230,7 @@ export interface FileRoutesByFullPath {
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/two-truths-and-a-lie': typeof GamesTwoTruthsAndALieRoute
   '/games/vibe-check': typeof GamesVibeCheckRoute
+  '/games/word-scramble': typeof GamesWordScrambleRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog/': typeof BlogIndexRoute
   '/games/': typeof GamesIndexRoute
@@ -211,10 +239,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/admin': typeof AdminRoute
   '/domain-for-sale': typeof DomainForSaleRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -225,6 +255,7 @@ export interface FileRoutesByTo {
   '/games/guess-the-decade': typeof GamesGuessTheDecadeRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
   '/games/kiss-marry-kill': typeof GamesKissMarryKillRoute
+  '/games/memory-match': typeof GamesMemoryMatchRoute
   '/games/most-likely-to': typeof GamesMostLikelyToRoute
   '/games/never-have-i-ever': typeof GamesNeverHaveIEverRoute
   '/games/paranoia-questions': typeof GamesParanoiaQuestionsRoute
@@ -233,6 +264,7 @@ export interface FileRoutesByTo {
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/two-truths-and-a-lie': typeof GamesTwoTruthsAndALieRoute
   '/games/vibe-check': typeof GamesVibeCheckRoute
+  '/games/word-scramble': typeof GamesWordScrambleRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog': typeof BlogIndexRoute
   '/games': typeof GamesIndexRoute
@@ -242,10 +274,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/admin': typeof AdminRoute
   '/domain-for-sale': typeof DomainForSaleRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -256,6 +290,7 @@ export interface FileRoutesById {
   '/games/guess-the-decade': typeof GamesGuessTheDecadeRoute
   '/games/hot-take-roulette': typeof GamesHotTakeRouletteRoute
   '/games/kiss-marry-kill': typeof GamesKissMarryKillRoute
+  '/games/memory-match': typeof GamesMemoryMatchRoute
   '/games/most-likely-to': typeof GamesMostLikelyToRoute
   '/games/never-have-i-ever': typeof GamesNeverHaveIEverRoute
   '/games/paranoia-questions': typeof GamesParanoiaQuestionsRoute
@@ -264,6 +299,7 @@ export interface FileRoutesById {
   '/games/truth-or-chaos': typeof GamesTruthOrChaosRoute
   '/games/two-truths-and-a-lie': typeof GamesTwoTruthsAndALieRoute
   '/games/vibe-check': typeof GamesVibeCheckRoute
+  '/games/word-scramble': typeof GamesWordScrambleRoute
   '/games/would-you-rather': typeof GamesWouldYouRatherRoute
   '/blog/': typeof BlogIndexRoute
   '/games/': typeof GamesIndexRoute
@@ -274,10 +310,12 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/admin'
     | '/domain-for-sale'
     | '/llms.txt'
     | '/robots.txt'
+    | '/sitemap.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -288,6 +326,7 @@ export interface FileRouteTypes {
     | '/games/guess-the-decade'
     | '/games/hot-take-roulette'
     | '/games/kiss-marry-kill'
+    | '/games/memory-match'
     | '/games/most-likely-to'
     | '/games/never-have-i-ever'
     | '/games/paranoia-questions'
@@ -296,6 +335,7 @@ export interface FileRouteTypes {
     | '/games/truth-or-chaos'
     | '/games/two-truths-and-a-lie'
     | '/games/vibe-check'
+    | '/games/word-scramble'
     | '/games/would-you-rather'
     | '/blog/'
     | '/games/'
@@ -304,10 +344,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/admin'
     | '/domain-for-sale'
     | '/llms.txt'
     | '/robots.txt'
+    | '/sitemap.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -318,6 +360,7 @@ export interface FileRouteTypes {
     | '/games/guess-the-decade'
     | '/games/hot-take-roulette'
     | '/games/kiss-marry-kill'
+    | '/games/memory-match'
     | '/games/most-likely-to'
     | '/games/never-have-i-ever'
     | '/games/paranoia-questions'
@@ -326,6 +369,7 @@ export interface FileRouteTypes {
     | '/games/truth-or-chaos'
     | '/games/two-truths-and-a-lie'
     | '/games/vibe-check'
+    | '/games/word-scramble'
     | '/games/would-you-rather'
     | '/blog'
     | '/games'
@@ -334,10 +378,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/admin'
     | '/domain-for-sale'
     | '/llms.txt'
     | '/robots.txt'
+    | '/sitemap.txt'
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -348,6 +394,7 @@ export interface FileRouteTypes {
     | '/games/guess-the-decade'
     | '/games/hot-take-roulette'
     | '/games/kiss-marry-kill'
+    | '/games/memory-match'
     | '/games/most-likely-to'
     | '/games/never-have-i-ever'
     | '/games/paranoia-questions'
@@ -356,6 +403,7 @@ export interface FileRouteTypes {
     | '/games/truth-or-chaos'
     | '/games/two-truths-and-a-lie'
     | '/games/vibe-check'
+    | '/games/word-scramble'
     | '/games/would-you-rather'
     | '/blog/'
     | '/games/'
@@ -365,10 +413,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AdminRoute: typeof AdminRoute
   DomainForSaleRoute: typeof DomainForSaleRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDottxtRoute: typeof SitemapDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
@@ -379,6 +429,7 @@ export interface RootRouteChildren {
   GamesGuessTheDecadeRoute: typeof GamesGuessTheDecadeRoute
   GamesHotTakeRouletteRoute: typeof GamesHotTakeRouletteRoute
   GamesKissMarryKillRoute: typeof GamesKissMarryKillRoute
+  GamesMemoryMatchRoute: typeof GamesMemoryMatchRoute
   GamesMostLikelyToRoute: typeof GamesMostLikelyToRoute
   GamesNeverHaveIEverRoute: typeof GamesNeverHaveIEverRoute
   GamesParanoiaQuestionsRoute: typeof GamesParanoiaQuestionsRoute
@@ -387,6 +438,7 @@ export interface RootRouteChildren {
   GamesTruthOrChaosRoute: typeof GamesTruthOrChaosRoute
   GamesTwoTruthsAndALieRoute: typeof GamesTwoTruthsAndALieRoute
   GamesVibeCheckRoute: typeof GamesVibeCheckRoute
+  GamesWordScrambleRoute: typeof GamesWordScrambleRoute
   GamesWouldYouRatherRoute: typeof GamesWouldYouRatherRoute
   BlogIndexRoute: typeof BlogIndexRoute
   GamesIndexRoute: typeof GamesIndexRoute
@@ -401,6 +453,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -429,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.txt': {
+      id: '/sitemap.txt'
+      path: '/sitemap.txt'
+      fullPath: '/sitemap.txt'
+      preLoaderRoute: typeof SitemapDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -515,6 +581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesKissMarryKillRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/memory-match': {
+      id: '/games/memory-match'
+      path: '/games/memory-match'
+      fullPath: '/games/memory-match'
+      preLoaderRoute: typeof GamesMemoryMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/most-likely-to': {
       id: '/games/most-likely-to'
       path: '/games/most-likely-to'
@@ -571,6 +644,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesVibeCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/word-scramble': {
+      id: '/games/word-scramble'
+      path: '/games/word-scramble'
+      fullPath: '/games/word-scramble'
+      preLoaderRoute: typeof GamesWordScrambleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/would-you-rather': {
       id: '/games/would-you-rather'
       path: '/games/would-you-rather'
@@ -597,10 +677,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AdminRoute: AdminRoute,
   DomainForSaleRoute: DomainForSaleRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDottxtRoute: SitemapDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
@@ -611,6 +693,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesGuessTheDecadeRoute: GamesGuessTheDecadeRoute,
   GamesHotTakeRouletteRoute: GamesHotTakeRouletteRoute,
   GamesKissMarryKillRoute: GamesKissMarryKillRoute,
+  GamesMemoryMatchRoute: GamesMemoryMatchRoute,
   GamesMostLikelyToRoute: GamesMostLikelyToRoute,
   GamesNeverHaveIEverRoute: GamesNeverHaveIEverRoute,
   GamesParanoiaQuestionsRoute: GamesParanoiaQuestionsRoute,
@@ -619,6 +702,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesTruthOrChaosRoute: GamesTruthOrChaosRoute,
   GamesTwoTruthsAndALieRoute: GamesTwoTruthsAndALieRoute,
   GamesVibeCheckRoute: GamesVibeCheckRoute,
+  GamesWordScrambleRoute: GamesWordScrambleRoute,
   GamesWouldYouRatherRoute: GamesWouldYouRatherRoute,
   BlogIndexRoute: BlogIndexRoute,
   GamesIndexRoute: GamesIndexRoute,

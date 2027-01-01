@@ -1,45 +1,59 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
 import { useEffect, useMemo, useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { EMOJI_PUZZLES } from "@/data/extra-games";
+import { seeded, shuffled } from "@/lib/utils";
+import { GameLayout } from "@/components/site/GameLayout";
+import type { EmojiPuzzle } from "@/data/extra-games";
+import { bankItems } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/emoji-movie-decoder")({
   loader: () => loadGamePage("emoji-movie-decoder"),
-  head: gameHead("emoji-movie-decoder", { title: 'Emoji Movie Decoder — Guess the Film | OMG Games', description: 'Decode a string of emoji into the movie it represents. 10 multiple-choice rounds, streaks and high scores — free in your browser, no signup.' }),
+  head: gameHead("emoji-movie-decoder", {
+    title: "Emoji Movie Decoder — Guess the Film | OMG Games",
+    description:
+      "Decode a string of emoji into the movie it represents. 10 multiple-choice rounds, streaks and high scores — free in your browser, no signup.",
+  }),
   component: Page,
 });
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 function Page() {
-  const deck = useMemo(() => shuffle(EMOJI_PUZZLES).slice(0, 10), []);
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const EMOJI_PUZZLES = useMemo(
+    () => bankItems<EmojiPuzzle>("emoji-movie-decoder", "movie", questions),
+    [questions],
+  );
+  const [game, setGame] = useState(0);
+  const deck = useMemo(
+    () => shuffled(EMOJI_PUZZLES, seeded(data.seed + game)).slice(0, 10),
+    [EMOJI_PUZZLES, data.seed, game],
+  );
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
 
   const card = deck[i];
   const done = i >= deck.length;
-  const options = useMemo(() => (card ? shuffle(card.options) : []), [card]);
+  const options = useMemo(
+    () => (card ? shuffled(card.options, seeded(data.seed + i)) : []),
+    [card, data.seed, i],
+  );
 
   // best score in localStorage
   const [best, setBest] = useState(0);
   useEffect(() => {
-    try { setBest(Number(localStorage.getItem("emoji-best") || "0")); } catch {}
+    try {
+      setBest(Number(localStorage.getItem("emoji-best") || "0"));
+    } catch {}
   }, []);
   useEffect(() => {
     if (done) {
       try {
         const prev = Number(localStorage.getItem("emoji-best") || "0");
-        if (score > prev) { localStorage.setItem("emoji-best", String(score)); setBest(score); }
+        if (score > prev) {
+          localStorage.setItem("emoji-best", String(score));
+          setBest(score);
+        }
       } catch {}
     }
   }, [done, score]);
@@ -48,22 +62,15 @@ function Page() {
     if (picked) return;
     setPicked(opt);
     if (opt === card.answer) setScore((s) => s + 1);
-    setTimeout(() => { setPicked(null); setI((x) => x + 1); }, 900);
+    setTimeout(() => {
+      setPicked(null);
+      setI((x) => x + 1);
+    }, 900);
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Brain · 3 min</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Emoji Movie <span className="text-gradient-chaos">Decoder</span> 🎬
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          We give you the emoji. You give us the movie. 10 rounds. Best score saved to your device.
-        </p>
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
+    <GameLayout slug="emoji-movie-decoder" data={data}>
+      <div className="mt-5 first:mt-0">
         {!done && card ? (
           <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-glow">
             <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -79,9 +86,11 @@ function Page() {
                     key={opt}
                     onClick={() => pick(opt)}
                     className={`rounded-xl border px-4 py-3 text-left font-semibold transition ${
-                      isCorrect ? "border-acid bg-acid text-acid-foreground" :
-                      isWrong ? "border-destructive bg-destructive text-destructive-foreground" :
-                      "border-border bg-secondary hover:border-primary"
+                      isCorrect
+                        ? "border-acid bg-acid text-acid-foreground"
+                        : isWrong
+                          ? "border-destructive bg-destructive text-destructive-foreground"
+                          : "border-border bg-secondary hover:border-primary"
                     }`}
                   >
                     {opt}
@@ -93,29 +102,23 @@ function Page() {
         ) : (
           <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-glow">
             <p className="text-sm uppercase tracking-wider text-muted-foreground">Final score</p>
-            <p className="mt-2 text-6xl font-extrabold text-gradient-chaos">{score} / {deck.length}</p>
+            <p className="mt-2 text-6xl font-extrabold text-gradient-chaos">
+              {score} / {deck.length}
+            </p>
             <p className="mt-3 text-muted-foreground">Best ever on this device: {best}</p>
-            <button onClick={() => location.reload()} className="mt-6 rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow">
+            <button
+              onClick={() => {
+                setI(0);
+                setScore(0);
+                setGame(game + 1);
+              }}
+              className="mt-6 rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+            >
               Play again
             </button>
           </div>
         )}
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">Guess the movie from emojis — instantly</h2>
-        <p className="mt-4 text-foreground/85">
-          Emoji movie quizzes are a tradition at this point, but most of them are 200 questions long and behind
-          a paywall. Ours is 10 rounds, multiple choice, and you can play it on a coffee break. Try beating your
-          own high score, or pass the phone and turn it into a quiz night.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          Brain warm? Sharpen up on <a href="/games/daily-challenge" className="text-primary underline">Daily Challenge Arena</a> or
-          fire up <a href="/games/ai-game-master" className="text-primary underline">AI Game Master</a>.
-        </p>
-      </section>
-
-      <MoreGames slug="emoji-movie-decoder" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }

@@ -1,7 +1,25 @@
 // Content banks for the low-competition SEO game batch.
 
-export const PARANOIA_QUESTIONS: { text: string; level: "mild" | "spicy" | "unhinged" }[] = [
-  { text: "Who is most likely to become internet famous for something embarrassing?", level: "mild" },
+export interface ParanoiaQuestion {
+  text: string;
+  level: "mild" | "spicy" | "unhinged";
+}
+export interface KmkRound {
+  items: [string, string, string];
+  theme: string;
+}
+export interface LyricRound {
+  line: string;
+  answer: string;
+  options: [string, string, string];
+  song: string;
+}
+
+export const PARANOIA_QUESTIONS: ParanoiaQuestion[] = [
+  {
+    text: "Who is most likely to become internet famous for something embarrassing?",
+    level: "mild",
+  },
   { text: "Who would survive the longest without their phone?", level: "mild" },
   { text: "Who gives the worst advice with the most confidence?", level: "mild" },
   { text: "Who is secretly the funniest person here?", level: "mild" },
@@ -23,9 +41,19 @@ export const PARANOIA_QUESTIONS: { text: string; level: "mild" | "spicy" | "unhi
   { text: "Who would fall for an obvious online scam?", level: "unhinged" },
   { text: "Who is most likely to get married on a dare?", level: "unhinged" },
   { text: "Who would read everyone else's messages if they got the chance?", level: "unhinged" },
+  { text: "Who here would be the best at keeping a secret?", level: "mild" },
+  { text: "Who would win a cooking competition?", level: "mild" },
+  { text: "Who has the best laugh?", level: "mild" },
+  { text: "Who would be first to volunteer on a game show?", level: "mild" },
+  { text: "Who is most likely to forget this whole conversation?", level: "spicy" },
+  { text: "Who here would you call in an emergency?", level: "spicy" },
+  { text: "Who would you trust with your phone unlocked?", level: "spicy" },
+  { text: "Who here gives the worst advice?", level: "unhinged" },
+  { text: "Who would you least want to be stuck in a lift with?", level: "unhinged" },
+  { text: "Who is secretly the most competitive?", level: "unhinged" },
 ];
 
-export const KMK_ROUNDS: { items: [string, string, string]; theme: string }[] = [
+export const KMK_ROUNDS: KmkRound[] = [
   { theme: "Breakfast", items: ["Pancakes", "Cold pizza", "A protein shake"] },
   { theme: "Chores", items: ["Laundry", "Dishes", "Taking out the bins"] },
   { theme: "Transport", items: ["The bus", "A shared e-scooter", "Walking in the rain"] },
@@ -38,21 +66,89 @@ export const KMK_ROUNDS: { items: [string, string, string]; theme: string }[] = 
   { theme: "Music", items: ["Elevator jazz", "One song on repeat", "Total silence"] },
   { theme: "Internet", items: ["Autoplay ads", "Cookie banners", "Buffering videos"] },
   { theme: "Social", items: ["Small talk", "Public speaking", "Awkward hugs"] },
+  { theme: "Cartoons", items: ["SpongeBob", "Scooby-Doo", "Peppa Pig"] },
+  { theme: "Desserts", items: ["Cheesecake", "Trifle", "Tiramisu"] },
+  { theme: "Holidays", items: ["Beach", "Ski trip", "City break"] },
+  { theme: "Board games", items: ["Monopoly", "Scrabble", "Cluedo"] },
+  { theme: "Office life", items: ["Stand-up meetings", "Reply-all emails", "Hot desking"] },
+  { theme: "Seasons", items: ["Spring", "Summer", "Autumn"] },
+  { theme: "Drinks", items: ["Coffee", "Tea", "Hot chocolate"] },
+  { theme: "Fairy tales", items: ["Cinderella", "Shrek", "Rapunzel"] },
 ];
 
-export const LYRIC_ROUNDS: { line: string; answer: string; options: [string, string, string]; song: string }[] = [
-  { line: "Twinkle twinkle little ___", answer: "star", options: ["star", "cloud", "moon"], song: "Twinkle Twinkle Little Star" },
-  { line: "Happy birthday to ___", answer: "you", options: ["you", "me", "us"], song: "Happy Birthday" },
-  { line: "Old MacDonald had a ___", answer: "farm", options: ["farm", "barn", "goat"], song: "Old MacDonald Had a Farm" },
-  { line: "Row, row, row your ___", answer: "boat", options: ["boat", "raft", "canoe"], song: "Row Your Boat" },
-  { line: "The wheels on the bus go round and ___", answer: "round", options: ["round", "down", "home"], song: "The Wheels on the Bus" },
-  { line: "Head, shoulders, knees and ___", answer: "toes", options: ["toes", "nose", "hips"], song: "Head, Shoulders, Knees and Toes" },
-  { line: "Mary had a little ___", answer: "lamb", options: ["lamb", "cat", "farm"], song: "Mary Had a Little Lamb" },
-  { line: "If you're happy and you know it, clap your ___", answer: "hands", options: ["hands", "feet", "knees"], song: "If You're Happy and You Know It" },
-  { line: "Rain, rain, go ___", answer: "away", options: ["away", "home", "north"], song: "Rain Rain Go Away" },
-  { line: "For he's a jolly good ___", answer: "fellow", options: ["fellow", "captain", "neighbour"], song: "For He's a Jolly Good Fellow" },
-  { line: "London bridge is falling ___", answer: "down", options: ["down", "over", "apart"], song: "London Bridge Is Falling Down" },
-  { line: "Take me out to the ball ___", answer: "game", options: ["game", "park", "field"], song: "Take Me Out to the Ball Game" },
+export const LYRIC_ROUNDS: LyricRound[] = [
+  {
+    line: "Twinkle twinkle little ___",
+    answer: "star",
+    options: ["star", "cloud", "moon"],
+    song: "Twinkle Twinkle Little Star",
+  },
+  {
+    line: "Happy birthday to ___",
+    answer: "you",
+    options: ["you", "me", "us"],
+    song: "Happy Birthday",
+  },
+  {
+    line: "Old MacDonald had a ___",
+    answer: "farm",
+    options: ["farm", "barn", "goat"],
+    song: "Old MacDonald Had a Farm",
+  },
+  {
+    line: "Row, row, row your ___",
+    answer: "boat",
+    options: ["boat", "raft", "canoe"],
+    song: "Row Your Boat",
+  },
+  {
+    line: "The wheels on the bus go round and ___",
+    answer: "round",
+    options: ["round", "down", "home"],
+    song: "The Wheels on the Bus",
+  },
+  {
+    line: "Head, shoulders, knees and ___",
+    answer: "toes",
+    options: ["toes", "nose", "hips"],
+    song: "Head, Shoulders, Knees and Toes",
+  },
+  {
+    line: "Mary had a little ___",
+    answer: "lamb",
+    options: ["lamb", "cat", "farm"],
+    song: "Mary Had a Little Lamb",
+  },
+  {
+    line: "If you're happy and you know it, clap your ___",
+    answer: "hands",
+    options: ["hands", "feet", "knees"],
+    song: "If You're Happy and You Know It",
+  },
+  {
+    line: "Rain, rain, go ___",
+    answer: "away",
+    options: ["away", "home", "north"],
+    song: "Rain Rain Go Away",
+  },
+  {
+    line: "For he's a jolly good ___",
+    answer: "fellow",
+    options: ["fellow", "captain", "neighbour"],
+    song: "For He's a Jolly Good Fellow",
+  },
+  {
+    line: "London bridge is falling ___",
+    answer: "down",
+    options: ["down", "over", "apart"],
+    song: "London Bridge Is Falling Down",
+  },
+  {
+    line: "Take me out to the ball ___",
+    answer: "game",
+    options: ["game", "park", "field"],
+    song: "Take Me Out to the Ball Game",
+  },
 ];
 
 export const MOST_LIKELY_TO: string[] = [
@@ -76,4 +172,24 @@ export const MOST_LIKELY_TO: string[] = [
   "get a truly regrettable tattoo",
   "eat the same lunch every day for a year",
   "win an award for something unserious",
+  "reply to an email from three months ago",
+  "bring snacks to every meeting",
+  "win a pub quiz on their own",
+  "forget their own birthday",
+  "adopt five pets in one year",
+  "become a famous chef",
+  "talk their way out of a parking ticket",
+  "cry at an advert",
+  "start a band",
+  "run a marathon without training",
+  "know the gossip first",
+  "live abroad one day",
+  "get stuck in a lift",
+  "accidentally reply-all",
+  "plan the perfect surprise party",
+  "survive on a desert island",
+  "laugh at the wrong moment",
+  "become a teacher",
+  "write a bestselling novel",
+  "be late to their own wedding",
 ];

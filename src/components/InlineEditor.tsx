@@ -1,13 +1,10 @@
-// On-page content editor. Signed-in admins get an "Edit page" button on every
-// page; it opens a side panel with the editable records behind whatever page
-// they're on (sections, game copy, blog post, category, cluster, footer,
-// settings) and saves straight back to the CMS tables.
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+// Editing shortcuts for signed-in admins on the public pages: "T" edits a piece
+// of text where it stands, "Edit page" opens the page in the full editor (/admin).
+import { useCallback, useEffect, useState } from "react";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -89,8 +86,6 @@ async function buildGroups(pathname: string): Promise<EditGroup[]> {
         { key: "title", label: "Game title", kind: "text" },
         { key: "tagline", label: "Tagline", kind: "text" },
         { key: "description", label: "Description", kind: "long" },
-        { key: "intro", label: "Intro copy", kind: "long" },
-        { key: "outro", label: "Closing copy", kind: "long" },
         { key: "seo_title", label: "Search title", kind: "text" },
         { key: "seo_description", label: "Search description", kind: "long" },
         { key: "image_url", label: "Cover image URL", kind: "text" },
@@ -214,7 +209,6 @@ async function buildGroups(pathname: string): Promise<EditGroup[]> {
 
 export function InlineEditor() {
   const [isAdmin, setIsAdmin] = useState(false);
-  const [open, setOpen] = useState(false);
   const [groups, setGroups] = useState<EditGroup[] | null>(null);
   const [draft, setDraft] = useState<Record<string, Record<string, string>>>({});
   const [saving, setSaving] = useState(false);
@@ -254,31 +248,6 @@ export function InlineEditor() {
       setGroups([]);
     }
   }, [pathname]);
-
-  useEffect(() => {
-    if (open) void load();
-  }, [open, load]);
-
-  const dirty = useMemo(
-    () => (groups ?? []).filter((g) => g.fields.some((f) => (draft[g.id]?.[f.key] ?? "") !== g.values[f.key])),
-    [groups, draft],
-  );
-
-  async function saveAll() {
-    if (!dirty.length) return;
-    setSaving(true);
-    try {
-      for (const g of dirty) await g.save(draft[g.id] ?? {});
-      await queryClient.invalidateQueries();
-      await router.invalidate();
-      toast.success("Saved. The page is updated.");
-      await load();
-    } catch (err) {
-      toast.error((err as Error).message);
-    } finally {
-      setSaving(false);
-    }
-  }
 
   // ---- Click-to-edit mode ----
   const [pickMode, setPickMode] = useState(false);
@@ -344,7 +313,7 @@ export function InlineEditor() {
       e.stopPropagation();
       const m = findMatch(el);
       if (!m) {
-        toast.error("That text isn't editable yet — use “Edit page” for the full list.");
+        toast.error("Use “Edit page” to change that text.");
         return;
       }
       setTarget({ ...m, x: e.clientX, y: e.clientY });
@@ -386,8 +355,7 @@ export function InlineEditor() {
 
   return (
     <>
-      {!open && (
-        <div data-omg-editor className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
+      <div data-omg-editor className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
           <button
             onClick={() => {
               setPickMode((p) => !p);
@@ -401,18 +369,15 @@ export function InlineEditor() {
           >
             T
           </button>
-          <button
-            onClick={() => {
-              setPickMode(false);
-              setOpen(true);
-            }}
+          <Link
+            to="/admin"
+            search={{ path: pathname === "/" ? "/" : pathname.replace(/\/+$/, "") }}
             className="rounded-full bg-gradient-chaos px-5 py-3 text-sm font-bold text-primary-foreground shadow-glow"
           >
             ✏️ Edit page
-          </button>
-        </div>
-      )}
-      {pickMode && !open && (
+          </Link>
+      </div>
+      {pickMode && (
         <div
           data-omg-editor
           className="fixed bottom-20 right-5 z-50 max-w-xs rounded-lg border border-border bg-card px-3 py-2 text-xs text-muted-foreground shadow-xl"
@@ -445,69 +410,6 @@ export function InlineEditor() {
               {saving ? "Saving…" : "Save"}
             </Button>
           </div>
-        </div>
-      )}
-
-      {open && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          <button
-            aria-label="Close editor"
-            className="flex-1 bg-background/70 backdrop-blur-sm"
-            onClick={() => setOpen(false)}
-          />
-          <aside className="flex h-full w-full max-w-md flex-col border-l border-border bg-card shadow-xl sm:max-w-lg">
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <div>
-                <div className="font-extrabold">Edit this page</div>
-                <div className="text-xs text-muted-foreground">{pathname}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button size="sm" onClick={saveAll} disabled={saving || !dirty.length}>
-                  {saving ? "Saving…" : dirty.length ? `Save (${dirty.length})` : "Saved"}
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setOpen(false)}>
-                  Close
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex-1 space-y-5 overflow-y-auto p-4">
-              {groups === null && <p className="text-sm text-muted-foreground">Loading content…</p>}
-              {groups?.length === 0 && (
-                <p className="text-sm text-muted-foreground">Nothing editable found for this page.</p>
-              )}
-              {(groups ?? []).map((g) => (
-                <div key={g.id} className="rounded-xl border border-border p-4">
-                  <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">{g.label}</h3>
-                  <div className="mt-3 space-y-3">
-                    {g.fields.map((f) => (
-                      <div key={f.key}>
-                        <Label className="text-xs text-muted-foreground">{f.label}</Label>
-                        {f.kind === "long" ? (
-                          <Textarea
-                            rows={f.key.includes("markdown") ? 12 : 4}
-                            className="mt-1"
-                            value={draft[g.id]?.[f.key] ?? ""}
-                            onChange={(e) =>
-                              setDraft((d) => ({ ...d, [g.id]: { ...d[g.id], [f.key]: e.target.value } }))
-                            }
-                          />
-                        ) : (
-                          <Input
-                            className="mt-1"
-                            value={draft[g.id]?.[f.key] ?? ""}
-                            onChange={(e) =>
-                              setDraft((d) => ({ ...d, [g.id]: { ...d[g.id], [f.key]: e.target.value } }))
-                            }
-                          />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </aside>
         </div>
       )}
     </>

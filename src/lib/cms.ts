@@ -1,5 +1,6 @@
 // Shared CMS types + read helpers. Backed by Lovable Cloud tables.
 import { supabase } from "@/integrations/supabase/client";
+import type { SiteIndex } from "@/lib/site";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
@@ -43,6 +44,7 @@ export interface BlogPost {
   seo_description: string | null;
   published: boolean;
   image_url: string;
+  updated_at?: string;
 }
 export interface PageSection {
   id: string;
@@ -97,7 +99,11 @@ export interface SiteSettings {
 }
 
 export async function fetchGames(): Promise<Game[]> {
-  const { data, error } = await sb.from("games").select("*").eq("published", true).order("sort_order");
+  const { data, error } = await sb
+    .from("games")
+    .select("*")
+    .eq("published", true)
+    .order("sort_order");
   if (error) throw error;
   return data ?? [];
 }
@@ -111,27 +117,27 @@ export async function fetchGame(slug: string): Promise<Game | null> {
   return (data as Game | null) ?? null;
 }
 export async function fetchGameContent(slug: string): Promise<GameContent[]> {
-  const { data } = await sb.from("game_content").select("*").eq("game_slug", slug).order("sort_order");
-  return (data as GameContent[]) ?? [];
-}
-export async function fetchAllGameContent(): Promise<GameContent[]> {
-  const { data } = await sb.from("game_content").select("*").order("game_slug").order("sort_order");
+  const { data } = await sb
+    .from("game_content")
+    .select("*")
+    .eq("game_slug", slug)
+    .order("sort_order");
   return (data as GameContent[]) ?? [];
 }
 export async function fetchSections(pageKey: string): Promise<PageSection[]> {
-  const { data } = await sb.from("page_sections").select("*").eq("page_key", pageKey).order("sort_order");
-  return (data as PageSection[]) ?? [];
-}
-export async function fetchAllSections(): Promise<PageSection[]> {
-  const { data } = await sb.from("page_sections").select("*").order("page_key").order("sort_order");
+  const { data } = await sb
+    .from("page_sections")
+    .select("*")
+    .eq("page_key", pageKey)
+    .order("sort_order");
   return (data as PageSection[]) ?? [];
 }
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
-  const { data } = await sb.from("blog_posts").select("*").eq("published", true).order("published_at", { ascending: false });
-  return (data as BlogPost[]) ?? [];
-}
-export async function fetchAllBlogPosts(): Promise<BlogPost[]> {
-  const { data } = await sb.from("blog_posts").select("*").order("published_at", { ascending: false });
+  const { data } = await sb
+    .from("blog_posts")
+    .select("*")
+    .eq("published", true)
+    .order("published_at", { ascending: false });
   return (data as BlogPost[]) ?? [];
 }
 export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
@@ -139,11 +145,11 @@ export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
   return (data as BlogPost | null) ?? null;
 }
 export async function fetchCategories(): Promise<Category[]> {
-  const { data } = await sb.from("categories").select("*").eq("published", true).order("sort_order");
-  return (data as Category[]) ?? [];
-}
-export async function fetchAllCategories(): Promise<Category[]> {
-  const { data } = await sb.from("categories").select("*").order("sort_order");
+  const { data } = await sb
+    .from("categories")
+    .select("*")
+    .eq("published", true)
+    .order("sort_order");
   return (data as Category[]) ?? [];
 }
 export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
@@ -161,19 +167,22 @@ export async function fetchClusters(): Promise<Cluster[]> {
   const { data } = await sb.from("clusters").select("*").eq("published", true).order("sort_order");
   return (data as Cluster[]) ?? [];
 }
-export async function fetchAllClusters(): Promise<Cluster[]> {
-  const { data } = await sb.from("clusters").select("*").order("sort_order");
-  return (data as Cluster[]) ?? [];
-}
 export async function fetchClusterBySlug(slug: string): Promise<Cluster | null> {
   const { data } = await sb.from("clusters").select("*").eq("slug", slug).maybeSingle();
   return (data as Cluster | null) ?? null;
 }
 export async function fetchClusterPages(clusterId: string): Promise<ClusterPage[]> {
-  const { data } = await sb.from("cluster_pages").select("*").eq("cluster_id", clusterId).order("sort_order");
+  const { data } = await sb
+    .from("cluster_pages")
+    .select("*")
+    .eq("cluster_id", clusterId)
+    .order("sort_order");
   return (data as ClusterPage[]) ?? [];
 }
-export async function fetchClusterPage(clusterId: string, slug: string): Promise<ClusterPage | null> {
+export async function fetchClusterPage(
+  clusterId: string,
+  slug: string,
+): Promise<ClusterPage | null> {
   const { data } = await sb
     .from("cluster_pages")
     .select("*")
@@ -195,23 +204,115 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
   );
 }
 
-export function sectionMap(rows: PageSection[]): Record<string, PageSection> {
-  const m: Record<string, PageSection> = {};
-  rows.forEach((r) => {
-    m[r.slot_key] = r;
-  });
-  return m;
+/** Where an old address now lives, if a page was moved in the CMS. */
+export async function fetchRedirect(path: string): Promise<string | null> {
+  const { data } = await sb
+    .from("page_sections")
+    .select("cta_href")
+    .eq("page_key", "redirects")
+    .eq("slot_key", path)
+    .maybeSingle();
+  return (data?.cta_href as string | undefined) || null;
+}
+/** Crawl flags ("noindex nofollow blocked") saved for each page, by page key. */
+export async function fetchCrawlFlags(): Promise<Map<string, string>> {
+  const { data, error } = await sb
+    .from("page_sections")
+    .select("page_key,cta_label")
+    .eq("slot_key", "seo")
+    .neq("cta_label", "");
+  // Without the flags a hidden page would be listed, so callers must know this failed.
+  if (error) throw error;
+  return new Map(
+    ((data as { page_key: string; cta_label: string }[]) ?? []).map((r) => [
+      r.page_key,
+      r.cta_label,
+    ]),
+  );
+}
+/** The games, categories and card details shown on every page. */
+export async function fetchSiteIndex(): Promise<SiteIndex> {
+  const [games, categories, links, cards, alts, privacy] = await Promise.all([
+    fetchGames(),
+    fetchCategories(),
+    sb.from("games_categories").select("game_id,category_id"),
+    sb
+      .from("page_sections")
+      .select("page_key,slot_key,title,subtitle,cta_label")
+      .in("slot_key", ["look", "game"]),
+    sb.from("page_sections").select("page_key,title").eq("slot_key", "alt:cover"),
+    sb
+      .from("page_sections")
+      .select("page_key")
+      .eq("slot_key", "page")
+      .eq("subtitle", "privacy-policy")
+      .eq("cta_label", "published"),
+  ]);
+  const members: SiteIndex["members"] = {};
+  for (const l of (links.data ?? []) as { game_id: string; category_id: string }[])
+    (members[l.category_id] ??= []).push(l.game_id);
+  const looks: SiteIndex["looks"] = {};
+  const players: SiteIndex["players"] = {};
+  for (const c of (cards.data ?? []) as PageSection[])
+    if (c.slot_key === "look")
+      looks[c.page_key] = { title: c.title, subtitle: c.subtitle, cta_label: c.cta_label };
+    else players[c.page_key] = c.title;
+  return {
+    games,
+    categories,
+    members,
+    looks,
+    players,
+    hasPrivacyPolicy: Boolean(privacy.data?.length),
+    alts: Object.fromEntries(
+      ((alts.data ?? []) as PageSection[]).map((r) => [r.page_key, r.title]),
+    ),
+  };
+}
+
+// Standalone pages (/about, /contact…) have no table of their own. Each is one
+// page_sections row with slot "page": title = H1, subtitle = address,
+// body = main text, cta_label = "published" or "draft".
+export interface StandalonePage {
+  page_key: string;
+  slug: string;
+  title: string;
+  body: string;
+  image_url: string;
+  published: boolean;
+  updated_at?: string;
+}
+export function toStandalonePage(row: PageSection & { updated_at?: string }): StandalonePage {
+  return {
+    page_key: row.page_key,
+    slug: row.subtitle,
+    title: row.title,
+    body: row.body,
+    image_url: row.image_url ?? "",
+    published: row.cta_label === "published",
+    updated_at: row.updated_at,
+  };
+}
+export async function fetchStandalonePages(): Promise<StandalonePage[]> {
+  const { data } = await sb
+    .from("page_sections")
+    .select("*")
+    .eq("slot_key", "page")
+    .eq("cta_label", "published");
+  return ((data as PageSection[]) ?? []).map(toStandalonePage);
+}
+export async function fetchStandalonePage(slug: string): Promise<StandalonePage | null> {
+  const { data } = await sb
+    .from("page_sections")
+    .select("*")
+    .eq("slot_key", "page")
+    .eq("subtitle", slug)
+    .eq("cta_label", "published")
+    .limit(1);
+  const row = (data as PageSection[] | null)?.[0];
+  return row ? toStandalonePage(row) : null;
 }
 
 export function getSection(rows: PageSection[], key: string): PageSection | undefined {
   return rows.find((r) => r.slot_key === key);
 }
-
-// All the page keys the CMS knows about — keep in sync with seeded sections.
-// New page keys can be added by inserting a row in the admin.
-export const KNOWN_PAGE_KEYS = [
-  "home",
-  "games-index",
-  "blog-index",
-  "footer",
-] as const;

@@ -1,18 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { fetchSiteSettings } from "@/lib/cms";
-import { excludeAdminFromRobots } from "@/lib/admin-access";
+import { CRAWL_FILE_CACHE, listPublicPages, robotsTxt } from "@/lib/site-index";
 
 export const Route = createFileRoute("/robots.txt")({
   server: {
     handlers: {
       GET: async () => {
-        const settings = await fetchSiteSettings();
-        const body =
-          (settings.robots_txt && settings.robots_txt.trim()) ||
-          "User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: https://omg-games.com/sitemap.xml";
-        return new Response(excludeAdminFromRobots(body), {
-          headers: { "Content-Type": "text/plain", "Cache-Control": "public, max-age=3600" },
+        // Google stops crawling a site whose robots.txt fails, so an unreadable
+        // page list must not take the general rules down with it.
+        const [settings, pages] = await Promise.all([
+          fetchSiteSettings(),
+          listPublicPages().catch(() => []),
+        ]);
+        const rules = settings.robots_txt?.trim() || "User-agent: *\nAllow: /";
+        const blocked = pages.filter((p) => p.flags.blocked).map((p) => p.path);
+        return new Response(robotsTxt(rules, blocked), {
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": CRAWL_FILE_CACHE },
         });
       },
     },

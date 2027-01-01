@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadGamePage, gameHead } from "@/lib/game-page-loader";
-import { useState } from "react";
-import { PageShell } from "@/components/Layout";
-import { MoreGames } from "@/components/MoreGames";
-import { KMK_ROUNDS } from "@/data/seo-games";
+import { useMemo, useState } from "react";
+import { GameLayout } from "@/components/site/GameLayout";
+import type { KmkRound } from "@/data/seo-games";
+import { bankItems, nextIndex } from "@/lib/question-banks";
 
 export const Route = createFileRoute("/games/kiss-marry-kill")({
   loader: () => loadGamePage("kiss-marry-kill"),
@@ -19,7 +19,13 @@ const ROLES = ["Kiss", "Marry", "Kill"] as const;
 type Role = (typeof ROLES)[number];
 
 function Page() {
-  const [idx, setIdx] = useState(() => Math.floor(Math.random() * KMK_ROUNDS.length));
+  const data = Route.useLoaderData();
+  const { questions } = data;
+  const KMK_ROUNDS = useMemo(
+    () => bankItems<KmkRound>("kiss-marry-kill", "trio", questions),
+    [questions],
+  );
+  const [idx, setIdx] = useState(() => Math.floor(data.seed * KMK_ROUNDS.length));
   const [picks, setPicks] = useState<Record<string, Role>>({});
   const round = KMK_ROUNDS[idx];
   const usedRoles = Object.values(picks);
@@ -31,25 +37,13 @@ function Page() {
   }
 
   function next() {
-    let n = idx;
-    while (n === idx) n = Math.floor(Math.random() * KMK_ROUNDS.length);
-    setIdx(n);
+    setIdx(nextIndex(idx, KMK_ROUNDS.length));
     setPicks({});
   }
 
   return (
-    <PageShell>
-      <section className="mx-auto max-w-2xl px-4 pt-12">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Party · Snap decisions</p>
-        <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">
-          Kiss, Marry, <span className="text-gradient-chaos">Kill</span> 💋
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Three things. Three roles. No skipping. Theme: {round.theme}.
-        </p>
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
+    <GameLayout slug="kiss-marry-kill" data={data} status={<>Theme: {round.theme}.</>}>
+      <div className="mt-5 first:mt-0">
         <div className="rounded-3xl border border-border bg-card p-6 shadow-glow">
           <div className="space-y-4">
             {round.items.map((item) => (
@@ -90,34 +84,7 @@ function Page() {
             </button>
           )}
         </div>
-      </section>
-
-      <section className="mx-auto max-w-2xl px-4 py-8">
-        <h2 className="text-2xl font-extrabold">How the kiss marry kill game works</h2>
-        <p className="mt-4 text-foreground/85">
-          You get three options and three roles: kiss, marry, kill. Every option must get exactly one role, so
-          there&apos;s no dodging the awkward one. Our version uses everyday things — chores, snacks, weather,
-          commutes — which somehow makes the arguments longer, not shorter.
-        </p>
-        <h2 className="mt-8 text-2xl font-extrabold">Play solo or with friends</h2>
-        <p className="mt-4 text-foreground/85">
-          Alone it&apos;s a fast decision drill. In a group, everyone locks in an answer before you reveal — then
-          defend your choices.
-        </p>
-        <p className="mt-4 text-foreground/85">
-          Also try{" "}
-          <a href="/games/would-you-rather" className="text-primary underline">
-            Would You Rather
-          </a>{" "}
-          and{" "}
-          <a href="/games/red-flag-green-flag" className="text-primary underline">
-            Red Flag or Green Flag
-          </a>
-          .
-        </p>
-      </section>
-
-      <MoreGames slug="kiss-marry-kill" />
-    </PageShell>
+      </div>
+    </GameLayout>
   );
 }
