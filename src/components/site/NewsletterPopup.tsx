@@ -2,7 +2,6 @@
 // and stays away for a month after it was closed.
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Character } from "@/components/site/Character";
 import { PRIVACY_PATH, signUp, type Popup } from "@/lib/newsletter";
 
 const KEY = "omg-newsletter";
@@ -64,7 +63,7 @@ export function NewsletterPopup({ popup, privacyLink }: { popup: Popup; privacyL
   return (
     <aside
       aria-label="Newsletter"
-      className="fixed inset-x-3 bottom-3 max-sm:[body:has([data-omg-editor])_&]:bottom-20 z-40 rounded-[28px] border-4 border-border bg-[#FFFBF5] p-5 shadow-[0_18px_40px_rgba(43,33,64,.22)] sm:left-5 sm:right-auto sm:w-[380px]"
+      className="fixed inset-x-3 bottom-3 max-sm:[body:has([data-omg-editor])_&]:bottom-20 z-40 rounded-[24px] border-2 border-border bg-white p-5 shadow-[0_18px_40px_rgba(38,16,43,.2)] sm:left-5 sm:right-auto sm:w-[380px]"
     >
       <button
         onClick={close}
@@ -74,14 +73,13 @@ export function NewsletterPopup({ popup, privacyLink }: { popup: Popup; privacyL
         ×
       </button>
       <div className="flex items-center gap-3 pr-9">
-        <Character character="mug" size={56} />
-        <p className="font-display text-2xl font-semibold leading-tight">
+        <p className="font-display text-2xl font-extrabold leading-tight">
           {state === "done" ? "You're on the list." : popup.title}
         </p>
       </div>
       {state === "done" ? (
         <p role="status" className="mt-2">
-          Thank you. Enjoy your break!
+          Thank you. Have fun!
         </p>
       ) : (
         <form onSubmit={submit} className="mt-2">

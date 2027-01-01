@@ -34,8 +34,10 @@ function Page() {
   return (
     <GameLayout slug="hot-take-roulette" data={data}>
       <div className="mt-5 first:mt-0">
-        <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
-          <p className="text-2xl font-bold leading-snug">"{take.text}"</p>
+        <div>
+          <p className="text-[1.75rem] font-extrabold leading-tight text-balance sm:text-4xl">
+            "{take.text}"
+          </p>
 
           {!voted ? (
             <div className="mt-6 grid grid-cols-2 gap-3">
@@ -43,13 +45,13 @@ function Page() {
                 onClick={() => setVoted("recoil")}
                 className="rounded-xl bg-destructive px-6 py-4 font-extrabold text-destructive-foreground"
               >
-                😬 Recoil
+                Recoil
               </button>
               <button
                 onClick={() => setVoted("agree")}
-                className="rounded-xl bg-acid px-6 py-4 font-extrabold text-acid-foreground shadow-acid"
+                className="rounded-xl bg-play-green px-6 py-4 font-extrabold text-white"
               >
-                🔥 Agree
+                Agree
               </button>
             </div>
           ) : (
@@ -63,7 +65,7 @@ function Page() {
               </p>
               <button
                 onClick={next}
-                className="mt-2 w-full rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+                className="mt-2 w-full rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
               >
                 Next take →
               </button>

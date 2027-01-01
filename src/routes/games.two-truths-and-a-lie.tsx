@@ -102,7 +102,7 @@ function Page() {
             {set.hint && <p className="mt-1 text-sm text-muted-foreground">{set.hint}</p>}
             <button
               onClick={next}
-              className="mt-4 w-full rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+              className="mt-4 w-full rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
             >
               Next round →
             </button>

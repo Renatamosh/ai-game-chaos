@@ -44,7 +44,7 @@ function Page() {
   return (
     <GameLayout slug="kiss-marry-kill" data={data} status={<>Theme: {round.theme}.</>}>
       <div className="mt-5 first:mt-0">
-        <div className="rounded-3xl border border-border bg-card p-6 shadow-glow">
+        <div>
           <div className="space-y-4">
             {round.items.map((item) => (
               <div key={item} className="rounded-2xl bg-secondary/50 p-4">
@@ -60,7 +60,7 @@ function Page() {
                         onClick={() => assign(item, r)}
                         className={`flex-1 rounded-xl px-3 py-2 text-sm font-bold transition ${
                           active
-                            ? "bg-acid text-acid-foreground shadow-acid"
+                            ? "bg-acid text-acid-foreground"
                             : taken
                               ? "bg-muted text-muted-foreground opacity-50"
                               : "bg-background hover:bg-background/70"
@@ -78,7 +78,7 @@ function Page() {
           {done && (
             <button
               onClick={next}
-              className="mt-6 w-full rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+              className="mt-6 w-full rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
             >
               Next trio →
             </button>

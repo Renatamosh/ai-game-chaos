@@ -16,7 +16,7 @@ import {
 import { TextEditor } from "@/components/admin/TextEditor";
 import { MediaPicker } from "@/components/admin/MediaLibrary";
 import { QuestionBank } from "@/components/admin/QuestionBank";
-import { GameInfoFields, LookFields } from "@/components/admin/GameFields";
+import { GameInfoFields } from "@/components/admin/GameFields";
 import { fetchAllGames, type Game } from "@/lib/cms";
 import {
   deletePage,
@@ -156,7 +156,7 @@ export function PageEditor({
   const heroArea = draft.areas.hero;
   const h1 =
     type === "home"
-      ? `${heroArea?.title ?? ""} ${heroArea?.subtitle ?? ""}`
+      ? (heroArea?.title ?? "")
       : (HAS_HERO.includes(type) ? content.h1 || row.title : row.title) || "";
   const writtenTitle: string = (hasOwnSeo ? row.seo_title : content.seo.title) ?? "";
   const writtenDescription: string =
@@ -171,14 +171,10 @@ export function PageEditor({
     row.description ||
     row.hero_copy ||
     row.tagline ||
-    (type === "home" ? heroArea?.subtitle : content.lead) ||
+    (type === "home" ? heroArea?.body : content.lead) ||
     "";
   const text = [
-    ...(type === "home"
-      ? HOME_AREAS.filter((a) => a.slot !== "featured" && a.slot !== "trending").map(
-          (a) => draft.areas[a.slot]?.body,
-        )
-      : []),
+    ...(type === "home" ? [heroArea?.body] : []),
     type === "game" ? content.lead : (row.description ?? row.hero_copy),
     row.body_markdown ?? row.body,
     content.answer.body,
@@ -356,7 +352,10 @@ export function PageEditor({
             )}
 
             {type === "game" && (
-              <Card title="Game card" help="How the game looks in lists across the site.">
+              <Card
+                title="Game card"
+                help="How the game looks in lists across the site. Every game has its own poster; a cover image replaces it."
+              >
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField
                     label="Name"
@@ -398,7 +397,6 @@ export function PageEditor({
                   alt={content.alts.cover}
                   onAltChange={(v) => setAlt("cover", v)}
                 />
-                <LookFields look={draft.look} onChange={(look) => setDraft({ look })} />
               </Card>
             )}
             {type === "game" && (
@@ -524,7 +522,6 @@ export function PageEditor({
                   value={row.description}
                   onChange={(v) => setRow({ description: v })}
                 />
-                <LookFields look={draft.look} onChange={(look) => setDraft({ look })} />
               </Card>
             )}
             {type === "category" && (

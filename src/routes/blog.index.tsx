@@ -44,7 +44,9 @@ export const Route = createFileRoute("/blog/")({
     const hero = getSection(loaderData?.sections ?? [], "hero");
     const posts = loaderData?.posts ?? [];
     const title =
-      seo?.title || plainHeading(hero?.title ?? "") || "Blog — Party Games & Browser Games | OMG Games";
+      seo?.title ||
+      plainHeading(hero?.title ?? "") ||
+      "Blog — Party Games & Browser Games | OMG Games";
     const description =
       seo?.body ||
       hero?.subtitle ||
@@ -81,14 +83,8 @@ function BlogIndex() {
   return (
     <PageShell
       head={
-        <PageHead
-          crumbs={CRUMBS}
-          title={content.h1 || "The OMG Games blog"}
-          look={{ character: "cookie", text: "", color: "salmon" }}
-        >
-          {content.lead && (
-            <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{content.lead}</p>
-          )}
+        <PageHead crumbs={CRUMBS} title={content.h1 || "The OMG Games blog"}>
+          {content.lead && <p className="mt-4 max-w-2xl text-xl">{content.lead}</p>}
         </PageHead>
       }
     >
@@ -112,7 +108,6 @@ function BlogIndex() {
       {hubs.map(({ hub, guides }) => (
         <Section
           key={hub.id}
-          kicker="Guides"
           title={
             <a href={`/clusters/${hub.slug}`} className="hover:text-primary">
               {hub.title}

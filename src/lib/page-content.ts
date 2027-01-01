@@ -13,7 +13,6 @@
 //   game         games: title = players, body = how to play (one step per line),
 //                subtitle = related game slugs, cta_label = heading of the question list,
 //                cta_href = slug of the main category
-//   look         games and categories: title = character, subtitle = its text, cta_label = colour
 //   alt:<name>   title = alt text of one of the page's fixed images (cover, hero, social…)
 //   social       title / body = sharing title / description
 import { Marked, type TokenizerAndRendererExtension } from "marked";

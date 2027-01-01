@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { PageBody } from "@/components/PageContent";
-import { CategoryCards, GameGrid, PageHead, Section } from "@/components/site/blocks";
-import { fetchGames, fetchSections, getSection } from "@/lib/cms";
+import { GameRow, MoreCategories, PageHead, Section } from "@/components/site/blocks";
+import { fetchGames, fetchSections, getSection, type Game } from "@/lib/cms";
 import {
   crumbSchema,
   gameListSchema,
@@ -12,7 +12,7 @@ import {
   resolvePageContent,
   SITE_URL,
 } from "@/lib/page-content";
-import { CUP_SIZES, cupSize, type CupSize } from "@/lib/site";
+import { GAME_LENGTHS, gameLength, useSite, type GameLength } from "@/lib/site";
 
 const CRUMBS = [
   { name: "Home", path: "/" },
@@ -60,11 +60,22 @@ function GamesIndex() {
   const search = Route.useSearch();
   const content = resolvePageContent("games-index", sections);
   const [query, setQuery] = useState(search.q ?? "");
-  const [size, setSize] = useState<CupSize | "All">("All");
+  const [size, setSize] = useState<GameLength | "All">("All");
   const words = query.trim().toLowerCase();
+  const filtered = Boolean(words) || size !== "All";
+  const { categories, gamesIn } = useSite();
+  // Each game once, under the category that says most about it.
+  const left = new Set(games.map((g) => g.slug));
+  const first = ["question-games", "trivia-games", "brain-games", "personality-quizzes"];
+  const rank = (slug: string) => (first.includes(slug) ? first.indexOf(slug) : first.length);
+  const groups = [...categories]
+    .sort((a, b) => rank(a.slug) - rank(b.slug))
+    .map((c) => ({ title: c.title, games: gamesIn(c).filter((g) => left.delete(g.slug)) }))
+    .concat({ title: "More games", games: games.filter((g) => left.has(g.slug)) })
+    .filter((g) => g.games.length);
   const shown = games.filter(
     (g) =>
-      (size === "All" || cupSize(g.time_label) === size) &&
+      (size === "All" || gameLength(g.time_label) === size) &&
       `${g.title} ${g.tagline} ${g.description} ${g.category}`.toLowerCase().includes(words),
   );
 
@@ -73,12 +84,10 @@ function GamesIndex() {
       head={
         <PageHead
           crumbs={CRUMBS}
-          title={content.h1 || "All OMG Games"}
-          look={{ character: "mug", text: "", color: "yellow" }}
+          title={content.h1 || `All ${games.length} free games`}
+          color="#ffe08a"
         >
-          {content.lead && (
-            <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{content.lead}</p>
-          )}
+          {content.lead && <p className="mt-4 max-w-2xl text-xl">{content.lead}</p>}
           <div className="mt-6 flex flex-wrap gap-2.5">
             <input
               type="search"
@@ -86,15 +95,15 @@ function GamesIndex() {
               placeholder="Search games, e.g. trivia"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="min-h-12 w-72 max-w-full rounded-full border-2 border-input bg-card px-5"
+              className="min-h-12 w-72 max-w-full rounded-[13px] border-2 border-plum/40 bg-white px-4"
             />
             <div className="flex flex-wrap gap-2" role="group" aria-label="Length of the game">
-              {(["All", ...CUP_SIZES] as const).map((s) => (
+              {(["All", ...GAME_LENGTHS] as const).map((s) => (
                 <button
                   key={s}
                   aria-pressed={s === size}
                   onClick={() => setSize(s)}
-                  className={`min-h-12 rounded-full border-2 px-4 font-extrabold ${s === size ? "border-plum bg-plum text-cream" : "border-border bg-card hover:border-plum"}`}
+                  className="chip"
                 >
                   {s}
                 </button>
@@ -104,16 +113,32 @@ function GamesIndex() {
         </PageHead>
       }
     >
-      <Section title={size === "All" ? "Every game" : `${size} games`}>
-        <GameGrid games={shown} />
-        {shown.length === 0 && (
-          <p className="text-muted-foreground">No games match. Try another word.</p>
-        )}
-      </Section>
-      <Section title="Browse games by category">
-        <CategoryCards />
-      </Section>
+      {filtered ? (
+        <Section title={`${shown.length} ${shown.length === 1 ? "game" : "games"}`}>
+          <Rows games={shown} />
+          {shown.length === 0 && (
+            <p className="text-muted-foreground">No games match. Try another word.</p>
+          )}
+        </Section>
+      ) : (
+        groups.map((g) => (
+          <Section key={g.title} title={g.title}>
+            <Rows games={g.games} />
+          </Section>
+        ))
+      )}
+      <MoreCategories />
       <PageBody content={content} />
     </PageShell>
+  );
+}
+
+function Rows({ games }: { games: Game[] }) {
+  return (
+    <div className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+      {games.map((g) => (
+        <GameRow key={g.slug} game={g} />
+      ))}
+    </div>
   );
 }

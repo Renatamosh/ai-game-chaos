@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { PageShell } from "@/components/Layout";
 import { AccentText, Markdown, PageBody, QuickAnswer } from "@/components/PageContent";
-import { Crumbs, Facts } from "@/components/site/blocks";
+import { Band, Crumbs, Facts } from "@/components/site/blocks";
 import type { Crumb, PageContent } from "@/lib/page-content";
 
 export function ArticlePage({
@@ -29,23 +29,25 @@ export function ArticlePage({
   return (
     <PageShell
       head={
-        <div className="mx-auto mt-9 max-w-4xl">
-          <Crumbs items={crumbs} />
-          {kicker && <p className="kicker mb-3 text-[15px]">{kicker}</p>}
-          <h1 className="font-display text-4xl font-bold leading-[1.08] sm:text-6xl">
-            <AccentText text={title} />
-          </h1>
-          {lead && <p className="mt-4 text-xl text-muted-foreground">{lead}</p>}
-          {facts.some(Boolean) && <Facts items={facts} />}
-        </div>
+        <Band className="py-10 md:py-16">
+          <div className="mx-auto max-w-3xl">
+            <Crumbs items={crumbs} />
+            {kicker && <p className="mb-2 font-semibold capitalize">{kicker}</p>}
+            <h1 className="title-1">
+              <AccentText text={title} />
+            </h1>
+            {lead && <p className="mt-5 text-xl">{lead}</p>}
+            {facts.some(Boolean) && <Facts items={facts} />}
+          </div>
+        </Band>
       }
     >
-      <article className="mx-auto max-w-4xl space-y-10 px-4 pt-14 sm:px-6">
+      <article className="mx-auto max-w-[calc(48rem+36px)] space-y-10 px-[18px] pt-12">
         {image && (
           <img
             src={image}
             alt={content.alts.cover || title.replace(/\*/g, "")}
-            className="aspect-video w-full rounded-[28px] border-2 border-border object-cover"
+            className="aspect-video w-full rounded-[22px] object-cover"
           />
         )}
         <QuickAnswer content={content} />

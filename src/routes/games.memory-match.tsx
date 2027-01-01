@@ -98,7 +98,7 @@ function MemoryMatch() {
               aria-label={up ? symbol : `Hidden card ${i + 1}`}
               className={`grid aspect-square place-items-center rounded-2xl border-2 text-4xl transition ${
                 matched
-                  ? "border-candy-mint bg-tint-mint"
+                  ? "border-candy-mint bg-candy-mint/25"
                   : up
                     ? "border-plum bg-card"
                     : "border-plum bg-candy-blue hover:-translate-y-0.5"

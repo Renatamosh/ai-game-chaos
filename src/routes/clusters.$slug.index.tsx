@@ -69,7 +69,7 @@ function ClusterIndex() {
           crumbs={crumbs(cluster)}
           pill={`${pages.length} guide${pages.length === 1 ? "" : "s"}`}
           title={cluster.title}
-          look={{ character: "teapot", text: "", color: "lilac" }}
+          color="#e8e0ff"
         >
           {cluster.hero_copy && (
             <Markdown text={cluster.hero_copy} className="mt-4 max-w-2xl" allowH1={page.managed} />
@@ -78,8 +78,10 @@ function ClusterIndex() {
       }
     >
       {page.answer.body && (
-        <div className="mx-auto max-w-4xl px-4 pt-14 sm:px-6">
-          <QuickAnswer content={page} />
+        <div className="gutter pt-14">
+          <div className="max-w-3xl">
+            <QuickAnswer content={page} />
+          </div>
         </div>
       )}
       <Section title="The guides">

@@ -1,44 +1,36 @@
-import { Character } from "@/components/site/Character";
 import type { Game } from "@/lib/cms";
-import { cupSize, useSite } from "@/lib/site";
+import { lettering, poster } from "@/lib/art";
+import { useSite } from "@/lib/site";
 
-export function GameCard({ game }: { game: Game }) {
-  const { look, alt } = useSite();
-  const key = `game:${game.slug}`;
-  const { character, text, color } = look(key);
+/** The picture of a game: its cover image from the CMS, or else its drawn poster. */
+export function GamePicture({ game, className = "" }: { game: Game; className?: string }) {
+  const { alt } = useSite();
+  const src = game.image_url || poster(game.slug);
+  if (!src) return <span className={`block bg-plum ${className}`} />;
+  return (
+    <img
+      src={src}
+      // The name of the game stands next to every drawn poster.
+      alt={game.image_url ? alt(`game:${game.slug}`, game.title) : ""}
+      loading="lazy"
+      className={`object-cover ${className}`}
+    />
+  );
+}
+
+/** A game as a poster. */
+export function GameCard({ game, square }: { game: Game; square?: boolean }) {
   return (
     <a
       href={`/games/${game.slug}`}
-      className="lift flex flex-col gap-2.5 rounded-[26px] border-2 border-border bg-card p-4"
+      className={`lift relative aspect-[5/6.4] overflow-hidden rounded-[22px] bg-plum text-center text-white ${square ? "lg:aspect-square" : ""}`}
     >
-      <span
-        className={`relative grid h-[132px] place-items-center overflow-hidden rounded-[18px] bg-candy-${color}`}
-      >
-        {game.image_url ? (
-          <img
-            src={game.image_url}
-            alt={alt(key, game.title)}
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        ) : (
-          <Character character={character} text={text} size={104} />
-        )}
+      <GamePicture game={game} className="absolute inset-0 h-full w-full" />
+      <span className="absolute inset-x-0 bottom-0 bg-[linear-gradient(#0000,#000d_48%)] px-3 pb-4 pt-16 text-[clamp(1.35rem,2.5vw,2.1rem)] leading-none">
+        <span className={`block text-balance ${lettering(game.slug)}`}>{game.title}</span>
         {game.time_label && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-white px-2.5 py-1 text-sm font-extrabold">
-            {cupSize(game.time_label)}
-          </span>
+          <span className="mt-2 block text-[15px] font-bold leading-tight">{game.time_label}</span>
         )}
-      </span>
-      <strong className="font-display text-[22px] font-semibold leading-tight">{game.title}</strong>
-      <span className="text-muted-foreground">{game.tagline}</span>
-      <span className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className="text-[15px] font-bold text-muted-foreground">
-          {[game.category, game.time_label].filter(Boolean).join(" · ")}
-        </span>
-        <span className="rounded-full bg-plum px-3.5 py-1.5 text-[15px] font-extrabold text-cream">
-          Play →
-        </span>
       </span>
     </a>
   );

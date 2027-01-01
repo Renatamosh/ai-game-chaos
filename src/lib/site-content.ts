@@ -17,13 +17,12 @@ import {
 } from "@/lib/cms-pages";
 import { readTime, type GameInfo } from "@/lib/page-content";
 import { RETIRED_PATHS } from "@/lib/retired";
-import type { Look } from "@/lib/site";
 import content from "@/data/site-content.json";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
 
-interface PageText {
+export interface PageText {
   /** Stays unpublished until someone has filled in the gaps. */
   draft?: boolean;
   row?: Record<string, unknown>;
@@ -34,18 +33,17 @@ interface PageText {
   blocks?: { title: string; body: string }[];
   faqs?: { q: string; a: string }[];
   game?: GameInfo;
-  look?: Look;
   seo?: { title: string; description: string };
   areas?: Record<string, Partial<PageSection>>;
 }
 
-function fill(draft: PageDraft, text: PageText): PageDraft {
+/** The draft with the shipped text filled in. */
+export function fill(draft: PageDraft, text: PageText): PageDraft {
   const { content: c } = draft;
   // The design shows a character where a cover was. The old cover stays as the sharing image.
   const cover = draft.type === "game" ? (draft.row.image_url ?? "") : "";
   return {
     ...draft,
-    look: text.look ?? draft.look,
     row: {
       ...draft.row,
       ...text.row,
@@ -149,7 +147,11 @@ export async function installSiteContent(
   const gameId = (slug: string) => pages.find((p) => p.key === `game:${slug}`)!.id;
   const categoryGames = (slug: string) =>
     (categories.find((c) => c.slug === slug)?.games ?? []).map(gameId);
-  for (const g of games) await save(pages.find((p) => p.key === `game:${g.slug}`)!, g as PageText);
+  for (const g of games)
+    await save(
+      pages.find((p) => p.key === `game:${g.slug}`)!,
+      g as PageText,
+    );
 
   for (const [i, c] of categories.entries()) {
     const paths = [c.slug, c.oldSlug].filter(Boolean).map((s) => `/categories/${s}`);
@@ -191,7 +193,10 @@ export async function installSiteContent(
   for (const p of content.pages) await save(await open("page", [`/${p.slug}`], p.row.title), p);
 
   for (const [type, text] of Object.entries({ home, ...indexes }))
-    await save(pages.find((p) => p.type === type)!, text as PageText);
+    await save(
+      pages.find((p) => p.type === type)!,
+      text as PageText,
+    );
   await saveAreas("footer", footer);
   await saveAreas("site-content", { installed: { title: new Date().toISOString() } });
   return { added: added - kept.length, kept };

@@ -53,7 +53,7 @@ function Page() {
               }}
               className={`rounded-full px-4 py-2 text-sm font-bold capitalize transition ${
                 level === l
-                  ? "bg-gradient-chaos text-primary-foreground shadow-glow"
+                  ? "bg-plum text-primary-foreground"
                   : "bg-secondary hover:bg-secondary/70"
               }`}
             >
@@ -62,8 +62,8 @@ function Page() {
           ))}
         </div>
 
-        <div className="rounded-3xl border border-border bg-card p-8 shadow-glow">
-          <p className="text-2xl font-extrabold leading-snug">{q.text}</p>
+        <div>
+          <p className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl">{q.text}</p>
           {revealed && (
             <p className="mt-4 rounded-xl bg-secondary p-4 font-bold">
               Coin flip:{" "}
@@ -82,7 +82,7 @@ function Page() {
             </button>
             <button
               onClick={next}
-              className="rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+              className="rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
             >
               Next question →
             </button>

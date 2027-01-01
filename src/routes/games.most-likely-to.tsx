@@ -32,14 +32,16 @@ function Page() {
   return (
     <GameLayout slug="most-likely-to" data={data} status={<>Round {count}.</>}>
       <div className="mt-5 first:mt-0">
-        <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-glow">
+        <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             Who is most likely to…
           </p>
-          <p className="mt-4 text-3xl font-extrabold leading-snug">{MOST_LIKELY_TO[idx].text}?</p>
+          <p className="mt-4 text-4xl font-extrabold leading-tight text-balance">
+            {MOST_LIKELY_TO[idx].text}?
+          </p>
           <button
             onClick={next}
-            className="mt-8 w-full rounded-xl bg-gradient-chaos px-6 py-3 font-bold text-primary-foreground shadow-glow"
+            className="mt-8 w-full rounded-xl bg-plum px-6 py-3 font-bold text-primary-foreground"
           >
             Next prompt →
           </button>

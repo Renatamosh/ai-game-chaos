@@ -3,83 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Label } from "@/components/ui/label";
 import { GamePicker } from "@/components/admin/AreaFields";
 import { Card, selectClass, TextField } from "@/components/admin/fields";
-import { Character } from "@/components/site/Character";
 import { fetchSiteIndex, type Game } from "@/lib/cms";
 import type { GameInfo } from "@/lib/page-content";
-import { CHARACTERS, COLORS, type Look } from "@/lib/site";
-
-export function LookFields({
-  look,
-  onChange,
-}: {
-  look: Look | null;
-  onChange: (look: Look) => void;
-}) {
-  if (!look) return null;
-  return (
-    <div>
-      <Label>Picture on the card, when there is no cover image</Label>
-      <div className="mt-2 flex flex-wrap items-center gap-4">
-        <span
-          className={`grid h-24 w-24 place-items-center rounded-2xl bg-candy-${look.color}`}
-          aria-hidden="true"
-        >
-          <Character character={look.character} text={look.text} size={76} />
-        </span>
-        <div className="min-w-0 flex-1 basis-64 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Choice
-              label="Character"
-              value={look.character}
-              choices={CHARACTERS}
-              onChange={(character) => onChange({ ...look, character })}
-            />
-            <Choice
-              label="Background colour"
-              value={look.color}
-              choices={COLORS}
-              onChange={(color) => onChange({ ...look, color })}
-            />
-          </div>
-          {look.character === "card" && (
-            <TextField
-              label="Text on the card (1 to 3 characters)"
-              value={look.text}
-              onChange={(text) => onChange({ ...look, text: [...text].slice(0, 3).join("") })}
-            />
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Choice<T extends string>({
-  label,
-  value,
-  choices,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  choices: readonly T[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <select
-      aria-label={label}
-      className={selectClass}
-      value={value}
-      onChange={(e) => onChange(e.target.value as T)}
-    >
-      {choices.map((c) => (
-        <option key={c} value={c}>
-          {c.charAt(0).toUpperCase() + c.slice(1)}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 export function GameInfoFields({
   info,
