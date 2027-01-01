@@ -126,7 +126,7 @@ export const Route = createFileRoute("/blog/$slug")({
           publisher: {
             "@type": "Organization",
             name: "OMG Games",
-            logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.ico` },
+            logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` },
           },
         },
         crumbSchema(crumbs(a)),
