@@ -10,7 +10,7 @@ export const Route = createFileRoute("/games/hot-take-roulette")({
   head: gameHead("hot-take-roulette", {
     title: "Hot Take Roulette — Opinion Generator | OMG Games",
     description:
-      "Spin random spicy takes about food, the internet, life and relationships. Tap agree or recoil and see how the global split compares to yours.",
+      "Spin random spicy takes about food, the internet, life and relationships. Tap agree or recoil, then defend your side.",
   }),
   component: Page,
 });
@@ -25,14 +25,6 @@ function Page() {
   const [idx, setIdx] = useState(() => Math.floor(data.seed * HOT_TAKES.length));
   const [voted, setVoted] = useState<null | "agree" | "recoil">(null);
   const take = HOT_TAKES[idx];
-
-  const split = useMemo(() => {
-    // Add small jitter so it feels alive, deterministic per take
-    const seed = take.text.length;
-    const jitter = ((seed * 17) % 9) - 4;
-    const agree = Math.max(5, Math.min(95, take.baselineAgree + jitter));
-    return { agree, recoil: 100 - agree };
-  }, [take]);
 
   function next() {
     setIdx(nextIndex(idx, HOT_TAKES.length));
@@ -62,28 +54,12 @@ function Page() {
             </div>
           ) : (
             <div className="mt-6 space-y-3">
-              <Bar
-                label="Agree 🔥"
-                pct={split.agree}
-                highlight={voted === "agree"}
-                color="bg-acid"
-              />
-              <Bar
-                label="Recoil 😬"
-                pct={split.recoil}
-                highlight={voted === "recoil"}
-                color="bg-destructive"
-              />
-              <p className="pt-2 text-sm text-muted-foreground">
-                You're with the{" "}
-                {voted === "agree"
-                  ? split.agree >= 50
-                    ? "majority"
-                    : "minority"
-                  : split.recoil >= 50
-                    ? "majority"
-                    : "minority"}
-                .
+              <p role="status" className="text-lg font-semibold">
+                {voted === "agree" ? "You agree 🔥" : "You recoil 😬"}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Playing with others? Ask who's on the other side and give them 30 seconds to change
+                your mind.
               </p>
               <button
                 onClick={next}
@@ -96,31 +72,5 @@ function Page() {
         </div>
       </div>
     </GameLayout>
-  );
-}
-
-function Bar({
-  label,
-  pct,
-  highlight,
-  color,
-}: {
-  label: string;
-  pct: number;
-  highlight: boolean;
-  color: string;
-}) {
-  return (
-    <div>
-      <div className="mb-1 flex justify-between text-sm font-semibold">
-        <span className={highlight ? "text-primary" : ""}>
-          {label} {highlight && "← you"}
-        </span>
-        <span>{pct}%</span>
-      </div>
-      <div className="h-3 overflow-hidden rounded-full bg-secondary">
-        <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
-      </div>
-    </div>
   );
 }

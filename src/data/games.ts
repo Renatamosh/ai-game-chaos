@@ -15,29 +15,18 @@ export const GAMES: GameMeta[] = [
     title: "Would You Rather Infinite",
     tagline: "Endless dilemmas. Impossible choices.",
     description:
-      "Vote on AI-style dilemmas and see how the world split. Funny, extreme, moral, weird — pick your poison.",
+      "Pick a side on endless dilemmas and defend it. Funny, extreme, moral, weird — pick your poison.",
     category: "Party",
     time: "1 min / round",
     emoji: "🤔",
     keywords: ["would you rather game online", "dilemma generator", "party games online"],
   },
   {
-    slug: "ai-game-master",
-    title: "AI Game Master",
-    tagline: "Choose-your-own chaos, narrated by AI.",
-    description:
-      "Pick a scenario — zombie apocalypse, office drama, space mission — and let the AI write your story turn by turn.",
-    category: "AI",
-    time: "5–10 min",
-    emoji: "🎲",
-    keywords: ["AI text adventure game", "interactive story game", "AI story generator"],
-  },
-  {
     slug: "daily-challenge",
     title: "Daily Challenge Arena",
     tagline: "One new mini-game. Every single day.",
     description:
-      "A rotating reaction puzzle with streaks, global stats, and a shareable result card. Come back tomorrow.",
+      "A rotating reaction puzzle with streaks and a shareable result card. Come back tomorrow.",
     category: "Brain",
     time: "30 sec",
     emoji: "⚡",
@@ -59,7 +48,7 @@ export const GAMES: GameMeta[] = [
     title: "Red Flag or Green Flag",
     tagline: "Swipe-judge dating, friendship & roommate chaos.",
     description:
-      "We show you a behaviour. You decide: red flag or green flag. See how your radar compares to everyone else.",
+      "We show you a behaviour. You decide: red flag or green flag. See whether your radar matches our verdict.",
     category: "Party",
     time: "2 min",
     emoji: "🚩",
@@ -70,7 +59,7 @@ export const GAMES: GameMeta[] = [
     title: "Hot Take Roulette",
     tagline: "Spicy opinions. Agree or recoil.",
     description:
-      "Random spicy takes about food, internet, life and relationships. Tap agree or recoil and see the global split.",
+      "Random spicy takes about food, internet, life and relationships. Tap agree or recoil, then defend your side.",
     category: "Party",
     time: "2 min",
     emoji: "🌶️",
@@ -103,7 +92,7 @@ export const GAMES: GameMeta[] = [
     title: "This or That",
     tagline: "Two options. One tap. Endless.",
     description:
-      "The classic 'this or that' game online — tap your pick and see how the world split. Food, life, chaos rounds.",
+      "The classic 'this or that' game online — tap your pick and keep going. Food, life, chaos rounds.",
     category: "Party",
     time: "2 min",
     emoji: "🅰️",

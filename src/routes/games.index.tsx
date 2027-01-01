@@ -38,7 +38,7 @@ export const Route = createFileRoute("/games/")({
     const description =
       seo?.body ||
       hero?.subtitle ||
-      "Browse every OMG Games title — party games, AI adventures, brain teasers.";
+      "Browse every OMG Games title — party games, quizzes, brain teasers.";
     return pageHead({
       path: "/games",
       title,

@@ -11,11 +11,11 @@ describe("homepage game collections", () => {
     expect(new Set([...featured, ...trending].map((g) => g.slug)).size).toBe(12);
   });
   test("a list never repeats a game, and only games picked by hand may show in both lists", () => {
-    const { featured, trending } = homeGameCollections(games, "ai-game-master\nai-game-master\nmissing", "ai-game-master,would-you-rather");
+    const { featured, trending } = homeGameCollections(games, "daily-challenge\ndaily-challenge\nmissing", "daily-challenge,would-you-rather");
     expect(featured).toHaveLength(6);
     expect(trending).toHaveLength(6);
-    expect(featured[0].slug).toBe("ai-game-master");
-    expect(trending.slice(0, 2).map((g) => g.slug)).toEqual(["ai-game-master", "would-you-rather"]);
+    expect(featured[0].slug).toBe("daily-challenge");
+    expect(trending.slice(0, 2).map((g) => g.slug)).toEqual(["daily-challenge", "would-you-rather"]);
     expect(new Set(featured).size).toBe(6);
     expect(new Set(trending).size).toBe(6);
     expect(trending.slice(2).some((g) => featured.includes(g))).toBe(false);

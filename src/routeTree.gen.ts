@@ -21,7 +21,6 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
-import { Route as GamesAiGameMasterRouteImport } from './routes/games.ai-game-master'
 import { Route as GamesDailyChallengeRouteImport } from './routes/games.daily-challenge'
 import { Route as GamesEmojiMovieDecoderRouteImport } from './routes/games.emoji-movie-decoder'
 import { Route as GamesFinishTheLyricRouteImport } from './routes/games.finish-the-lyric'
@@ -100,11 +99,6 @@ const CategoriesSlugRoute = CategoriesSlugRouteImport.update({
 const GamesIndexRoute = GamesIndexRouteImport.update({
   id: '/games/',
   path: '/games/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesAiGameMasterRoute = GamesAiGameMasterRouteImport.update({
-  id: '/games/ai-game-master',
-  path: '/games/ai-game-master',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesDailyChallengeRoute = GamesDailyChallengeRouteImport.update({
@@ -214,7 +208,6 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
-  '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
   '/games/finish-the-lyric': typeof GamesFinishTheLyricRoute
@@ -248,7 +241,6 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
-  '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
   '/games/finish-the-lyric': typeof GamesFinishTheLyricRoute
@@ -283,7 +275,6 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
-  '/games/ai-game-master': typeof GamesAiGameMasterRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
   '/games/finish-the-lyric': typeof GamesFinishTheLyricRoute
@@ -319,7 +310,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
-    | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
     | '/games/finish-the-lyric'
@@ -353,7 +343,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
-    | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
     | '/games/finish-the-lyric'
@@ -387,7 +376,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog/$slug'
     | '/categories/$slug'
-    | '/games/ai-game-master'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
     | '/games/finish-the-lyric'
@@ -422,7 +410,6 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
-  GamesAiGameMasterRoute: typeof GamesAiGameMasterRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
   GamesEmojiMovieDecoderRoute: typeof GamesEmojiMovieDecoderRoute
   GamesFinishTheLyricRoute: typeof GamesFinishTheLyricRoute
@@ -530,13 +517,6 @@ declare module '@tanstack/react-router' {
       path: '/games'
       fullPath: '/games/'
       preLoaderRoute: typeof GamesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/ai-game-master': {
-      id: '/games/ai-game-master'
-      path: '/games/ai-game-master'
-      fullPath: '/games/ai-game-master'
-      preLoaderRoute: typeof GamesAiGameMasterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/daily-challenge': {
@@ -686,7 +666,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
-  GamesAiGameMasterRoute: GamesAiGameMasterRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,
   GamesEmojiMovieDecoderRoute: GamesEmojiMovieDecoderRoute,
   GamesFinishTheLyricRoute: GamesFinishTheLyricRoute,

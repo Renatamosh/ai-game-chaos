@@ -3,12 +3,12 @@ export const FEATURED_GAME_SLUGS = [
   "truth-or-chaos", "red-flag-green-flag", "emoji-movie-decoder",
 ];
 export const TRENDING_GAME_SLUGS = [
-  "ai-game-master", "daily-challenge", "hot-take-roulette",
+  "memory-match", "daily-challenge", "hot-take-roulette",
   "vibe-check", "this-or-that", "two-truths-and-a-lie",
 ];
 // Most-visited public game pages, December 12–19, 2026. Editable in footer sections.
 export const POPULAR_GAME_SLUGS = [
-  "daily-challenge", "would-you-rather", "ai-game-master",
+  "daily-challenge", "would-you-rather", "two-truths-and-a-lie",
   "guess-the-decade", "hot-take-roulette", "this-or-that",
 ];
 
@@ -61,8 +61,8 @@ export const BREAK_PLANS = [
     slot: "plan-15",
     minutes: 15,
     title: "Long brunch · 15 min",
-    subtitle: "A long brunch. One story, two quick rounds to finish.",
-    body: "ai-game-master hot-take-roulette two-truths-and-a-lie",
+    subtitle: "A long brunch. Three rounds to share with whoever is at the table.",
+    body: "most-likely-to hot-take-roulette two-truths-and-a-lie",
   },
 ];
 

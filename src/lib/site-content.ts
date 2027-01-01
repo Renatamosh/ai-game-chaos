@@ -16,6 +16,7 @@ import {
   type PageSummary,
 } from "@/lib/cms-pages";
 import { readTime, type GameInfo } from "@/lib/page-content";
+import { RETIRED_PATHS } from "@/lib/retired";
 import type { Look } from "@/lib/site";
 import content from "@/data/site-content.json";
 
@@ -161,6 +162,15 @@ export async function installSiteContent(
     const { error } = await sb.from("categories").update({ published: false }).eq("id", page.id);
     if (error) throw new Error(error.message);
     await saveRedirect(`/categories/${slug}`, to);
+  }
+
+  for (const [path, to] of Object.entries(RETIRED_PATHS)) {
+    const page = pages.find((p) => p.path === path);
+    if (!page || page.type === "category") continue;
+    const table = page.type === "game" ? "games" : "cluster_pages";
+    const { error } = await sb.from(table).update({ published: false }).eq("id", page.id);
+    if (error) throw new Error(error.message);
+    await saveRedirect(path, to);
   }
 
   for (const p of posts)

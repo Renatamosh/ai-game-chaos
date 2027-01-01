@@ -22,7 +22,6 @@ const look = (character: CharacterName, text: string, color: Color): Look => ({
 });
 const LOOKS: Record<string, Look> = {
   "game:would-you-rather": look("card", "A/B", "yellow"),
-  "game:ai-game-master": look("teapot", "", "lilac"),
   "game:daily-challenge": look("cup", "", "mint"),
   "game:truth-or-chaos": look("dice", "", "salmon"),
   "game:red-flag-green-flag": look("card", "⚑", "salmon"),

@@ -44,11 +44,11 @@ export const Route = createFileRoute("/blog/")({
     const hero = getSection(loaderData?.sections ?? [], "hero");
     const posts = loaderData?.posts ?? [];
     const title =
-      seo?.title || plainHeading(hero?.title ?? "") || "Blog — Browser Games & AI Play | OMG Games";
+      seo?.title || plainHeading(hero?.title ?? "") || "Blog — Party Games & Browser Games | OMG Games";
     const description =
       seo?.body ||
       hero?.subtitle ||
-      "Essays, strategy guides, and dispatches on browser games and AI entertainment.";
+      "Essays, strategy guides, and dispatches on party games and browser games.";
     return pageHead({
       path: "/blog",
       title,

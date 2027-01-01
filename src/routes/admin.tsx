@@ -37,19 +37,30 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
+// Password emails bring people back here with the outcome in the address. Supabase clears it
+// while it signs them in, so it is read as soon as this file loads.
+const arrival = new URLSearchParams(typeof window === "undefined" ? "" : window.location.hash.slice(1));
+const openedFromReset = arrival.get("type") === "recovery";
+const linkFailed = arrival.has("error_code") || arrival.has("error");
+
 function AdminPage() {
   const [session, setSession] = useState<unknown | null | undefined>(undefined);
+  const [newPassword, setNewPassword] = useState(openedFromReset);
 
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase as any).auth.getSession().then(({ data }: any) => setSession(data.session));
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: sub } = (supabase as any).auth.onAuthStateChange((_evt: string, s: unknown) => setSession(s));
+    const { data: sub } = (supabase as any).auth.onAuthStateChange((evt: string, s: unknown) => {
+      if (evt === "PASSWORD_RECOVERY") setNewPassword(true);
+      setSession(s);
+    });
     return () => sub?.subscription?.unsubscribe?.();
   }, []);
 
   if (session === undefined) return <Shell><div className="p-8 text-muted-foreground">Loading…</div></Shell>;
   if (!session) return <AuthScreen />;
+  if (newPassword) return <NewPasswordScreen onDone={() => setNewPassword(false)} />;
   return <Dashboard key={(session as { user: { id: string } }).user.id} userId={(session as { user: { id: string } }).user.id} />;
 }
 
@@ -69,12 +80,54 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function AuthScreen() {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [email, setEmail] = useState("");
+function NewPasswordScreen({ onDone }: { onDone: () => void }) {
   const [pwd, setPwd] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).auth.updateUser({ password: pwd });
+    setBusy(false);
+    if (error) return setError(error.message);
+    toast.success("New password saved.");
+    onDone();
+  }
+
+  return (
+    <Shell>
+      <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-border bg-card p-6">
+        <h1 className="text-2xl font-extrabold">Choose a new password</h1>
+        <form className="mt-6 space-y-3" onSubmit={submit}>
+          <div>
+            <Label htmlFor="new-pwd">New password</Label>
+            <Input id="new-pwd" type="password" autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} required minLength={8} />
+          </div>
+          {error && (
+            <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <Button type="submit" disabled={busy} className="w-full">
+            {busy ? "…" : "Save password"}
+          </Button>
+        </form>
+      </div>
+    </Shell>
+  );
+}
+
+function AuthScreen() {
+  const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
+  const [email, setEmail] = useState("");
+  const [pwd, setPwd] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(
+    linkFailed ? "That link has expired or was already used. Ask for a new one below." : null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
@@ -85,7 +138,11 @@ function AuthScreen() {
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const auth = (supabase as any).auth;
-      if (mode === "signup") {
+      if (mode === "reset") {
+        const { error } = await auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/admin` });
+        if (error) throw error;
+        setNotice("If that email has an account, a link to choose a new password is on its way. Check your spam folder too.");
+      } else if (mode === "signup") {
         const redirectTo = `${window.location.origin}/admin`;
         const { error } = await auth.signUp({ email, password: pwd, options: { emailRedirectTo: redirectTo } });
         if (error) throw error;
@@ -133,19 +190,23 @@ function AuthScreen() {
             Create account
           </button>
         </div>
-        <h1 className="text-2xl font-extrabold">{mode === "signup" ? "Create admin account" : "Admin sign in"}</h1>
+        <h1 className="text-2xl font-extrabold">{mode === "signup" ? "Create account" : mode === "reset" ? "Reset your password" : "Admin sign in"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          The first account to sign up becomes the site admin automatically.
+          {mode === "reset"
+            ? "Enter your email and we'll send you a link to choose a new password."
+            : "Only accounts with admin rights can open the admin area."}
         </p>
         <form className="mt-6 space-y-3" onSubmit={submit}>
           <div>
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
-          <div>
-            <Label htmlFor="pwd">Password</Label>
-            <Input id="pwd" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} required minLength={6} />
-          </div>
+          {mode !== "reset" && (
+            <div>
+              <Label htmlFor="pwd">Password</Label>
+              <Input id="pwd" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} required minLength={6} />
+            </div>
+          )}
           {error && (
             <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}
@@ -157,8 +218,21 @@ function AuthScreen() {
             </p>
           )}
           <Button type="submit" disabled={busy} className="w-full">
-            {busy ? "…" : mode === "signup" ? "Sign up" : "Sign in"}
+            {busy ? "…" : mode === "signup" ? "Sign up" : mode === "reset" ? "Send the link" : "Sign in"}
           </Button>
+          {mode !== "signup" && (
+            <button
+              type="button"
+              className="w-full text-sm font-semibold underline"
+              onClick={() => {
+                setMode(mode === "reset" ? "signin" : "reset");
+                setError(null);
+                setNotice(null);
+              }}
+            >
+              {mode === "reset" ? "Back to sign in" : "Forgot your password?"}
+            </button>
+          )}
         </form>
       </div>
     </Shell>

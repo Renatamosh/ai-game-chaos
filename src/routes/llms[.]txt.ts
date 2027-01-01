@@ -19,7 +19,7 @@ export const Route = createFileRoute("/llms.txt")({
         const lines: string[] = [
           `# ${settings.site_name || "OMG Games"}`,
           "",
-          `> ${settings.default_description || "Free, instant, AI-powered browser games — party games, would you rather, AI story adventures, and daily challenges. No installs, no signup, just play in your browser."}`,
+          `> ${settings.default_description || "Free, instant, browser games — party games, would you rather, brain teasers, and daily challenges. No installs, no signup, just play in your browser."}`,
           "",
           "## About",
           "",

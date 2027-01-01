@@ -28,7 +28,7 @@ export const PAGE_DEFAULTS: Record<string, PageDefaults> = {
       },
       {
         q: "What kind of games are on OMG Games?",
-        a: "Party games, would you rather, AI story adventures, hot take generators, personality quizzes, and daily challenges.",
+        a: "Party games, would you rather, hot takes, brain teasers, personality quizzes, and daily challenges.",
       },
     ],
   },
@@ -36,7 +36,7 @@ export const PAGE_DEFAULTS: Record<string, PageDefaults> = {
   "game:would-you-rather": {
     label: "Party · 1 min / round",
     h1: "Would You Rather *Infinite*",
-    lead: "Endless dilemmas. Vote and see how everyone else split.",
+    lead: "Endless dilemmas. Pick a side and defend it.",
     blocks: [
       {
         title: "How to play Would You Rather online",
@@ -49,35 +49,15 @@ export const PAGE_DEFAULTS: Record<string, PageDefaults> = {
 - **Extreme** — gut-punch choices nobody wants to make.
 - **Weird** — body-horror, surreal, unhinged.
 
-### Why the global percentages matter
+### Defend your pick
 
-Half the fun of a dilemma game is realising you're the weird one. Every vote you cast updates the split shown after you pick — so you can immediately see whether your call was the popular one or the contrarian one. It's a tiny piece of group psychology, in a tab.
+Half the fun of a dilemma game is realising you're the weird one. Read the question aloud, have everyone choose at the same time, then ask the smaller side to explain. The reasons are always better than the answers.
 
 ### Example dilemmas
 
 "Sneeze glitter for life or cry maple syrup when sad?" "Read every dog's mind or speak fluent dolphin?" "Save five strangers or one person you love?" If you want to skip ahead, our [50 Fun Would You Rather Dilemmas](/blog/fun-dilemmas) post has the all-time greatest hits.
 
-When you're done with dilemmas, the [Truth or Chaos](/games/truth-or-chaos) generator takes the party-game format up a notch, and the [AI Game Master](/games/ai-game-master) swaps multiple-choice for full interactive fiction.`,
-      },
-    ],
-  },
-
-  "game:ai-game-master": {
-    label: "AI · 5–10 min",
-    h1: "AI *Game Master*",
-    lead: "Pick a scenario. The AI writes the story. Your choices shape it.",
-    blocks: [
-      {
-        title: "An AI text adventure that actually adapts to you",
-        body: `Interactive fiction has been around since the 70s — Zork, Choose Your Own Adventure books, the whole text-adventure renaissance of the 2010s. What's new in 2026 is that the story doesn't have to be written ahead of time. AI Game Master uses a large language model to narrate a fresh story every session, then offers you three choices at every branching point.
-
-### The three opening scenarios
-
-- **Zombie Apocalypse** — classic survival horror.
-- **Office Drama** — corporate satire dialled up.
-- **Deep-Space Mission** — slow-burn sci-fi.
-
-Every choice you make is sent back to the AI as context for the next chapter, so your story is genuinely yours — not a path through a pre-written decision tree. If you like this format, our [post on the future of AI entertainment](/blog/ai-entertainment-future) goes deeper on why this matters.`,
+When you're done with dilemmas, the [Truth or Chaos](/games/truth-or-chaos) generator takes the party-game format up a notch.`,
       },
     ],
   },
@@ -93,7 +73,7 @@ Every choice you make is sent back to the AI as context for the next chapter, so
 
 Tomorrow's challenge will be something else entirely — a sequence-memory test, a colour-matching puzzle, a speed-typing burst. The point is showing up: every day you play, your streak goes up. Miss a day and it resets to zero. Simple, mean, addictive.
 
-Want something less time-pressured? Try [Would You Rather Infinite](/games/would-you-rather) for slow-vote chaos, or [AI Game Master](/games/ai-game-master) for a longer story.`,
+Want something less time-pressured? Try [Would You Rather Infinite](/games/would-you-rather) for endless dilemmas, or [Memory Match](/games/memory-match) for a quiet puzzle.`,
       },
     ],
   },
@@ -107,7 +87,7 @@ Want something less time-pressured? Try [Would You Rather Infinite](/games/would
         title: "Guess the movie from emojis — instantly",
         body: `Emoji movie quizzes are a tradition at this point, but most of them are 200 questions long and behind a paywall. Ours is 10 rounds, multiple choice, and you can play it on a coffee break. Try beating your own high score, or pass the phone and turn it into a quiz night.
 
-Brain warm? Sharpen up on [Daily Challenge Arena](/games/daily-challenge) or fire up [AI Game Master](/games/ai-game-master).`,
+Brain warm? Sharpen up on [Daily Challenge Arena](/games/daily-challenge) or test your memory with [Memory Match](/games/memory-match).`,
       },
     ],
   },
@@ -147,11 +127,11 @@ Love trivia? Try [Two Truths and a Lie](/games/two-truths-and-a-lie) or [Emoji M
   "game:hot-take-roulette": {
     label: "Party · 30 seconds",
     h1: "Hot Take *Roulette* 🌶️",
-    lead: "Random spicy opinions, one at a time. Tap how you feel. See if the world agrees.",
+    lead: "Random spicy opinions, one at a time. Tap how you feel, then defend it.",
     blocks: [
       {
         title: "Why we built a hot take generator",
-        body: `The internet runs on opinions. Hot Take Roulette is the quickest possible version of that loop — one tap, one spicy statement, one number telling you whether you're with the crowd or wildly off-grid. Great for ice-breakers, road trips, or when a meeting cancels.
+        body: `The internet runs on opinions. Hot Take Roulette is the quickest possible version of that loop — one tap, one spicy statement, and a room full of people who suddenly have a lot to say. Great for ice-breakers, road trips, or when a meeting cancels.
 
 For more chaos in two-button form, try [Would You Rather Infinite](/games/would-you-rather) or test your radar in [Red Flag or Green Flag](/games/red-flag-green-flag).`,
       },
@@ -229,7 +209,7 @@ More prompt games: [Never Have I Ever](/games/never-have-i-ever) and [Truth or C
   "game:red-flag-green-flag": {
     label: "Party · swipe judge",
     h1: "Red Flag *or* Green Flag",
-    lead: "10 behaviours. You decide: deal-breaker or keeper. See how your radar matches the crowd.",
+    lead: "10 behaviours. You decide: deal-breaker or keeper. See whether your radar matches our verdict.",
     blocks: [
       {
         title: "A red-flag green-flag game that's actually fun",
@@ -243,11 +223,11 @@ Calibrated your radar? Try [Hot Take Roulette](/games/hot-take-roulette) next, o
   "game:this-or-that": {
     label: "Party",
     h1: "This or *That* 🅰️🅱️",
-    lead: "Two options. One tap. Ride the majority streak.",
+    lead: "Two options. One tap. Keep going.",
     blocks: [
       {
         title: "This or That, the fastest version",
-        body: `This or That is the perfect ice-breaker: no rules, no setup, no losers. We give you two things and you tap the one you'd pick. The score shows how everyone else split — sometimes you're with the crowd, sometimes you're wildly alone.
+        body: `This or That is the perfect ice-breaker: no rules, no setup, no losers. We give you two things and you tap the one you'd pick. Play it out loud with a group and you'll quickly find out who your people are.
 
 If you love this, try [Would You Rather Infinite](/games/would-you-rather) for harder dilemmas, or [Hot Take Roulette](/games/hot-take-roulette) for spicier ones.`,
       },
@@ -263,7 +243,7 @@ If you love this, try [Would You Rather Infinite](/games/would-you-rather) for h
         title: "An online truth or dare that doesn't suck",
         body: `Most online truth-or-dare generators are either way too tame ("what's your favourite colour?") or instantly cross the line. Truth or Chaos splits the difference with three explicit chaos levels — **mild**, **spicy**, and **unhinged** — so you can pick the energy of the room before you start.
 
-It's designed for pass-and-play: one phone, a circle of friends, and a "Pass phone" button so nobody has to type. Pair it with [Would You Rather Infinite](/games/would-you-rather) for full chaotic-evening mode, or wind the night down with [AI Game Master](/games/ai-game-master).`,
+It's designed for pass-and-play: one phone, a circle of friends, and a "Pass phone" button so nobody has to type. Pair it with [Would You Rather Infinite](/games/would-you-rather) for full chaotic-evening mode, or wind the night down with [Two Truths and a Lie](/games/two-truths-and-a-lie).`,
       },
     ],
   },

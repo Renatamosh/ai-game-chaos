@@ -263,9 +263,9 @@
     "tagline": "Two choices. No dodging.",
     "time_label": "1 min",
     "category": "Party",
-    "description": "Play would you rather questions online: funny, moral, weird and work-friendly dilemmas. Pick a side and compare it with an example split. Free, instant, no signup.",
+    "description": "Play would you rather questions online: funny, moral, weird and work-friendly dilemmas. Pick a side and defend it. Free, instant, no signup.",
     "seo_title": "Would You Rather Questions — Free Online Game | OMG Games",
-    "seo_description": "Play would you rather questions online: funny, moral, weird and work-friendly dilemmas. Pick a side and compare it with an example split. Free, instant, no signup."
+    "seo_description": "Play would you rather questions online: funny, moral, weird and work-friendly dilemmas. Pick a side and defend it. Free, instant, no signup."
    },
    "emoji": "",
    "h1": "Would You Rather questions: the online game",
@@ -273,7 +273,7 @@
    "keyword": "would you rather questions",
    "answer": {
     "title": "What is Would You Rather?",
-    "body": "Would You Rather is a question game where you choose between two options, both funny, tricky or strange. This free online version gives you an endless supply of would you rather questions in funny, moral, extreme, weird and work-friendly categories, with an example split to argue about.\n\nTwo options, one choice, no sitting on the fence. Vote on funny, moral, weird and extreme would you rather questions, then compare your pick with an example split. Perfect for a solo break or as an icebreaker on a team call."
+    "body": "Would You Rather is a question game where you choose between two options, both funny, tricky or strange. This free online version gives you an endless supply of would you rather questions in funny, moral, extreme, weird and work-friendly categories, ready for you to argue about.\n\nTwo options, one choice, no sitting on the fence. Pick your side on funny, moral, weird and extreme would you rather questions, then explain why. Perfect for a solo break or as an icebreaker on a team call."
    },
    "blocks": [
     {
@@ -290,7 +290,7 @@
     },
     {
      "title": "Ways to play Would You Rather",
-     "body": "### At a party\n\nRead a question aloud, everyone votes with a hand, then the minority defends their pick.\n\n### At work or on a video call\n\nUse the Work category as a two-minute meeting opener; ask one person to explain their answer.\n\n### With family or a partner\n\nUse the Funny and Weird categories with kids; save Moral for older teens and adults.\n\n### On your own\n\nPlay through a category and see how often you agree with the example split."
+     "body": "### At a party\n\nRead a question aloud, everyone votes with a hand, then the minority defends their pick.\n\n### At work or on a video call\n\nUse the Work category as a two-minute meeting opener; ask one person to explain their answer.\n\n### With family or a partner\n\nUse the Funny and Weird categories with kids; save Moral for older teens and adults.\n\n### On your own\n\nPlay through a category and try to argue for the option you didn't pick."
     },
     {
      "title": "Tips for Would You Rather",
@@ -311,10 +311,6 @@
      "a": "Funny, Moral and Work categories are office-friendly. Extreme and Weird are a little bolder but contain nothing explicit."
     },
     {
-     "q": "How are the percentages calculated?",
-     "a": "They are an example split, made to give you something to argue with. They do not come from live votes."
-    },
-    {
      "q": "What are good would you rather questions for work?",
      "a": "Keep them light and about everyday life: would you rather have a four-day week or a two-hour lunch every day? Choose the Work category for office-safe questions."
     }
@@ -324,7 +320,7 @@
     "steps": [
      "Pick a category, or leave it on All.",
      "Read both options and click the one you would choose.",
-     "Compare your pick with the example split.",
+     "Explain your pick, or ask the group where they stand.",
      "Press Next dilemma for another one."
     ],
     "related": [
@@ -343,9 +339,9 @@
     "tagline": "Two options. One tap. Keep going.",
     "time_label": "2 min",
     "category": "Icebreaker",
-    "description": "Play this or that questions online: coffee or tea, beach or mountains, call or text. Tap your pick, see the split and keep going. A fast, friendly icebreaker.",
+    "description": "Play this or that questions online: coffee or tea, beach or mountains, call or text. Tap your pick, say why and keep going. A fast, friendly icebreaker.",
     "seo_title": "This or That Questions — Quick Online Game | OMG Games",
-    "seo_description": "Play this or that questions online: coffee or tea, beach or mountains, call or text. Tap your pick, see the split and keep going. A fast, friendly icebreaker."
+    "seo_description": "Play this or that questions online: coffee or tea, beach or mountains, call or text. Tap your pick, say why and keep going. A fast, friendly icebreaker."
    },
    "emoji": "",
    "h1": "This or That questions: quick-fire choices",
@@ -353,7 +349,7 @@
    "keyword": "this or that questions",
    "answer": {
     "title": "What is This or That?",
-    "body": "This or That is a quick-fire game of this or that questions: you see two options, like coffee or tea, and pick one in a second. It is one of the easiest icebreaker games for work because there is no wrong answer and every round takes a few seconds.\n\nThe fastest icebreaker there is. Two everyday options appear, you tap one, and you instantly get an example split to compare with. Twenty-five questions about food, life, habits and a few wild cards."
+    "body": "This or That is a quick-fire game of this or that questions: you see two options, like coffee or tea, and pick one in a second. It is one of the easiest icebreaker games for work because there is no wrong answer and every round takes a few seconds.\n\nThe fastest icebreaker there is. Two everyday options appear, you tap one, and the next pair is ready when you are. Twenty-five questions about food, life, habits and a few wild cards."
    },
    "blocks": [
     {
@@ -366,7 +362,7 @@
     },
     {
      "title": "Ways to play This or That",
-     "body": "### At a party\n\nCall both options and have everyone point left or right at once.\n\n### At work or on a video call\n\nAsk five quick pairs at the start of a meeting and put votes in the chat.\n\n### With family or a partner\n\nPlay on long car journeys: one person reads, everyone answers.\n\n### On your own\n\nPlay a full round and see where you match the majority."
+     "body": "### At a party\n\nCall both options and have everyone point left or right at once.\n\n### At work or on a video call\n\nAsk five quick pairs at the start of a meeting and put votes in the chat.\n\n### With family or a partner\n\nPlay on long car journeys: one person reads, everyone answers.\n\n### On your own\n\nPlay a full round and look back at your picks: they say more about you than you expect."
     },
     {
      "title": "Tips for This or That",
@@ -399,9 +395,8 @@
     "players": "1+ players",
     "steps": [
      "Tap the option you prefer.",
-     "Compare it with the example split.",
-     "Press Next round and keep going.",
-     "Side with the majority to grow your streak."
+     "Say why, or ask who agrees with you.",
+     "Press Next round and keep going."
     ],
     "related": [
      "would-you-rather",
@@ -575,9 +570,9 @@
     "tagline": "Spicy opinions. Where do you stand?",
     "time_label": "2 min",
     "category": "Quiz",
-    "description": "Agree or disagree with spicy hot takes and unpopular opinions about food, work and everyday life, then compare with an example split. A quick, fun opinion game.",
+    "description": "Agree or disagree with spicy hot takes and unpopular opinions about food, work and everyday life, then defend your side. A quick, fun opinion game.",
     "seo_title": "Hot Takes Game: Unpopular Opinions to Debate | OMG Games",
-    "seo_description": "Agree or disagree with spicy hot takes and unpopular opinions about food, work and everyday life, then compare with an example split. A quick, fun opinion game."
+    "seo_description": "Agree or disagree with spicy hot takes and unpopular opinions about food, work and everyday life, then defend your side. A quick, fun opinion game."
    },
    "emoji": "",
    "h1": "Hot Take Roulette: agree or disagree with hot takes",
@@ -585,7 +580,7 @@
    "keyword": "hot takes",
    "answer": {
     "title": "What is Hot Take Roulette?",
-    "body": "Hot Take Roulette is an opinion game full of hot takes. You read a hot take, such as 'cereal is a soup', choose agree or disagree, and compare with an example split. It takes about two minutes and is great for starting a debate.\n\nIs cereal a soup? Are voice notes over two minutes acceptable? Spin up a hot take, tap agree or disagree, and see how it compares with an example split."
+    "body": "Hot Take Roulette is an opinion game full of hot takes. You read a hot take, such as 'cereal is a soup', choose agree or disagree, and defend your side. It takes about two minutes and is great for starting a debate.\n\nIs cereal a soup? Are voice notes over two minutes acceptable? Spin up a hot take, tap agree or disagree, and see who in the room backs you up."
    },
    "blocks": [
     {
@@ -598,7 +593,7 @@
     },
     {
      "title": "Ways to play Hot Take Roulette",
-     "body": "### At a party\n\nRead the take, vote, then let one person from each side argue for 30 seconds.\n\n### At work or on a video call\n\nFood and everyday takes make an easy debate starter for teams.\n\n### With family or a partner\n\nGreat for dinner-table debates with older kids.\n\n### On your own\n\nVote on every take and see how often you match the majority."
+     "body": "### At a party\n\nRead the take, vote, then let one person from each side argue for 30 seconds.\n\n### At work or on a video call\n\nFood and everyday takes make an easy debate starter for teams.\n\n### With family or a partner\n\nGreat for dinner-table debates with older kids.\n\n### On your own\n\nVote on every take, then try to argue for the other side."
     },
     {
      "title": "Tips for Hot Take Roulette",
@@ -624,7 +619,7 @@
     },
     {
      "q": "Can I play Hot Take Roulette with friends?",
-     "a": "Yes. Read each take out loud, let everyone vote, then compare the group's answer with the global result."
+     "a": "Yes. Read each take out loud, let everyone vote, then ask one person from each side to explain."
     }
    ],
    "game": {
@@ -632,7 +627,7 @@
     "steps": [
      "Read the hot take.",
      "Tap Agree or Recoil.",
-     "Compare your answer with the example split.",
+     "Defend your answer, or ask the group where they stand.",
      "Press Next take for another one."
     ],
     "related": [
@@ -1343,90 +1338,6 @@
     "listTitle": "",
     "category": "personality-quizzes"
    }
-  },
-  {
-   "slug": "ai-game-master",
-   "row": {
-    "title": "AI Game Master",
-    "tagline": "You choose. The story follows.",
-    "time_label": "5–10 min",
-    "category": "Solo",
-    "description": "Play a free AI text adventure: pick a scenario, read the story and choose what happens next. A five-minute interactive story game that changes every time.",
-    "seo_title": "AI Text Adventure Game — Free Interactive Story | OMG Games",
-    "seo_description": "Play a free AI text adventure: pick a scenario, read the story and choose what happens next. A five-minute interactive story game that changes every time."
-   },
-   "emoji": "",
-   "h1": "AI Game Master: a free AI text adventure",
-   "lead": "You choose. The story follows.",
-   "keyword": "ai text adventure",
-   "answer": {
-    "title": "What is AI Game Master?",
-    "body": "AI Game Master is a free AI text adventure. You choose a setting, like space, the office or a zombie outbreak, and an AI narrator writes the story. At each turn you pick what to do next, so every story is different. A game lasts five to ten minutes.\n\nPick a setting, a deep-space mission, an office mystery or a zombie city, and read the opening scene. Choose one of three actions and the AI Game Master writes what happens next."
-   },
-   "blocks": [
-    {
-     "title": "Like a choose-your-own-adventure book",
-     "body": "If you loved gamebooks as a kid, this is the same idea, except the story is written fresh every time, so no two games are alike."
-    },
-    {
-     "title": "A sample opening",
-     "body": "In the deep-space mission, the story opens three months from Earth. The ship's computer asks a question it should not know how to ask: do you trust the captain? You might answer honestly, check the engine room or wake the crew. Each choice leads to a new scene, such as a hidden corridor glowing green or a radio voice that sounds exactly like yours."
-    },
-    {
-     "title": "How an AI game master works",
-     "body": "A game master runs the story in a tabletop role-playing game. Here, an AI plays that role: it describes the scene, reacts to your choice and keeps track of what has happened so far. You never type long commands; you simply pick what to do next."
-    },
-    {
-     "title": "Story settings",
-     "body": "Pick a deep-space mission, an office mystery or a zombie outbreak. Each setting has its own characters and twists, and the AI narrator responds to the choices you make, so two runs rarely end the same way."
-    },
-    {
-     "title": "Ways to play AI Game Master",
-     "body": "### At a party\n\nRead the story aloud and let the group vote on each choice.\n\n### At work or on a video call\n\nA five-minute team story: each person makes one choice.\n\n### With family or a partner\n\nRead the space or zombie story with older kids and let them decide.\n\n### On your own\n\nPlay a full story in a lunch break, then try another setting."
-    },
-    {
-     "title": "Tips for AI Game Master",
-     "body": "- Choose bold options: stories get more interesting.\n- Try each setting at least once.\n- Read every choice before picking.\n- Replay a story and choose differently to see another ending."
-    },
-    {
-     "title": "More games to play",
-     "body": "Find more [games for one](/categories/games-for-one), or browse [all coffee break games](/games)."
-    }
-   ],
-   "faqs": [
-    {
-     "q": "Is the AI Game Master free?",
-     "a": "Yes. It runs in your browser with no signup."
-    },
-    {
-     "q": "What is an AI text adventure?",
-     "a": "It is an interactive story where an AI writes the scenes and responds to your choices, like a choose-your-own-adventure book that never runs out."
-    },
-    {
-     "q": "How long does an AI adventure take?",
-     "a": "Most stories reach an ending in five to ten minutes, so one fits in a lunch break."
-    },
-    {
-     "q": "Is the content family-friendly?",
-     "a": "Yes. The stories are light and suitable for most ages."
-    }
-   ],
-   "game": {
-    "players": "1 player",
-    "steps": [
-     "Choose a scenario.",
-     "Read the scene.",
-     "Pick one of three actions.",
-     "Keep going for as many turns as your break allows."
-    ],
-    "related": [
-     "vibe-check",
-     "two-truths-and-a-lie",
-     "guess-the-decade"
-    ],
-    "listTitle": "",
-    "category": "games-for-one"
-   }
   }
  ],
  "categories": [
@@ -1755,7 +1666,6 @@
     "guess-the-decade",
     "emoji-movie-decoder",
     "finish-the-lyric",
-    "ai-game-master",
     "vibe-check"
    ],
    "look": {
@@ -1784,7 +1694,7 @@
     },
     {
      "title": "From puzzles to stories",
-     "body": "Prefer quiet focus? Try Memory Match or Word Scramble. Fancy something different? The AI Game Master writes an interactive story that changes with every choice you make."
+     "body": "Prefer quiet focus? Try Memory Match or Word Scramble. Fancy something different? Kiss, Marry, Kill turns breakfasts, chores and apps into very serious decisions."
     }
    ],
    "faqs": [
@@ -1798,7 +1708,7 @@
     },
     {
      "q": "What can I play alone on a short break?",
-     "a": "For one minute, try the reaction test or Vibe Check. For five minutes, play Memory Match and Word Scramble back to back. For a longer break, try the AI Game Master story."
+     "a": "For one minute, try the reaction test or Vibe Check. For five minutes, play Memory Match and Word Scramble back to back. For a longer break, add a round of Guess the Decade."
     },
     {
      "q": "Can I play these games on my phone?",
@@ -1852,7 +1762,7 @@
     "published_at": "2026-05-20",
     "seo_title": "9 Best Online Party Games to Play in Your Browser",
     "seo_description": "The 9 best free online party games you can play in a browser tab, with players, time and what each is best for. No download, no sign-up.",
-    "body_markdown": "## The 9 games at a glance\n\n| Game | Players | Time | Best for |\n| --- | --- | --- | --- |\n| [Would You Rather](/games/would-you-rather) | 1+ players | 1 min | Two choices. No dodging. |\n| [Never Have I Ever](/games/never-have-i-ever) | 3+ players | 5 min+ | Ten fingers. Countless stories. |\n| [Most Likely To](/games/most-likely-to) | 3+ players | 5 min+ | Read it. Point. Explain yourself. |\n| [Paranoia Questions](/games/paranoia-questions) | 4+ players | 10 min+ | Whisper. Point. Panic. |\n| [Truth or Chaos](/games/truth-or-chaos) | 2+ players | 10 min+ | Truth or dare, with a chaos dial. |\n| [Kiss, Marry, Kill](/games/kiss-marry-kill) | 1+ players | 2 min | Three things. Three fates. |\n| [Hot Take Roulette](/games/hot-take-roulette) | 1+ players | 2 min | Spicy opinions. Where do you stand? |\n| [Red Flag or Green Flag](/games/red-flag-green-flag) | 1+ players | 2 min | Judge the behaviour. Red or green? |\n| [This or That](/games/this-or-that) | 1+ players | 2 min | Two options. One tap. Keep going. |\n\n## 1. Would You Rather\n\nThe easiest party game to start with. Everyone picks between two options, then the minority explains themselves. There are funny, moral, extreme, weird and work-friendly questions, so it suits any group. [Play Would You Rather](/games/would-you-rather).\n\n## 2. Never Have I Ever\n\nEveryone holds up ten fingers and puts one down for each thing they have done. The mild level keeps it friendly; the spicy and unhinged levels are for people who know each other well. [Play Never Have I Ever](/games/never-have-i-ever).\n\n## 3. Most Likely To\n\nRead a prompt, count to three, and everyone points at the person most likely to do it. The winner gets ten seconds to defend themselves. It works best with four to ten players. [Play Most Likely To](/games/most-likely-to).\n\n## 4. Paranoia\n\nA whisper game with a twist. One player whispers a question, the next answers out loud with a name, and a coin flip decides whether the question is revealed. Pure suspense. [Play Paranoia](/games/paranoia-questions).\n\n## 5. Truth or Chaos\n\nA truth or dare generator with three levels, so you never run out of ideas. Pass one phone around the room and let each player choose. [Play Truth or Chaos](/games/truth-or-chaos).\n\n## 6. Kiss, Marry, Kill\n\nOur version uses everyday things, such as breakfasts, chores and apps, instead of people. That keeps it funny and safe to play anywhere. [Play Kiss, Marry, Kill](/games/kiss-marry-kill).\n\n## 7. Hot Take Roulette\n\nRead a bold opinion, vote agree or disagree, and see how the rest of the world voted. Great for starting a friendly argument. [Play Hot Take Roulette](/games/hot-take-roulette).\n\n## 8. Red Flag or Green Flag\n\nJudge everyday behaviours from dating, friendship, roommate and work life. Then see whether your radar matches the verdict. [Play Red Flag or Green Flag](/games/red-flag-green-flag).\n\n## 9. This or That\n\nThe fastest of the nine. Two options, one second to choose, no wrong answers. Ideal as a warm-up before a bigger game. [Play This or That](/games/this-or-that).\n\n## How to run an online party night\n\nStart with a game everyone can win, such as This or That. Move to an opinion game like Hot Take Roulette once people are talking. Finish with something that gets personal, such as Most Likely To or Paranoia. Our full guide on [how to host online party games](/clusters/party-games/how-to-host-online-party-games) has a run-of-show you can copy."
+    "body_markdown": "## The 9 games at a glance\n\n| Game | Players | Time | Best for |\n| --- | --- | --- | --- |\n| [Would You Rather](/games/would-you-rather) | 1+ players | 1 min | Two choices. No dodging. |\n| [Never Have I Ever](/games/never-have-i-ever) | 3+ players | 5 min+ | Ten fingers. Countless stories. |\n| [Most Likely To](/games/most-likely-to) | 3+ players | 5 min+ | Read it. Point. Explain yourself. |\n| [Paranoia Questions](/games/paranoia-questions) | 4+ players | 10 min+ | Whisper. Point. Panic. |\n| [Truth or Chaos](/games/truth-or-chaos) | 2+ players | 10 min+ | Truth or dare, with a chaos dial. |\n| [Kiss, Marry, Kill](/games/kiss-marry-kill) | 1+ players | 2 min | Three things. Three fates. |\n| [Hot Take Roulette](/games/hot-take-roulette) | 1+ players | 2 min | Spicy opinions. Where do you stand? |\n| [Red Flag or Green Flag](/games/red-flag-green-flag) | 1+ players | 2 min | Judge the behaviour. Red or green? |\n| [This or That](/games/this-or-that) | 1+ players | 2 min | Two options. One tap. Keep going. |\n\n## 1. Would You Rather\n\nThe easiest party game to start with. Everyone picks between two options, then the minority explains themselves. There are funny, moral, extreme, weird and work-friendly questions, so it suits any group. [Play Would You Rather](/games/would-you-rather).\n\n## 2. Never Have I Ever\n\nEveryone holds up ten fingers and puts one down for each thing they have done. The mild level keeps it friendly; the spicy and unhinged levels are for people who know each other well. [Play Never Have I Ever](/games/never-have-i-ever).\n\n## 3. Most Likely To\n\nRead a prompt, count to three, and everyone points at the person most likely to do it. The winner gets ten seconds to defend themselves. It works best with four to ten players. [Play Most Likely To](/games/most-likely-to).\n\n## 4. Paranoia\n\nA whisper game with a twist. One player whispers a question, the next answers out loud with a name, and a coin flip decides whether the question is revealed. Pure suspense. [Play Paranoia](/games/paranoia-questions).\n\n## 5. Truth or Chaos\n\nA truth or dare generator with three levels, so you never run out of ideas. Pass one phone around the room and let each player choose. [Play Truth or Chaos](/games/truth-or-chaos).\n\n## 6. Kiss, Marry, Kill\n\nOur version uses everyday things, such as breakfasts, chores and apps, instead of people. That keeps it funny and safe to play anywhere. [Play Kiss, Marry, Kill](/games/kiss-marry-kill).\n\n## 7. Hot Take Roulette\n\nRead a bold opinion, vote agree or disagree, and make your case. Great for starting a friendly argument. [Play Hot Take Roulette](/games/hot-take-roulette).\n\n## 8. Red Flag or Green Flag\n\nJudge everyday behaviours from dating, friendship, roommate and work life. Then see whether your radar matches the verdict. [Play Red Flag or Green Flag](/games/red-flag-green-flag).\n\n## 9. This or That\n\nThe fastest of the nine. Two options, one second to choose, no wrong answers. Ideal as a warm-up before a bigger game. [Play This or That](/games/this-or-that).\n\n## How to run an online party night\n\nStart with a game everyone can win, such as This or That. Move to an opinion game like Hot Take Roulette once people are talking. Finish with something that gets personal, such as Most Likely To or Paranoia. Our full guide on [how to host online party games](/clusters/party-games/how-to-host-online-party-games) has a run-of-show you can copy."
    },
    "keyword": "online party games",
    "answer": {
@@ -1883,7 +1793,7 @@
     "published_at": "2026-04-30",
     "seo_title": "How to Play Would You Rather: Rules and Winning Tips",
     "seo_description": "How to play would you rather: the basic rules, house-rule variations, how to defend your pick and the best group sizes. A pocket guide.",
-    "body_markdown": "## The basic rules\n\n1. Choose a reader. They read one would you rather question aloud.\n2. Everyone chooses A or B at the same time, by pointing, holding up fingers or typing in the chat.\n3. \"Neither\" is not allowed. No dodging.\n4. The smallest group explains their choice.\n5. The reader passes to the next player.\n\n## Rule one: defend your pick\n\nThe game is not about the question. It is about the reasons. Pick the option you can argue for most entertainingly, even if it is not your true preference. A clever defence of a strange answer gets more laughs than a sensible answer everyone agrees with.\n\n## Rule two: read the category\n\nEach type of question rewards a different style. Funny questions reward jokes. Moral questions reward a clear principle. Extreme questions reward total commitment. Weird questions reward the most imaginative scenario. In [Would You Rather](/games/would-you-rather) you can pick the category before you start.\n\n## Rule three: use the split\n\nThe online game shows an example split. If you keep landing in the minority, lean into it: you are now the group's contrarian, and people will wait to hear your reasons.\n\n## House rules to try\n\n- **Speed round:** five seconds per question and no explanations, then discuss the three closest splits.\n- **Devil's advocate:** one player must always argue for the less popular option.\n- **Points:** a point for every time you persuade someone to switch sides.\n- **Theme night:** play only work, food or travel questions.\n\n## Best group sizes\n\nWould you rather works with two people, but it is best with four to eight, when there is almost always a split. In larger groups, vote by show of hands and ask one person from each side to speak. For a ready-made list, see our [50 fun would you rather questions](/blog/fun-dilemmas)."
+    "body_markdown": "## The basic rules\n\n1. Choose a reader. They read one would you rather question aloud.\n2. Everyone chooses A or B at the same time, by pointing, holding up fingers or typing in the chat.\n3. \"Neither\" is not allowed. No dodging.\n4. The smallest group explains their choice.\n5. The reader passes to the next player.\n\n## Rule one: defend your pick\n\nThe game is not about the question. It is about the reasons. Pick the option you can argue for most entertainingly, even if it is not your true preference. A clever defence of a strange answer gets more laughs than a sensible answer everyone agrees with.\n\n## Rule two: read the category\n\nEach type of question rewards a different style. Funny questions reward jokes. Moral questions reward a clear principle. Extreme questions reward total commitment. Weird questions reward the most imaginative scenario. In [Would You Rather](/games/would-you-rather) you can pick the category before you start.\n\n## Rule three: use the split\n\nCount the votes in the room. If you keep landing in the minority, lean into it: you are now the group's contrarian, and people will wait to hear your reasons.\n\n## House rules to try\n\n- **Speed round:** five seconds per question and no explanations, then discuss the three closest splits.\n- **Devil's advocate:** one player must always argue for the less popular option.\n- **Points:** a point for every time you persuade someone to switch sides.\n- **Theme night:** play only work, food or travel questions.\n\n## Best group sizes\n\nWould you rather works with two people, but it is best with four to eight, when there is almost always a split. In larger groups, vote by show of hands and ask one person from each side to speak. For a ready-made list, see our [50 fun would you rather questions](/blog/fun-dilemmas)."
    },
    "keyword": "how to play would you rather",
    "answer": {
@@ -1914,7 +1824,7 @@
     "published_at": "2026-05-12",
     "seo_title": "Why Browser Games Are Back: Free Games With No Download",
     "seo_description": "Browser games are back. What changed after Flash, why no-download games suit phones and group chats, and five you can play right now.",
-    "body_markdown": "## A short history\n\nIn the 2000s, browser games meant Flash. Millions of people played quick games at school and work, then Flash faded as phones arrived and app stores took over. Adobe stopped supporting Flash at the end of 2020, and for a while it seemed browser games had gone with it.\n\n## What changed\n\nThree things brought them back. First, browsers grew up: HTML5, JavaScript and WebGL now run smooth games with no plug-in at all. Second, phones became fast enough to play those games in a normal browser tab. Third, group chats became where friends hang out, and a link is the easiest thing in the world to share in a chat.\n\n## Why no download matters\n\nEvery extra step loses players. An app needs a store page, a download, storage space, permissions and often an account. A browser game needs a tap. That is why short games for coffee breaks, meetings and parties work so much better in a browser: the game has started before an app would have finished installing.\n\n## Privacy and safety\n\nBrowser games also ask for less. Our games need no account and store your scores only in your own browser. Nothing is installed on your device, and closing the tab ends the game. If you want to learn more, read our guide to [playing games without downloading](/clusters/browser-games/play-without-download).\n\n## Five browser games to try today\n\n- [Would You Rather](/games/would-you-rather): endless dilemmas with a live vote split.\n- [Memory Match](/games/memory-match): a calm, two-minute memory game.\n- [Daily Challenge Arena](/games/daily-challenge): a 30-second reaction time test.\n- [Emoji Movie Decoder](/games/emoji-movie-decoder): guess the film from emoji.\n- [AI Game Master](/games/ai-game-master): a short interactive story.\n\nYou can find more in our [free browser games hub](/clusters/browser-games)."
+    "body_markdown": "## A short history\n\nIn the 2000s, browser games meant Flash. Millions of people played quick games at school and work, then Flash faded as phones arrived and app stores took over. Adobe stopped supporting Flash at the end of 2020, and for a while it seemed browser games had gone with it.\n\n## What changed\n\nThree things brought them back. First, browsers grew up: HTML5, JavaScript and WebGL now run smooth games with no plug-in at all. Second, phones became fast enough to play those games in a normal browser tab. Third, group chats became where friends hang out, and a link is the easiest thing in the world to share in a chat.\n\n## Why no download matters\n\nEvery extra step loses players. An app needs a store page, a download, storage space, permissions and often an account. A browser game needs a tap. That is why short games for coffee breaks, meetings and parties work so much better in a browser: the game has started before an app would have finished installing.\n\n## Privacy and safety\n\nBrowser games also ask for less. Our games need no account and store your scores only in your own browser. Nothing is installed on your device, and closing the tab ends the game. If you want to learn more, read our guide to [playing games without downloading](/clusters/browser-games/play-without-download).\n\n## Five browser games to try today\n\n- [Would You Rather](/games/would-you-rather): endless dilemmas to argue about.\n- [Memory Match](/games/memory-match): a calm, two-minute memory game.\n- [Daily Challenge Arena](/games/daily-challenge): a 30-second reaction time test.\n- [Emoji Movie Decoder](/games/emoji-movie-decoder): guess the film from emoji.\n- [Word Scramble](/games/word-scramble): ten jumbled words to put right.\n\nYou can find more in our [free browser games hub](/clusters/browser-games)."
    },
    "keyword": "free browser games no download",
    "answer": {
@@ -1945,7 +1855,7 @@
     "published_at": "2026-05-28",
     "seo_title": "AI Games: How AI Is Changing Interactive Entertainment",
     "seo_description": "What AI games are, the main types you can play today, how an AI game master works, and the limits worth knowing about.",
-    "body_markdown": "## What makes AI games different\n\nTraditional games are written in advance: every line of dialogue and every ending exists before you press play. In an AI game, some of that is created on the spot. The game reacts to what you choose, so two players rarely see the same story twice.\n\n## Types of AI games you can play today\n\n- **Story adventures:** an AI narrator describes a scene and you choose what happens next. Our [AI Game Master](/games/ai-game-master) works this way.\n- **Characters you can talk to:** games where you question a suspect or chat to a character in your own words.\n- **Endless question games:** generators that create new prompts for party games, quizzes or debates.\n- **Personalised puzzles:** challenges that adapt to how well you are doing.\n\n## How an AI game master works\n\nIn a tabletop role-playing game, the game master describes the world and reacts to the players. An AI game master does the same job. It keeps track of the story so far, describes the next scene and offers choices that fit. You can read a full walkthrough in [how AI Game Master works](/clusters/ai-games/how-ai-game-master-works).\n\n## Why small games are the best place to start\n\nAI stories are most fun in short sessions. A five-minute adventure has time for a few twists and a satisfying ending, and it fits in a lunch break. Longer stories can lose track of details, which is one of the current limits of the technology.\n\n## Limits and safety\n\nAI can repeat itself, forget earlier details or produce odd results. Good AI games keep stories focused, filter unsuitable content and let you start again at any moment. For better results, see our [prompt tips for AI adventures](/clusters/ai-games/prompt-tips-for-ai-adventures)."
+    "body_markdown": "## What makes AI games different\n\nTraditional games are written in advance: every line of dialogue and every ending exists before you press play. In an AI game, some of that is created on the spot. The game reacts to what you choose, so two players rarely see the same story twice.\n\n## Types of AI games you can play today\n\n- **Story adventures:** an AI narrator describes a scene and you choose what happens next.\n- **Characters you can talk to:** games where you question a suspect or chat to a character in your own words.\n- **Endless question games:** generators that create new prompts for party games, quizzes or debates.\n- **Personalised puzzles:** challenges that adapt to how well you are doing.\n\n## How an AI game master works\n\nIn a tabletop role-playing game, the game master describes the world and reacts to the players. An AI game master does the same job. It keeps track of the story so far, describes the next scene and offers choices that fit.\n\n## Why small games are the best place to start\n\nAI stories are most fun in short sessions. A five-minute adventure has time for a few twists and a satisfying ending, and it fits in a lunch break. Longer stories can lose track of details, which is one of the current limits of the technology.\n\n## Limits and safety\n\nAI can repeat itself, forget earlier details or produce odd results. Good AI games keep stories focused, filter unsuitable content and let you start again at any moment. For better results, see our [prompt tips for AI adventures](/clusters/ai-games/prompt-tips-for-ai-adventures)."
    },
    "keyword": "ai games",
    "answer": {
@@ -1959,11 +1869,11 @@
     },
     {
      "q": "Are AI games free?",
-     "a": "Many are. AI Game Master on OMG Games is free and needs no account."
+     "a": "Many are free to try, often with a daily limit or an account. Check the terms before you share personal details."
     },
     {
      "q": "Is AI-generated content safe for kids?",
-     "a": "Choose games that filter content and keep stories light. Our stories are written to be suitable for most ages."
+     "a": "Choose games that filter content and keep stories light. With younger children, play along and keep an eye on the story."
     }
    ]
   },
@@ -2038,7 +1948,7 @@
     "published_at": "2026-12-23",
     "seo_title": "12 Quick Games to Play at Work on a Break | OMG Games",
     "seo_description": "12 free games to play at work when you need a real break: one-minute games for your desk, five-minute team games and a longer one for lunch. No download.",
-    "body_markdown": "## Games to play at your desk in one to three minutes\n\nThese are for one person. They have a clear end, so a break stays a break.\n\n1. **[Daily Challenge Arena](/games/daily-challenge):** a reaction test with five rounds that takes about thirty seconds. Try to beat yesterday's time.\n2. **[Memory Match](/games/memory-match):** turn over cards and find eight pairs. It is calm and silent, and takes about two minutes.\n3. **[Word Scramble](/games/word-scramble):** ten jumbled words to put right. It is a good reset after an hour of spreadsheets.\n4. **[Emoji Movie Decoder](/games/emoji-movie-decoder):** guess the film from a few emoji.\n5. **[Guess the Decade](/games/guess-the-decade):** three clues, one decade. Ideal if you like pub quizzes.\n\n## Games to play at work with your team\n\nShare your screen or pass a phone around. None of these need preparation, and you can stop after any round.\n\n6. **[This or That](/games/this-or-that):** two options, one quick choice. The easiest way to get a quiet team talking.\n7. **[Would You Rather](/games/would-you-rather):** choose the Work category and let the smaller group defend its answer.\n8. **[Two Truths and a Lie](/games/two-truths-and-a-lie):** play with the surprising facts online, or use our [ideas for writing your own](/blog/two-truths-and-a-lie-ideas).\n9. **[Hot Take Roulette](/games/hot-take-roulette):** small opinions with big debates. Is cereal a soup?\n10. **[Most Likely To](/games/most-likely-to):** everyone points at the same time. Save it for a team that knows each other well.\n\n## Games for a longer lunch break\n\n11. **[AI Game Master](/games/ai-game-master):** choose a setting and an AI narrator writes a story around your decisions. The office scenario is a good place to start.\n12. **[Vibe Check Quiz](/games/vibe-check):** six questions and one result. Play it one after another and compare.\n\n## How to pick a game that fits your break\n\n| Your break | What works | Try |\n| --- | --- | --- |\n| 1 minute | A reaction test or a single round | [Daily Challenge Arena](/games/daily-challenge) |\n| 5 minutes | A puzzle, or one round with colleagues | [Memory Match](/games/memory-match) |\n| 15 minutes | A story, or two team games in a row | [AI Game Master](/games/ai-game-master) |\n\nIf you would like the choice made for you, open the [break planner](/#break-planner) on our homepage. Pick one, five or fifteen minutes and it lines up the games.\n\n## Make it a real break\n\nA game helps most when it feels different from work. If you spend the day reading, pick something visual. If you spend it alone, pick something you can play with a colleague. Stand up, look out of the window for a moment, play your round and then close the tab.\n\nLooking for more puzzles? See all [brain games](/categories/brain-games), or the [five-minute games](/clusters/browser-games/quick-5-minute-games) in our guide to browser games."
+    "body_markdown": "## Games to play at your desk in one to three minutes\n\nThese are for one person. They have a clear end, so a break stays a break.\n\n1. **[Daily Challenge Arena](/games/daily-challenge):** a reaction test with five rounds that takes about thirty seconds. Try to beat yesterday's time.\n2. **[Memory Match](/games/memory-match):** turn over cards and find eight pairs. It is calm and silent, and takes about two minutes.\n3. **[Word Scramble](/games/word-scramble):** ten jumbled words to put right. It is a good reset after an hour of spreadsheets.\n4. **[Emoji Movie Decoder](/games/emoji-movie-decoder):** guess the film from a few emoji.\n5. **[Guess the Decade](/games/guess-the-decade):** three clues, one decade. Ideal if you like pub quizzes.\n\n## Games to play at work with your team\n\nShare your screen or pass a phone around. None of these need preparation, and you can stop after any round.\n\n6. **[This or That](/games/this-or-that):** two options, one quick choice. The easiest way to get a quiet team talking.\n7. **[Would You Rather](/games/would-you-rather):** choose the Work category and let the smaller group defend its answer.\n8. **[Two Truths and a Lie](/games/two-truths-and-a-lie):** play with the surprising facts online, or use our [ideas for writing your own](/blog/two-truths-and-a-lie-ideas).\n9. **[Hot Take Roulette](/games/hot-take-roulette):** small opinions with big debates. Is cereal a soup?\n10. **[Most Likely To](/games/most-likely-to):** everyone points at the same time. Save it for a team that knows each other well.\n\n## Games for a longer lunch break\n\n11. **[Finish the Lyric](/games/finish-the-lyric):** fill in the missing word of a famous line. Play a few rounds together and sing at your own risk.\n12. **[Vibe Check Quiz](/games/vibe-check):** six questions and one result. Play it one after another and compare.\n\n## How to pick a game that fits your break\n\n| Your break | What works | Try |\n| --- | --- | --- |\n| 1 minute | A reaction test or a single round | [Daily Challenge Arena](/games/daily-challenge) |\n| 5 minutes | A puzzle, or one round with colleagues | [Memory Match](/games/memory-match) |\n| 15 minutes | Two or three team games in a row | [Most Likely To](/games/most-likely-to) |\n\nIf you would like the choice made for you, open the [break planner](/#break-planner) on our homepage. Pick one, five or fifteen minutes and it lines up the games.\n\n## Make it a real break\n\nA game helps most when it feels different from work. If you spend the day reading, pick something visual. If you spend it alone, pick something you can play with a colleague. Stand up, look out of the window for a moment, play your round and then close the tab.\n\nLooking for more puzzles? See all [brain games](/categories/brain-games), or the [five-minute games](/clusters/browser-games/quick-5-minute-games) in our guide to browser games."
    },
    "keyword": "games to play at work",
    "answer": {
@@ -2218,7 +2128,7 @@
     "title": "Free Browser Games",
     "hero_copy": "Instant, no-download games you can open in a tab and play for two minutes or two hours.",
     "seo_title": "Free Browser Games: No-Download Guides | OMG Games",
-    "seo_description": "A curated hub of free online browser games — party, AI, reaction, and quiz games that run instantly in any modern browser."
+    "seo_description": "A curated hub of free online browser games — party, brain, reaction, and quiz games that run instantly in any modern browser."
    },
    "keyword": "free browser games",
    "answer": {
@@ -2244,9 +2154,9 @@
      "slug": "play-without-download",
      "row": {
       "title": "Free Browser Games You Can Play Without Downloading Anything",
-      "body_markdown": "\"No download\" used to mean \"worse graphics.\" Not anymore. Modern browsers are full game engines — they run 3D, they stream audio, they persist your progress in local storage. If you know where to look, you never need to install a game again.\n\n## Why browser games are back\n\nFor years, mobile app stores swallowed casual gaming. That's reversing. Browser games have three structural advantages:\n\n- **No install friction.** One tap from a link to playing.\n- **Cross-device by default.** Same URL works on phone, tablet, laptop.\n- **Shareable.** You can send a game to a friend without asking them to sign up for anything.\n\nWe wrote about this in depth: [Why Browser Games Are Back (And Better Than Ever)](/blog/why-browser-games-are-back).\n\n## What OMG Games offers with zero install\n\n- [AI Game Master](/games/ai-game-master) — text adventure with a live AI narrator\n- [Would You Rather Infinite](/games/would-you-rather) — endless dilemmas with global vote splits\n- [Daily Challenge Arena](/games/daily-challenge) — reaction-time streak game\n- [Hot Take Roulette](/games/hot-take-roulette) — spicy opinion generator\n- [Emoji Movie Decoder](/games/emoji-movie-decoder) — trivia with a high-score board\n- [Vibe Check](/games/vibe-check) — six-question personality quiz\n\nEvery game above runs in the browser tab. No signup, no download, no store page.\n\n## What to look for in a good browser game\n\n- **Instant to first input.** Under three seconds from click to playing.\n- **Sensible on mobile.** Tap targets big enough for a thumb.\n- **State that survives a refresh.** Streaks, scores, and progress in local storage.\n- **Zero dark patterns.** No fake timers, no forced signups, no ad walls.\n\n## Related\n\n- [Best Mobile Browser Games](/clusters/browser-games/best-mobile-browser-games)\n- [Quick 5-Minute Games For A Break](/clusters/browser-games/quick-5-minute-games)\n- [The 9 Best Online Party Games](/blog/best-party-games-online)\n",
+      "body_markdown": "\"No download\" used to mean \"worse graphics.\" Not anymore. Modern browsers are full game engines — they run 3D, they stream audio, they persist your progress in local storage. If you know where to look, you never need to install a game again.\n\n## Why browser games are back\n\nFor years, mobile app stores swallowed casual gaming. That's reversing. Browser games have three structural advantages:\n\n- **No install friction.** One tap from a link to playing.\n- **Cross-device by default.** Same URL works on phone, tablet, laptop.\n- **Shareable.** You can send a game to a friend without asking them to sign up for anything.\n\nWe wrote about this in depth: [Why Browser Games Are Back (And Better Than Ever)](/blog/why-browser-games-are-back).\n\n## What OMG Games offers with zero install\n\n- [Would You Rather Infinite](/games/would-you-rather) — dilemmas in five categories, from silly to impossible\n- [Daily Challenge Arena](/games/daily-challenge) — reaction-time streak game\n- [Hot Take Roulette](/games/hot-take-roulette) — spicy opinion generator\n- [Emoji Movie Decoder](/games/emoji-movie-decoder) — trivia with a high-score board\n- [Vibe Check](/games/vibe-check) — six-question personality quiz\n\nEvery game above runs in the browser tab. No signup, no download, no store page.\n\n## What to look for in a good browser game\n\n- **Instant to first input.** Under three seconds from click to playing.\n- **Sensible on mobile.** Tap targets big enough for a thumb.\n- **State that survives a refresh.** Streaks, scores, and progress in local storage.\n- **Zero dark patterns.** No fake timers, no forced signups, no ad walls.\n\n## Related\n\n- [Best Mobile Browser Games](/clusters/browser-games/best-mobile-browser-games)\n- [Quick 5-Minute Games For A Break](/clusters/browser-games/quick-5-minute-games)\n- [The 9 Best Online Party Games](/blog/best-party-games-online)\n",
       "seo_title": "Play Games Without Downloading | OMG Games",
-      "seo_description": "The case for no-download browser games plus a curated list you can open in a tab right now — party, AI, reaction, and quiz games."
+      "seo_description": "The case for no-download browser games plus a curated list you can open in a tab right now — party, brain, reaction, and quiz games."
      }
     },
     {
@@ -2262,7 +2172,7 @@
      "slug": "quick-5-minute-games",
      "row": {
       "title": "Quick 5-Minute Games To Kill A Break",
-      "body_markdown": "The five-minute break is a real design constraint. You have time for one full loop of a game — not a tutorial, not a lobby, not a wait screen. Here are the games we reach for.\n\n## The five-minute loop test\n\nA game passes if you can:\n1. Open it in the browser\n2. Understand the goal without reading anything\n3. Play one complete round\n4. Get a satisfying result (score, personality card, next prompt)\n\nAll in under five minutes. That eliminates most modern games and leaves you with a specific style of design.\n\n## OMG Games that clear the test\n\n- [Emoji Movie Decoder](/games/emoji-movie-decoder) — one puzzle round takes ~90 seconds\n- [Vibe Check Quiz](/games/vibe-check) — 3 minutes end to end\n- [Daily Challenge Arena](/games/daily-challenge) — one reaction session, ~2 minutes\n- [Truth or Chaos](/games/truth-or-chaos) — one prompt cycle, ~1 minute\n- [Hot Take Roulette](/games/hot-take-roulette) — one hot take, one screenshot, done\n\n## When you have more time\n\nAny of the above can loop indefinitely, but if you have ten to twenty minutes, the [AI Game Master](/games/ai-game-master) unlocks — long enough for a full mini-adventure with a real narrative arc.\n\n## Related\n\n- [Free Browser Games You Can Play Without Downloading](/clusters/browser-games/play-without-download)\n- [Build A Daily Game Habit](/clusters/daily-challenges/daily-game-habit)\n",
+      "body_markdown": "The five-minute break is a real design constraint. You have time for one full loop of a game — not a tutorial, not a lobby, not a wait screen. Here are the games we reach for.\n\n## The five-minute loop test\n\nA game passes if you can:\n1. Open it in the browser\n2. Understand the goal without reading anything\n3. Play one complete round\n4. Get a satisfying result (score, personality card, next prompt)\n\nAll in under five minutes. That eliminates most modern games and leaves you with a specific style of design.\n\n## OMG Games that clear the test\n\n- [Emoji Movie Decoder](/games/emoji-movie-decoder) — one puzzle round takes ~90 seconds\n- [Vibe Check Quiz](/games/vibe-check) — 3 minutes end to end\n- [Daily Challenge Arena](/games/daily-challenge) — one reaction session, ~2 minutes\n- [Truth or Chaos](/games/truth-or-chaos) — one prompt cycle, ~1 minute\n- [Hot Take Roulette](/games/hot-take-roulette) — one hot take, one screenshot, done\n\n## When you have more time\n\nAny of the above can loop indefinitely, but if you have ten to twenty minutes, try [Guess the Decade](/games/guess-the-decade) or a few rounds of [Memory Match](/games/memory-match), and see whether you can beat your best score.\n\n## Related\n\n- [Free Browser Games You Can Play Without Downloading](/clusters/browser-games/play-without-download)\n- [Build A Daily Game Habit](/clusters/daily-challenges/daily-game-habit)\n",
       "seo_title": "5 Minute Games to Play on a Break | OMG Games",
       "seo_description": "The five-minute-break test — which browser games actually give you a full loop in five minutes, and which don't. A curated list."
      }
@@ -2273,14 +2183,14 @@
    "slug": "ai-games",
    "row": {
     "title": "AI Games & Story Generators",
-    "hero_copy": "Play generative story adventures, hot take engines, and AI game masters that build worlds around your choices.",
+    "hero_copy": "How AI story games work, what separates a good story generator from a dull one, and the prompts that bring an adventure to life.",
     "seo_title": "AI Games & AI Story Generator Guides | OMG Games",
     "seo_description": "How AI-powered browser games work, the best AI story generators to try, and prompt tips for infinite adventures."
    },
    "keyword": "ai games",
    "answer": {
     "title": "",
-    "body": "AI games use generative AI to write stories, characters and questions while you play, so no two sessions are the same. This hub explains how our AI Game Master works, compares AI story generators you can try and shares prompt tips that make adventures more fun. Every guide links to games you can play in your browser for free."
+    "body": "AI games use generative AI to write stories, characters and questions while you play, so no two sessions are the same. This hub explains what makes a good AI story generator, which genres work best and how to write prompts that lead to better adventures. The guides work with any AI story game or chatbot you like to use."
    },
    "faqs": [
     {
@@ -2288,8 +2198,8 @@
      "a": "An AI that narrates a story game, describes each scene and reacts to your choices, like a tabletop game master."
     },
     {
-     "q": "Do I need an account to play AI games here?",
-     "a": "No. AI Game Master is free and needs no sign-up."
+     "q": "Do I need an account to play AI games?",
+     "a": "It depends on the tool. Many AI story generators ask you to sign up, or limit how much you can play for free each day."
     },
     {
      "q": "Are AI stories different every time?",
@@ -2298,19 +2208,10 @@
    ],
    "guides": [
     {
-     "slug": "how-ai-game-master-works",
-     "row": {
-      "title": "How An AI Game Master Actually Works",
-      "body_markdown": "An AI game master is a language model wearing a dungeon master's hat. It reads your action, imagines a scene, describes it, and asks what you do next. When it's done well, it feels like an infinite text adventure with a live human on the other side.\n\n## The core loop\n\n1. You describe an action (\"I open the door slowly\").\n2. The model receives your action plus the running story state.\n3. It generates the next scene, an outcome, and usually two or three suggested next moves.\n4. You pick one — or write your own.\n\nThe model doing the work in [OMG's AI Game Master](/games/ai-game-master) is Gemini 2.0 Flash via the Lovable AI Gateway. It's fast, cheap, and has a big enough context window to keep the story coherent for a full session.\n\n## Why it feels alive\n\nTraditional text adventures had a fixed tree of choices. If you tried something the designer didn't plan for, the game said \"you can't do that.\" AI game masters have no tree. They read your action in natural language and improvise a response. There's no wrong input.\n\n## What makes an AI adventure good\n\n- **A concrete opening scene.** Vague settings produce vague games.\n- **A goal you can name.** \"Find the missing lantern\" beats \"explore the forest.\"\n- **Bounded stakes.** A tight loop with real consequences beats a sprawling epic.\n\nWe break this down further in [Prompt Tips For AI Adventures](/clusters/ai-games/prompt-tips-for-ai-adventures).\n\n## Where AI entertainment is going\n\nInteractive fiction is the leading edge — but the same tech will drive party games, hot-take generators, and quiz shows. We wrote about the trajectory in [AI Entertainment Is About to Get Weird (In a Good Way)](/blog/ai-entertainment-future).\n\n## Try it now\n\n- [AI Game Master](/games/ai-game-master) — pick a setting, start playing\n- [Would You Rather Infinite](/games/would-you-rather) — an AI-generated infinite dilemma pool\n- [Hot Take Roulette](/games/hot-take-roulette) — AI-generated opinion prompts\n",
-      "seo_title": "How an AI Game Master Works | OMG Games",
-      "seo_description": "What an AI game master is, how the core loop works, why it feels alive, and how to get a good adventure out of one. Free browser version to try."
-     }
-    },
-    {
      "slug": "best-ai-story-generators",
      "row": {
       "title": "The Best AI Story Generators To Try In A Browser",
-      "body_markdown": "AI story generators have moved from \"cool tech demo\" to \"actually fun to play with.\" The good ones give you a real story, not just a wall of text.\n\n## What separates a good AI story generator\n\n- **Structure.** Scene, action, outcome — repeat. Not stream-of-consciousness.\n- **Persistence.** The model remembers what you did five turns ago.\n- **Character voice.** NPCs sound different from each other.\n- **Constraints.** A defined setting beats \"anything can happen.\" Anything happening is boring.\n\n## Genres that work best in AI text adventures\n\n- **Mystery** — you have a goal (solve it), a scene budget, and clear stakes.\n- **Heist** — same appeal, plus escalating difficulty.\n- **Survival horror** — bounded location, ticking pressure, clear win/lose.\n- **Cozy slice-of-life** — surprisingly good, because low stakes forgive AI stumbles.\n\nGenres that don't: pure sandbox, wide-open RPG, anything that requires long-term consequences the model can't track.\n\n## How to actually enjoy one\n\nThe single biggest upgrade is **playing in character**. If you type your actions as if you were narrating them (\"I quietly climb onto the rafter and wait\"), the model responds in kind. If you type like a search query (\"go left, attack\"), you get flat responses back.\n\nMore at [Prompt Tips For AI Adventures](/clusters/ai-games/prompt-tips-for-ai-adventures) and [How An AI Game Master Actually Works](/clusters/ai-games/how-ai-game-master-works).\n\n## Where to start\n\nOpen [AI Game Master](/games/ai-game-master), pick \"mystery\" or \"heist\" for your first session, and give yourself a specific goal in your opening message. Ten minutes later you'll be arguing with a fictional accomplice.\n",
+      "body_markdown": "AI story generators have moved from \"cool tech demo\" to \"actually fun to play with.\" The good ones give you a real story, not just a wall of text.\n\n## What separates a good AI story generator\n\n- **Structure.** Scene, action, outcome — repeat. Not stream-of-consciousness.\n- **Persistence.** The model remembers what you did five turns ago.\n- **Character voice.** NPCs sound different from each other.\n- **Constraints.** A defined setting beats \"anything can happen.\" Anything happening is boring.\n\n## Genres that work best in AI text adventures\n\n- **Mystery** — you have a goal (solve it), a scene budget, and clear stakes.\n- **Heist** — same appeal, plus escalating difficulty.\n- **Survival horror** — bounded location, ticking pressure, clear win/lose.\n- **Cozy slice-of-life** — surprisingly good, because low stakes forgive AI stumbles.\n\nGenres that don't: pure sandbox, wide-open RPG, anything that requires long-term consequences the model can't track.\n\n## How to actually enjoy one\n\nThe single biggest upgrade is **playing in character**. If you type your actions as if you were narrating them (\"I quietly climb onto the rafter and wait\"), the model responds in kind. If you type like a search query (\"go left, attack\"), you get flat responses back.\n\nMore at [Prompt Tips For AI Adventures](/clusters/ai-games/prompt-tips-for-ai-adventures).\n\n## Where to start\n\nOpen the AI story tool you like best, pick \"mystery\" or \"heist\" for your first session, and give yourself a specific goal in your opening message. Ten minutes later you'll be arguing with a fictional accomplice.\n",
       "seo_title": "Best AI Story Generators to Try | OMG Games",
       "seo_description": "What makes a good AI story generator, which genres actually work, and how to get a real narrative arc out of one in a single browser session."
      }
@@ -2319,9 +2220,9 @@
      "slug": "prompt-tips-for-ai-adventures",
      "row": {
       "title": "Prompt Tips For AI Adventures (That Actually Work)",
-      "body_markdown": "If your AI adventures feel flat, it's almost never the model. It's the prompt. Here's what changes an AI game session from mediocre to unforgettable.\n\n## The five rules\n\n### 1. Open with a scene, not a setting\nBad: \"Fantasy dungeon.\"\nGood: \"I'm crouched behind a barrel in a dwarven brewery. The alarm just went off. I have a lockpick and 30 seconds.\"\n\nSpecific inputs produce specific outputs.\n\n### 2. Name a goal\n\"Explore\" is not a goal. \"Steal the ledger from the top floor\" is a goal. AI game masters improvise best when they're steering toward something concrete.\n\n### 3. Play in character\nType your actions as narration, not commands. \"I whisper to the guard: does he know I'm here?\" beats \"talk to guard.\"\n\n### 4. Give the model constraints to obey\nAdd rules in your opening: \"This story is short — under 10 scenes. No new characters after scene 5.\" Models honor stated constraints far better than assumed ones.\n\n### 5. When it drifts, pull it back\nIf the AI wanders off, don't rage-quit. Just say: \"Skip ahead. It's now the next morning. My character has the ledger and is in a safehouse.\"\n\n## Try it\n\n- [AI Game Master](/games/ai-game-master) — the OMG implementation\n- [How An AI Game Master Actually Works](/clusters/ai-games/how-ai-game-master-works) — under the hood\n- [Best AI Story Generators To Try In A Browser](/clusters/ai-games/best-ai-story-generators) — the wider landscape\n\n## Related reading\n\n- [AI Entertainment Is About to Get Weird (In a Good Way)](/blog/ai-entertainment-future)\n- [Why Browser Games Are Back](/blog/why-browser-games-are-back)\n",
+      "body_markdown": "If your AI adventures feel flat, it's almost never the model. It's the prompt. Here's what changes an AI game session from mediocre to unforgettable.\n\n## The five rules\n\n### 1. Open with a scene, not a setting\nBad: \"Fantasy dungeon.\"\nGood: \"I'm crouched behind a barrel in a dwarven brewery. The alarm just went off. I have a lockpick and 30 seconds.\"\n\nSpecific inputs produce specific outputs.\n\n### 2. Name a goal\n\"Explore\" is not a goal. \"Steal the ledger from the top floor\" is a goal. AI game masters improvise best when they're steering toward something concrete.\n\n### 3. Play in character\nType your actions as narration, not commands. \"I whisper to the guard: does he know I'm here?\" beats \"talk to guard.\"\n\n### 4. Give the model constraints to obey\nAdd rules in your opening: \"This story is short — under 10 scenes. No new characters after scene 5.\" Models honor stated constraints far better than assumed ones.\n\n### 5. When it drifts, pull it back\nIf the AI wanders off, don't rage-quit. Just say: \"Skip ahead. It's now the next morning. My character has the ledger and is in a safehouse.\"\n\n## Read next\n\n- [Best AI Story Generators To Try In A Browser](/clusters/ai-games/best-ai-story-generators) — the wider landscape\n\n## Related reading\n\n- [AI Entertainment Is About to Get Weird (In a Good Way)](/blog/ai-entertainment-future)\n- [Why Browser Games Are Back](/blog/why-browser-games-are-back)\n",
       "seo_title": "AI Adventure Prompts: Tips That Work | OMG Games",
-      "seo_description": "Five specific prompt rules that turn a flat AI adventure into a real narrative arc — with a free browser AI game master to try them in."
+      "seo_description": "Five specific prompt rules that turn a flat AI adventure into a real narrative arc in any AI story game."
      }
     }
    ]
@@ -2358,7 +2259,7 @@
      "slug": "daily-game-habit",
      "row": {
       "title": "How To Build A Daily Game Habit That Actually Sticks",
-      "body_markdown": "The reason most \"daily\" games fail is they demand too much time. A five-minute session that runs three days a week beats a thirty-minute session you skip after Tuesday.\n\n## The rules of a sticky daily game\n\n- **One session per day, always the same slot.** Morning coffee. Post-lunch. Commute.\n- **Under five minutes.** Any longer and the friction wins.\n- **Visible streak.** Numbers make you show up.\n- **A single reset moment.** Something that says \"this is the new day's round.\"\n\nThe [Daily Challenge Arena](/games/daily-challenge) is built around exactly this: one round per day, a visible streak counter, reset at midnight local time.\n\n## Why streaks work\n\nStreaks are a commitment device. Each day you show up increases the cost of skipping. That cost is fake — nothing bad happens if you break — but your brain treats it as real. The effect is well-documented in habit research.\n\nThe tradeoff: streaks can turn a fun game into homework. If you feel resentment, break the streak on purpose. It's a game, not a job.\n\n## Stacking daily games\n\nYou can run more than one daily habit without overloading. A typical stack:\n\n- Morning: [Daily Challenge Arena](/games/daily-challenge) reaction round (2 min)\n- Lunch: one [Vibe Check](/games/vibe-check) or [Emoji Movie Decoder](/games/emoji-movie-decoder) round (3 min)\n- Evening: [AI Game Master](/games/ai-game-master) five-scene adventure (10 min)\n\nUnder fifteen minutes total, and every session ends with a clear \"done.\"\n\n## Related\n\n- [Reaction Time Training](/clusters/daily-challenges/reaction-time-training)\n- [Streaks And Focus](/clusters/daily-challenges/streaks-and-focus)\n- [Quick 5-Minute Games](/clusters/browser-games/quick-5-minute-games)\n",
+      "body_markdown": "The reason most \"daily\" games fail is they demand too much time. A five-minute session that runs three days a week beats a thirty-minute session you skip after Tuesday.\n\n## The rules of a sticky daily game\n\n- **One session per day, always the same slot.** Morning coffee. Post-lunch. Commute.\n- **Under five minutes.** Any longer and the friction wins.\n- **Visible streak.** Numbers make you show up.\n- **A single reset moment.** Something that says \"this is the new day's round.\"\n\nThe [Daily Challenge Arena](/games/daily-challenge) is built around exactly this: one round per day, a visible streak counter, reset at midnight local time.\n\n## Why streaks work\n\nStreaks are a commitment device. Each day you show up increases the cost of skipping. That cost is fake — nothing bad happens if you break — but your brain treats it as real. The effect is well-documented in habit research.\n\nThe tradeoff: streaks can turn a fun game into homework. If you feel resentment, break the streak on purpose. It's a game, not a job.\n\n## Stacking daily games\n\nYou can run more than one daily habit without overloading. A typical stack:\n\n- Morning: [Daily Challenge Arena](/games/daily-challenge) reaction round (2 min)\n- Lunch: one [Vibe Check](/games/vibe-check) or [Emoji Movie Decoder](/games/emoji-movie-decoder) round (3 min)\n- Evening: [Word Scramble](/games/word-scramble) or [Guess the Decade](/games/guess-the-decade) (5 min)\n\nUnder fifteen minutes total, and every session ends with a clear \"done.\"\n\n## Related\n\n- [Reaction Time Training](/clusters/daily-challenges/reaction-time-training)\n- [Streaks And Focus](/clusters/daily-challenges/streaks-and-focus)\n- [Quick 5-Minute Games](/clusters/browser-games/quick-5-minute-games)\n",
       "seo_title": "How to Build a Daily Game Habit | OMG Games",
       "seo_description": "The rules of a sticky daily game, why streaks work, and how to stack multiple daily browser games without burning out."
      }
@@ -2403,7 +2304,7 @@
    "draft": true,
    "row": {
     "title": "Privacy policy",
-    "body": "Last updated: 23 December 2026\n\nThis policy explains what OMG Games collects when you visit omg-games.com, why, and what you can do about it. In short: you can play without an account, your scores stay in your own browser, we measure visits with Google Analytics, and we only have your email address if you join the newsletter.\n\n## Who is responsible\n\nThis site is run by ==[legal name of the business or person]==, ==[postal address and country]==. For any question about your data, write to ==[contact email address]==.\n\n## What we collect and why\n\n### When you visit the site\n\nWe use Google Analytics to see how many people visit, which pages they open and roughly where they come from. Google Analytics sets cookies and receives technical data, such as your IP address, browser, device type and the pages you view. We use this to improve the site. The legal basis is ==[consent or legitimate interest, to be confirmed]==.\n\nOur fonts are loaded from Google Fonts, so your browser sends its IP address to Google when it downloads them. The services that host the site also keep short technical logs to deliver pages and to protect the site from misuse.\n\n### When you play\n\nScores, streaks, votes and your break tracker are saved in your own browser (local storage). They are not sent to us. You can remove them at any time by clearing the site data in your browser.\n\nIn AI Game Master, the scenario you choose, the story so far and your choices are sent to an AI service, which writes the next scene. Your name and email address are not part of that.\n\n### When you join the newsletter\n\nIf you fill in the newsletter form, we store your email address, the date and the page you signed up on. We use them only to send you the newsletter. The legal basis is your consent, which you can withdraw at any time.\n\n## Who we share data with\n\nWe do not sell your data. We use these services to run the site:\n\n- **Google Analytics and Google Fonts** (Google), for visitor statistics and fonts.\n- **Lovable and Supabase**, for hosting, the database and the connection to the AI service.\n- **Google Gemini**, through Lovable, for the stories in AI Game Master.\n- ==[newsletter sending service, once chosen]==, to send the newsletter.\n\nSome of these companies process data outside your country, including in the United States. ==[Safeguards for international transfers, to be confirmed]==.\n\n## How long we keep it\n\n- **Newsletter data:** until you unsubscribe or ask us to delete it.\n- **Google Analytics data:** ==[retention period set in Google Analytics]==.\n- **Data in your browser:** until you clear it.\n\n## Your rights\n\nYou can ask us for a copy of your data, and ask us to correct it, delete it, limit how we use it or move it to another service. You can also object to how we use it and withdraw consent at any time. Write to ==[contact email address]== and we will reply within one month.\n\nIf you think we handle your data wrongly, you can complain to the data protection authority in your country.\n\n## Children\n\nOMG Games is made for adults and teenagers. The newsletter is not meant for children under 16. If a child has signed up, write to us and we will remove the address.\n\n## Changes to this policy\n\nWhen we change how we use data, we update this page and the date at the top."
+    "body": "Last updated: 23 December 2026\n\nThis policy explains what OMG Games collects when you visit omg-games.com, why, and what you can do about it. In short: you can play without an account, your scores stay in your own browser, we measure visits with Google Analytics, and we only have your email address if you join the newsletter.\n\n## Who is responsible\n\nThis site is run by ==[legal name of the business or person]==, ==[postal address and country]==. For any question about your data, write to ==[contact email address]==.\n\n## What we collect and why\n\n### When you visit the site\n\nWe use Google Analytics to see how many people visit, which pages they open and roughly where they come from. Google Analytics sets cookies and receives technical data, such as your IP address, browser, device type and the pages you view. We use this to improve the site. The legal basis is ==[consent or legitimate interest, to be confirmed]==.\n\nOur fonts are loaded from Google Fonts, so your browser sends its IP address to Google when it downloads them. The services that host the site also keep short technical logs to deliver pages and to protect the site from misuse.\n\n### When you play\n\nScores, streaks, votes and your break tracker are saved in your own browser (local storage). They are not sent to us. You can remove them at any time by clearing the site data in your browser.\n\n### When you join the newsletter\n\nIf you fill in the newsletter form, we store your email address, the date and the page you signed up on. We use them only to send you the newsletter. The legal basis is your consent, which you can withdraw at any time.\n\n## Who we share data with\n\nWe do not sell your data. We use these services to run the site:\n\n- **Google Analytics and Google Fonts** (Google), for visitor statistics and fonts.\n- **Hostinger**, for hosting the website.\n- **Lovable and Supabase**, for the database.\n- ==[newsletter sending service, once chosen]==, to send the newsletter.\n\nSome of these companies process data outside your country, including in the United States. ==[Safeguards for international transfers, to be confirmed]==.\n\n## How long we keep it\n\n- **Newsletter data:** until you unsubscribe or ask us to delete it.\n- **Google Analytics data:** ==[retention period set in Google Analytics]==.\n- **Data in your browser:** until you clear it.\n\n## Your rights\n\nYou can ask us for a copy of your data, and ask us to correct it, delete it, limit how we use it or move it to another service. You can also object to how we use it and withdraw consent at any time. Write to ==[contact email address]== and we will reply within one month.\n\nIf you think we handle your data wrongly, you can complain to the data protection authority in your country.\n\n## Children\n\nOMG Games is made for adults and teenagers. The newsletter is not meant for children under 16. If a child has signed up, write to us and we will remove the address.\n\n## Changes to this policy\n\nWhen we change how we use data, we update this page and the date at the top."
    },
    "seo": {
     "title": "Privacy Policy | OMG Games",
@@ -2433,10 +2334,6 @@
     "a": "Yes. Party games like Most Likely To, Never Have I Ever and Truth or Chaos are made for groups. Pass the phone around or put the game on a bigger screen."
    },
    {
-    "q": "What are the AI games?",
-    "a": "Some games use AI to create fresh questions and stories. In AI Game Master, the AI narrates a choose-your-own adventure that changes with every choice you make."
-   },
-   {
     "q": "Is there something new every day?",
     "a": "Yes. The Daily Challenge Arena is a 30-second reaction test made for coming back to. Play it every day to beat your best time and fill your week of cups."
    },
@@ -2450,12 +2347,12 @@
     "title": "Free games that fit in a",
     "subtitle": "coffee break.",
     "cta_label": "Free online party & brain games · no sign-up",
-    "body": "OMG Games is a collection of 18 free browser games, from quick brain teasers to AI-powered party games. Play a quick one while the kettle boils, then see if you can squeeze in one more.",
+    "body": "OMG Games is a collection of 17 free browser games, from quick brain teasers to party games for a crowd. Play a quick one while the kettle boils, then see if you can squeeze in one more.",
     "image_url": ""
    },
    "featured": {
     "title": "",
-    "body": "vibe-check\nthis-or-that\nai-game-master\nwould-you-rather\nguess-the-decade"
+    "body": "vibe-check\nthis-or-that\nhot-take-roulette\nwould-you-rather\nguess-the-decade"
    },
    "planner": {
     "cta_label": "Today's menu",
@@ -2473,8 +2370,8 @@
    },
    "plan-15": {
     "title": "Long brunch · 15 min",
-    "subtitle": "A long brunch. One story, two quick rounds to finish.",
-    "body": "ai-game-master\nhot-take-roulette\ntwo-truths-and-a-lie"
+    "subtitle": "A long brunch. Three rounds to share with whoever is at the table.",
+    "body": "most-likely-to\nhot-take-roulette\ntwo-truths-and-a-lie"
    },
    "daily-cta": {
     "title": "Daily Challenge Arena",
@@ -2485,11 +2382,11 @@
    },
    "trending": {
     "title": "What everyone's playing",
-    "body": "would-you-rather\nai-game-master\ndaily-challenge\ntruth-or-chaos\nred-flag-green-flag\nmemory-match"
+    "body": "would-you-rather\nmost-likely-to\ndaily-challenge\ntruth-or-chaos\nred-flag-green-flag\nmemory-match"
    },
    "all-games": {
-    "title": "All 18 free games",
-    "body": "Party games for groups, brain teasers for one, and AI games that are different every time. Every cup size is marked, so you know how long each one takes."
+    "title": "All 17 free games",
+    "body": "Party games for groups, brain teasers for one, and icebreakers for the team. Every cup size is marked, so you know how long each one takes."
    },
    "how-it-works": {
     "title": "How a coffee break game works",
@@ -2504,10 +2401,10 @@
  "indexes": {
   "games-index": {
    "h1": "All free quick games",
-   "lead": "OMG Games has 18 free browser games that take between 30 seconds and 15 minutes. Espresso games last about a minute, Cappuccino games two to five minutes, and Long brunch games ten minutes or more. None need a download or an account.",
+   "lead": "OMG Games has 17 free browser games that take between 30 seconds and 15 minutes. Espresso games last about a minute, Cappuccino games two to five minutes, and Long brunch games ten minutes or more. None need a download or an account.",
    "keyword": "free quick games",
    "seo": {
-    "title": "All 18 Free Quick Games to Play Online | OMG Games",
+    "title": "All 17 Free Quick Games to Play Online | OMG Games",
     "description": "Every free quick game on OMG Games in one list: brain games, trivia, icebreakers, party games and personality quizzes. Filter by time and play instantly."
    }
   },
@@ -2517,7 +2414,7 @@
    "keyword": "party game ideas",
    "seo": {
     "title": "OMG Games Blog: Party Game Ideas and Questions",
-    "description": "Guides, question lists and ideas for party games, icebreakers, browser games and AI story games, from the team behind OMG Games."
+    "description": "Guides, question lists and ideas for party games, icebreakers, quizzes and browser games, from the team behind OMG Games."
    }
   }
  },

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/games/daily-challenge")({
   head: gameHead("daily-challenge", {
     title: "Daily Challenge Arena — Free Daily Game | OMG Games",
     description:
-      "A new browser mini-game every 24 hours: rotating reaction puzzles with streaks, global stats and a shareable result card. Free, no signup.",
+      "A new browser mini-game every 24 hours: rotating reaction puzzles with streaks and a shareable result card. Free, no signup.",
   }),
   component: Daily,
 });
