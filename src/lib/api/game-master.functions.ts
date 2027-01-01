@@ -17,16 +17,16 @@ const Output = z.object({
 export const gmTurn = createServerFn({ method: "POST" })
   .inputValidator(Input)
   .handler(async ({ data }) => {
-    const apiKey = process.env.LOVABLE_API_KEY;
+    // Outside Lovable, set AI_API_KEY (any OpenAI-compatible service; Gemini by default).
+    const ownKey = process.env.AI_API_KEY;
+    const apiKey = ownKey || process.env.LOVABLE_API_KEY;
+    const baseUrl = ownKey
+      ? process.env.AI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai"
+      : "https://ai.gateway.lovable.dev/v1";
+    const model = ownKey ? process.env.AI_MODEL || "gemini-2.5-flash" : "google/gemini-2.5-flash";
     if (!apiKey) {
-      // Fallback so the game stays playable even without the key in dev
-      return {
-        narration:
-          `(Demo mode — set LOVABLE_API_KEY for real AI.)\n\n` +
-          `You are in a ${data.scenario}. ${data.choice ? `You just chose: "${data.choice}". ` : ""}` +
-          `Something stirs in the distance. The air smells like ozone.`,
-        choices: ["Investigate the sound", "Hide and wait", "Run the opposite way"],
-      };
+      console.error("AI Game Master has no AI_API_KEY, so it cannot run.");
+      throw new Error("AI Game Master is not available");
     }
 
     const messages = [
@@ -50,11 +50,11 @@ export const gmTurn = createServerFn({ method: "POST" })
       },
     ];
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const res = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model,
         messages,
         response_format: { type: "json_object" },
       }),

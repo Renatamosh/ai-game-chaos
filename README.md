@@ -396,6 +396,23 @@ On a new database, the **Add the new texts** button on the Pages screen installs
 
 For developers: extra page content lives in `public.page_sections` (slots are documented in `src/lib/page-content.ts`), and game questions in `public.game_content` (`src/lib/question-banks.ts`). `src/data/page-defaults.ts` is what a page shows until it is first saved in the CMS. A new game route needs an entry in both files to be fully editable.
 
+## Hosting on Hostinger
+
+The site needs a Hostinger plan with Node.js apps. Import this repository there with:
+
+| Setting | Value |
+| --- | --- |
+| Framework | Nitro |
+| Node.js version | 22 |
+| Package manager | bun |
+| Build command | `build:hostinger` |
+| Output directory | `.output` |
+| Entry file | `server/index.mjs` |
+
+Environment variables: copy the six lines of `.env`. The AI Game Master also needs `AI_API_KEY` (a Google Gemini key, or any OpenAI-compatible service with `AI_BASE_URL` and `AI_MODEL`).
+
+The database, sign-in and uploaded images stay on the same Supabase project, so edits in `/admin` show on whichever host serves the site.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
