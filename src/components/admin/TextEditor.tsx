@@ -431,7 +431,7 @@ function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="cms">
         <DialogHeader>
           <DialogTitle>Add a link</DialogTitle>
           <DialogDescription>
@@ -489,7 +489,7 @@ function ImageDialog({ editor, onClose }: { editor: Editor; onClose: () => void 
   const [alt, setAlt] = useState<string>(editing ? (old.alt ?? "") : "");
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="cms">
         <DialogHeader>
           <DialogTitle>{editing ? "Edit the image" : "Add an image to the text"}</DialogTitle>
           <DialogDescription>

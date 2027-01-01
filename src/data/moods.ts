@@ -1,7 +1,9 @@
+import { getSection, type PageSection } from "@/lib/cms";
+
 // The three moods at the table on /categories/question-games.
 export type MoodId = "friends" | "date" | "work";
 
-export const MOODS: {
+export interface Mood {
   id: MoodId;
   label: string;
   /** Who sits at the table, as places in CAST. */
@@ -11,7 +13,9 @@ export const MOODS: {
   text: string;
   games: string;
   more: { label: string; href: string };
-}[] = [
+}
+
+export const MOODS: Mood[] = [
   {
     id: "friends",
     label: "Friends",
@@ -59,3 +63,27 @@ export const MOODS: {
     more: { label: "All icebreaker games", href: "/categories/icebreaker-games" },
   },
 ];
+
+/** The moods with the texts saved in the CMS. */
+export function savedMoods(sections: PageSection[]): Mood[] {
+  return MOODS.map((m) => {
+    const table = getSection(sections, `table:${m.id}`);
+    const below = getSection(sections, `mood:${m.id}`);
+    const questions = (table?.body ?? "")
+      .split("\n")
+      .map((q) => q.trim())
+      .filter(Boolean);
+    return {
+      ...m,
+      label: table?.title || m.label,
+      questions: questions.length ? questions : m.questions,
+      title: below?.title || m.title,
+      text: below?.body || m.text,
+      games: below?.subtitle || m.games,
+      more:
+        below?.cta_label && below.cta_href
+          ? { label: below.cta_label, href: below.cta_href }
+          : m.more,
+    };
+  });
+}

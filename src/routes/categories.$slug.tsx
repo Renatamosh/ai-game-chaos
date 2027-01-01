@@ -12,12 +12,14 @@ import {
   Section,
 } from "@/components/site/blocks";
 import { QuestionTable } from "@/components/site/QuestionTable";
-import { MOODS, type MoodId } from "@/data/moods";
+import { savedMoods, type Mood, type MoodId } from "@/data/moods";
+import { CATEGORY_READING } from "@/data/reading";
 import {
   fetchCategoryBySlug,
   fetchGamesForCategory,
   fetchPostLinks,
   fetchSections,
+  getSection,
   type Category,
   type Game,
 } from "@/lib/cms";
@@ -41,35 +43,22 @@ const crumbs = (c: Pick<Category, "title" | "slug">) => [
   { name: c.title, path: `/categories/${c.slug}` },
 ];
 
-/** Articles that go with a category. Only published ones are linked. */
-const READ: Record<string, string[]> = {
-  "question-games": [
-    "icebreaker-questions-for-work",
-    "would-you-rather-questions-for-couples",
-    "two-truths-and-a-lie-ideas",
-  ],
-  "couples-games": ["would-you-rather-questions-for-couples", "truth-or-dare-over-text"],
-  "party-games": ["best-party-games-online", "truth-or-dare-over-text"],
-  "icebreaker-games": ["icebreaker-questions-for-work", "two-truths-and-a-lie-ideas"],
-  "trivia-games": ["games-to-play-on-zoom", "games-to-play-at-work"],
-  "personality-quizzes": ["would-you-rather-questions-for-couples"],
-  "brain-games": ["games-to-play-at-work"],
-  "games-for-one": ["games-to-play-at-work", "why-browser-games-are-back"],
-};
-
 export const Route = createFileRoute("/categories/$slug")({
   loader: async ({ params }) => {
     const cat = await fetchCategoryBySlug(params.slug);
     if (!cat || cat.published === false) return missingPage(`/categories/${params.slug}`);
     const key = `category:${cat.id}`;
-    const [games, sections, posts] = await Promise.all([
+    const [games, sections] = await Promise.all([
       fetchGamesForCategory(cat.id),
       fetchSections(key),
-      fetchPostLinks(READ[params.slug] ?? []),
     ]);
+    const posts = await fetchPostLinks(
+      getSection(sections, "read")?.body ?? CATEGORY_READING[params.slug] ?? "",
+    );
     return {
       cat,
       posts,
+      moods: params.slug === "question-games" ? savedMoods(sections) : [],
       games: games.filter((g) => g.published).sort((a, b) => a.sort_order - b.sort_order),
       page: resolvePageContent(key, sections),
     };
@@ -101,7 +90,7 @@ export const Route = createFileRoute("/categories/$slug")({
 });
 
 function CategoryPage() {
-  const { cat, games, page, posts } = Route.useLoaderData();
+  const { cat, games, page, posts, moods } = Route.useLoaderData();
   const { players } = useSite();
   const label = gamesLabel(cat.title);
   const table = cat.slug === "question-games";
@@ -125,7 +114,7 @@ function CategoryPage() {
       }
     >
       {table ? (
-        <QuestionGames cat={cat} games={games} title={page.h1 || cat.title} />
+        <QuestionGames cat={cat} moods={moods} games={games} title={page.h1 || cat.title} />
       ) : (
         <Section>
           <GameGrid games={games} />
@@ -172,7 +161,17 @@ function CategoryPage() {
 }
 
 /** The question games page opens with the table, and its mood chooses the games below. */
-function QuestionGames({ cat, games, title }: { cat: Category; games: Game[]; title: string }) {
+function QuestionGames({
+  cat,
+  moods,
+  games,
+  title,
+}: {
+  cat: Category;
+  moods: Mood[];
+  games: Game[];
+  title: string;
+}) {
   const site = useSite();
   const [mood, setMood] = useState<MoodId>("friends");
   return (
@@ -181,11 +180,12 @@ function QuestionGames({ cat, games, title }: { cat: Category; games: Game[]; ti
         crumbs={<Crumbs items={crumbs(cat)} />}
         title={plainHeading(title)}
         lead={plainText(cat.description || cat.tagline)}
+        moods={moods}
         mood={mood}
         onMood={setMood}
       />
       {/* All three are in the page, so search engines read every mood. */}
-      {MOODS.map((m) => (
+      {moods.map((m) => (
         <div key={m.id} hidden={m.id !== mood}>
           <Section>
             <div className="mb-7 grid items-end gap-x-16 gap-y-3 md:grid-cols-2">

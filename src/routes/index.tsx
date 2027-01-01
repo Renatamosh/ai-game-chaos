@@ -5,6 +5,7 @@ import { PageShell } from "@/components/Layout";
 import { PageBody } from "@/components/PageContent";
 import { CategoryCards, GameGrid, Section } from "@/components/site/blocks";
 import { Sofa } from "@/components/site/Sofa";
+import { HOME_READING } from "@/data/reading";
 import { pickGames, PLAYER_GROUPS, POPULAR_GAMES, type GroupId } from "@/lib/game-collections";
 import { gameListSchema, pageHead, resolvePageContent, SITE_URL } from "@/lib/page-content";
 import { fetchGames, fetchPostLinks, fetchSections, getSection } from "@/lib/cms";
@@ -14,11 +15,11 @@ const INTRO = "Free online games for one person, two people or a whole group. No
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    const [games, sections, posts] = await Promise.all([
+    const [games, sections] = await Promise.all([
       context.queryClient.ensureQueryData({ queryKey: ["games"], queryFn: fetchGames }),
       fetchSections("home"),
-      fetchPostLinks(["games-to-play-at-work", "best-party-games-online", "games-to-play-on-zoom"]),
     ]);
+    const posts = await fetchPostLinks(getSection(sections, "read")?.body ?? HOME_READING);
     return { games, sections, posts };
   },
   head: ({ loaderData }) => {

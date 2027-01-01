@@ -10,10 +10,11 @@ import { getMyRole } from "@/lib/cms-admin";
 import { listPages } from "@/lib/cms-pages";
 import { MediaLibraryPanel } from "@/components/admin/MediaLibrary";
 import { PageEditor } from "@/components/admin/PageEditor";
-import { InstallCard } from "@/components/admin/SiteContent";
+import { FirstTime } from "@/components/admin/SiteContent";
 import { NewsletterPanel } from "@/components/admin/NewsletterPanel";
 import { PagesPanel } from "@/components/admin/PagesPanel";
 import { SettingsPanel } from "@/components/admin/SettingsPanel";
+import { Sofa } from "@/components/site/Sofa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,22 +25,24 @@ type Tab = "pages" | "media" | "newsletter" | "settings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
-    meta: [
-      { title: "Admin — OMG Games" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Admin — OMG Games" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   // ?path=/games/vibe-check opens that page in the editor.
   validateSearch: (search: Record<string, unknown>): { path?: string; tab?: Tab } => ({
     path: typeof search.path === "string" ? search.path : undefined,
-    tab: search.tab === "media" || search.tab === "newsletter" || search.tab === "settings" ? search.tab : undefined,
+    tab:
+      search.tab === "media" || search.tab === "newsletter" || search.tab === "settings"
+        ? search.tab
+        : undefined,
   }),
   component: AdminPage,
 });
 
 // Password emails bring people back here with the outcome in the address. Supabase clears it
 // while it signs them in, so it is read as soon as this file loads.
-const arrival = new URLSearchParams(typeof window === "undefined" ? "" : window.location.hash.slice(1));
+const arrival = new URLSearchParams(
+  typeof window === "undefined" ? "" : window.location.hash.slice(1),
+);
 const openedFromReset = arrival.get("type") === "recovery";
 const linkFailed = arrival.has("error_code") || arrival.has("error");
 
@@ -58,24 +61,58 @@ function AdminPage() {
     return () => sub?.subscription?.unsubscribe?.();
   }, []);
 
-  if (session === undefined) return <Shell><div className="p-8 text-muted-foreground">Loading…</div></Shell>;
+  if (session === undefined)
+    return (
+      <Shell>
+        <div className="p-8 text-muted-foreground">Loading…</div>
+      </Shell>
+    );
   if (!session) return <AuthScreen />;
   if (newPassword) return <NewPasswordScreen onDone={() => setNewPassword(false)} />;
-  return <Dashboard key={(session as { user: { id: string } }).user.id} userId={(session as { user: { id: string } }).user.id} />;
+  return (
+    <Dashboard
+      key={(session as { user: { id: string } }).user.id}
+      userId={(session as { user: { id: string } }).user.id}
+    />
+  );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+const headerLink =
+  "inline-flex min-h-11 items-center whitespace-nowrap decoration-[3px] underline-offset-[5px] hover:underline aria-[current=page]:underline";
+
+/** The site's own header, with the parts of the admin as its menu. */
+function Shell({ nav, children }: { nav?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/60">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <a href="/" className="font-extrabold">
-            <span className="text-gradient-chaos">OMG</span> Admin
+    <div className="cms min-h-screen overflow-x-clip bg-background pb-20 text-foreground">
+      <header className="gutter flex flex-wrap items-center gap-x-8 py-3">
+        <a
+          href="/admin"
+          className="whitespace-nowrap text-[22px] font-black tracking-[-0.04em] sm:text-[31px]"
+        >
+          OMG Games <span className="font-bold text-muted-foreground">admin</span>
+        </a>
+        <div className="flex flex-1 flex-wrap items-center gap-x-6 text-[17px] font-bold max-lg:basis-full max-sm:gap-x-4">
+          {nav}
+          <a href="/" className={`${headerLink} ${nav ? "" : "ml-auto"}`}>
+            View the site
           </a>
-          <a href="/" className="text-sm text-muted-foreground hover:text-foreground">← back to site</a>
         </div>
       </header>
       {children}
+    </div>
+  );
+}
+
+/** A card on the yellow of the homepage, for signing in. */
+function Welcome({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="gutter grid min-h-[calc(100svh-76px)] items-center gap-10 bg-[#ffe08a] py-10 lg:grid-cols-2">
+      <div className="w-full max-w-md justify-self-center rounded-[26px] bg-white p-6 sm:p-8">
+        {children}
+      </div>
+      <div className="self-end max-lg:hidden">
+        <Sofa group="few" />
+      </div>
     </div>
   );
 }
@@ -99,15 +136,26 @@ function NewPasswordScreen({ onDone }: { onDone: () => void }) {
 
   return (
     <Shell>
-      <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-border bg-card p-6">
-        <h1 className="text-2xl font-extrabold">Choose a new password</h1>
+      <Welcome>
+        <h1 className="title-2">Choose a new password</h1>
         <form className="mt-6 space-y-3" onSubmit={submit}>
           <div>
             <Label htmlFor="new-pwd">New password</Label>
-            <Input id="new-pwd" type="password" autoComplete="new-password" value={pwd} onChange={(e) => setPwd(e.target.value)} required minLength={8} />
+            <Input
+              id="new-pwd"
+              type="password"
+              autoComplete="new-password"
+              value={pwd}
+              onChange={(e) => setPwd(e.target.value)}
+              required
+              minLength={8}
+            />
           </div>
           {error && (
-            <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p
+              role="alert"
+              className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
               {error}
             </p>
           )}
@@ -115,7 +163,7 @@ function NewPasswordScreen({ onDone }: { onDone: () => void }) {
             {busy ? "…" : "Save password"}
           </Button>
         </form>
-      </div>
+      </Welcome>
     </Shell>
   );
 }
@@ -139,12 +187,20 @@ function AuthScreen() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const auth = (supabase as any).auth;
       if (mode === "reset") {
-        const { error } = await auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/admin` });
+        const { error } = await auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/admin`,
+        });
         if (error) throw error;
-        setNotice("If that email has an account, a link to choose a new password is on its way. Check your spam folder too.");
+        setNotice(
+          "If that email has an account, a link to choose a new password is on its way. Check your spam folder too.",
+        );
       } else if (mode === "signup") {
         const redirectTo = `${window.location.origin}/admin`;
-        const { error } = await auth.signUp({ email, password: pwd, options: { emailRedirectTo: redirectTo } });
+        const { error } = await auth.signUp({
+          email,
+          password: pwd,
+          options: { emailRedirectTo: redirectTo },
+        });
         if (error) throw error;
         setNotice("Account created. Check your email for the confirmation link, then sign in.");
         toast.success("Account created. Check your email to confirm it.");
@@ -173,7 +229,7 @@ function AuthScreen() {
 
   return (
     <Shell>
-      <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-border bg-card p-6">
+      <Welcome>
         <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
           <button
             type="button"
@@ -190,7 +246,13 @@ function AuthScreen() {
             Create account
           </button>
         </div>
-        <h1 className="text-2xl font-extrabold">{mode === "signup" ? "Create account" : mode === "reset" ? "Reset your password" : "Admin sign in"}</h1>
+        <h1 className="title-2">
+          {mode === "signup"
+            ? "Create account"
+            : mode === "reset"
+              ? "Reset your password"
+              : "Admin sign in"}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "reset"
             ? "Enter your email and we'll send you a link to choose a new password."
@@ -199,12 +261,25 @@ function AuthScreen() {
         <form className="mt-6 space-y-3" onSubmit={submit}>
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
           </div>
           {mode !== "reset" && (
             <div>
               <Label htmlFor="pwd">Password</Label>
-              <Input id="pwd" type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} required minLength={6} />
+              <Input
+                id="pwd"
+                type="password"
+                value={pwd}
+                onChange={(e) => setPwd(e.target.value)}
+                required
+                minLength={6}
+              />
             </div>
           )}
           {error && (
@@ -218,7 +293,13 @@ function AuthScreen() {
             </p>
           )}
           <Button type="submit" disabled={busy} className="w-full">
-            {busy ? "…" : mode === "signup" ? "Sign up" : mode === "reset" ? "Send the link" : "Sign in"}
+            {busy
+              ? "…"
+              : mode === "signup"
+                ? "Sign up"
+                : mode === "reset"
+                  ? "Send the link"
+                  : "Sign in"}
           </Button>
           {mode !== "signup" && (
             <button
@@ -234,13 +315,17 @@ function AuthScreen() {
             </button>
           )}
         </form>
-      </div>
+      </Welcome>
     </Shell>
   );
 }
 
 function Dashboard({ userId }: { userId: string }) {
-  const { data: role, isPending, isError } = useQuery({ queryKey: ["my-role", userId], queryFn: getMyRole, staleTime: 0 });
+  const {
+    data: role,
+    isPending,
+    isError,
+  } = useQuery({ queryKey: ["my-role", userId], queryFn: getMyRole, staleTime: 0 });
   const queryClient = useQueryClient();
 
   async function signOut() {
@@ -250,22 +335,28 @@ function Dashboard({ userId }: { userId: string }) {
     await (supabase as any).auth.signOut();
   }
 
-  if (isPending) return <Shell><div className="p-8 text-muted-foreground">Checking admin access…</div></Shell>;
-  if (isError || !isAdminRole(role)) return (
-    <Shell>
-      <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-border bg-card p-6">
-        <h1 className="text-2xl font-extrabold">Admin access required</h1>
-        <p className="mt-2 text-sm text-muted-foreground">This account cannot access the administration area. Sign in with an admin account.</p>
-        <Button className="mt-4" variant="outline" onClick={signOut}>Sign out</Button>
-      </div>
-    </Shell>
-  );
+  if (isPending)
+    return (
+      <Shell>
+        <div className="p-8 text-muted-foreground">Checking admin access…</div>
+      </Shell>
+    );
+  if (isError || !isAdminRole(role))
+    return (
+      <Shell>
+        <Welcome>
+          <h1 className="title-2">Admin access required</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This account cannot access the administration area. Sign in with an admin account.
+          </p>
+          <Button className="mt-4" variant="outline" onClick={signOut}>
+            Sign out
+          </Button>
+        </Welcome>
+      </Shell>
+    );
 
-  return (
-    <Shell>
-      <Cms onSignOut={signOut} />
-    </Shell>
-  );
+  return <Cms onSignOut={signOut} />;
 }
 
 function Cms({ onSignOut }: { onSignOut: () => void }) {
@@ -278,61 +369,98 @@ function Cms({ onSignOut }: { onSignOut: () => void }) {
   }, []);
 
   function go(search: { path?: string; tab?: Tab }) {
-    if (dirty.current && !window.confirm("You have changes that aren't saved. Leave without saving?")) return;
+    if (
+      dirty.current &&
+      !window.confirm("You have changes that aren't saved. Leave without saving?")
+    )
+      return;
     dirty.current = false;
     void navigate({ search });
   }
 
   // Finding the page by key after a move keeps the editor open on it.
   const openKey = useRef<string | null>(null);
-  const open = path ? (pages?.find((p) => p.path === path) ?? pages?.find((p) => p.key === openKey.current)) : undefined;
+  const open = path
+    ? (pages?.find((p) => p.path === path) ?? pages?.find((p) => p.key === openKey.current))
+    : undefined;
   openKey.current = open?.key ?? null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <nav aria-label="Admin" className="mb-6 flex flex-wrap items-center gap-2">
-        {([["pages", "Pages"], ["media", "Media library"], ["newsletter", "Newsletter"], ["settings", "Site settings"]] as [Tab, string][]).map(([id, label]) => (
-          <button
-            key={id}
-            aria-current={tab === id ? "page" : undefined}
-            onClick={() => go({ tab: id === "pages" ? undefined : id })}
-            className={`rounded-lg px-4 py-2 font-bold ${tab === id ? "bg-secondary" : "text-muted-foreground hover:bg-muted"}`}
-          >
-            {label}
-          </button>
-        ))}
-        <Button variant="outline" size="sm" className="ml-auto" onClick={() => { if (!dirty.current || window.confirm("You have changes that aren't saved. Sign out anyway?")) onSignOut(); }}>
-          Sign out
-        </Button>
-      </nav>
-      {tab === "media" && <MediaLibraryPanel />}
-      {tab === "newsletter" && <NewsletterPanel setDirty={setDirty} onOpenPage={(to) => go({ path: to })} />}
-      {tab === "settings" && <SettingsPanel setDirty={setDirty} />}
-      {tab === "pages" && (
+    <Shell
+      nav={
         <>
-          {error && <p className="p-8 text-primary">{error.message}</p>}
-          {!pages && !error && <p className="p-8 text-muted-foreground">Loading pages…</p>}
-          {pages && open && (
-            <PageEditor
-              key={open.key}
-              page={open}
-              pages={pages}
-              setDirty={setDirty}
-              onClose={() => go({})}
-              onMoved={(to) => void navigate({ search: { path: to }, replace: true })}
-            />
-          )}
-          {pages && !open && (
-            <>
-              {path && <p className="mb-4 rounded-xl bg-game-butter p-3 text-sm">{path} can't be edited here yet.</p>}
-              <div className="mb-6">
-                <InstallCard />
-              </div>
-              <PagesPanel pages={pages} onOpen={(to) => go({ path: to })} />
-            </>
-          )}
+          <nav
+            aria-label="Admin"
+            className="flex flex-wrap items-center gap-x-6 max-sm:w-full max-sm:justify-between max-sm:gap-x-3 lg:flex-1"
+          >
+            {(
+              [
+                ["pages", "Pages"],
+                ["media", "Images"],
+                ["newsletter", "Newsletter"],
+                ["settings", "Settings"],
+              ] as [Tab, string][]
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                aria-current={tab === id ? "page" : undefined}
+                onClick={() => go({ tab: id === "pages" ? undefined : id })}
+                className={headerLink}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          <button
+            className={headerLink}
+            onClick={() => {
+              if (
+                !dirty.current ||
+                window.confirm("You have changes that aren't saved. Sign out anyway?")
+              )
+                onSignOut();
+            }}
+          >
+            Sign out
+          </button>
         </>
-      )}
-    </div>
+      }
+    >
+      <div className="gutter py-6">
+        {tab === "media" && <MediaLibraryPanel />}
+        {tab === "newsletter" && (
+          <NewsletterPanel setDirty={setDirty} onOpenPage={(to) => go({ path: to })} />
+        )}
+        {tab === "settings" && <SettingsPanel setDirty={setDirty} />}
+        {tab === "pages" && (
+          <>
+            {error && <p className="p-8 text-destructive">{error.message}</p>}
+            {!pages && !error && <p className="p-8 text-muted-foreground">Loading pages…</p>}
+            {pages && open && (
+              <PageEditor
+                key={open.key}
+                page={open}
+                pages={pages}
+                setDirty={setDirty}
+                onClose={() => go({})}
+                onMoved={(to) => void navigate({ search: { path: to }, replace: true })}
+              />
+            )}
+            {pages && !open && (
+              <>
+                {path && (
+                  <p className="mb-4 rounded-xl bg-game-butter p-3 text-sm">
+                    {path} can't be edited here yet.
+                  </p>
+                )}
+                <FirstTime>
+                  <PagesPanel pages={pages} onOpen={(to) => go({ path: to })} />
+                </FirstTime>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </Shell>
   );
 }

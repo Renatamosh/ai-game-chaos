@@ -2,15 +2,18 @@
 // the backup that can undo it. Runs once, from Site settings. Pages already saved in this CMS
 // are left alone.
 import { supabase } from "@/integrations/supabase/client";
-import type { PageSection } from "@/lib/cms";
+import type { PageSection, SiteSettings } from "@/lib/cms";
+import { updateSettings } from "@/lib/cms-admin";
 import {
   createPage,
   listPages,
   loadAreas,
   loadDraft,
+  loadSettings,
   saveAreas,
   saveDraft,
   saveRedirect,
+  withDefaultAreas,
   type NewPageType,
   type PageDraft,
   type PageSummary,
@@ -37,12 +40,26 @@ export interface PageText {
   areas?: Record<string, Partial<PageSection>>;
 }
 
+const OLD_SETTINGS: Partial<SiteSettings> = {
+  site_tagline: "Small games. Big chaos.",
+  default_description: "Free browser games — party, AI, brain teasers and daily challenges.",
+};
+/** New site texts for the settings nobody has changed since the old design. */
+export function newSettings(saved: SiteSettings): Partial<SiteSettings> {
+  return Object.fromEntries(
+    Object.entries(content.settings).filter(([key]) => {
+      const now = saved[key as keyof SiteSettings];
+      return !now || now === OLD_SETTINGS[key as keyof SiteSettings];
+    }),
+  );
+}
+
 /** The draft with the shipped text filled in. */
 export function fill(draft: PageDraft, text: PageText): PageDraft {
   const { content: c } = draft;
   // The design shows a character where a cover was. The old cover stays as the sharing image.
   const cover = draft.type === "game" ? (draft.row.image_url ?? "") : "";
-  return {
+  return withDefaultAreas({
     ...draft,
     row: {
       ...draft.row,
@@ -82,7 +99,7 @@ export function fill(draft: PageDraft, text: PageText): PageDraft {
         ...text.seo,
       },
     },
-  };
+  });
 }
 const EMPTY_AREA = {
   title: "",
@@ -186,6 +203,7 @@ export async function installSiteContent(
     await save(hub, { ...c, row: { ...c.row, sort_order: i } });
     for (const [j, g] of c.guides.entries())
       await save(await open("guide", [`/clusters/${c.slug}/${g.slug}`], g.row.title, hub.id), {
+        ...g,
         row: { ...g.row, sort_order: j },
       });
   }
@@ -197,6 +215,8 @@ export async function installSiteContent(
       pages.find((p) => p.type === type)!,
       text as PageText,
     );
+  const settings = await loadSettings();
+  await updateSettings({ ...settings, ...newSettings(settings) });
   await saveAreas("footer", footer);
   await saveAreas("site-content", { installed: { title: new Date().toISOString() } });
   return { added: added - kept.length, kept };

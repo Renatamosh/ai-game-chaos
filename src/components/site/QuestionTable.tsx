@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { chime, confetti } from "@/components/site/fun";
 import { arm, body, CAST, type Person } from "@/components/site/people";
-import { MOODS, type MoodId } from "@/data/moods";
+import type { Mood, MoodId } from "@/data/moods";
 
 const KEY = "omg-names";
 type Names = Record<string, string>;
@@ -36,16 +36,18 @@ export function QuestionTable({
   crumbs,
   title,
   lead,
+  moods,
   mood: moodId,
   onMood,
 }: {
   crumbs: ReactNode;
   title: string;
   lead: string;
+  moods: Mood[];
   mood: MoodId;
   onMood: (mood: MoodId) => void;
 }) {
-  const mood = MOODS.find((m) => m.id === moodId)!;
+  const mood = moods.find((m) => m.id === moodId)!;
   const [turn, setTurn] = useState(0);
   const [hit, setHit] = useState<Hit | null>(null);
   const [names, setNames] = useState<Names>({});
@@ -102,7 +104,7 @@ export function QuestionTable({
         <h1>{title}</h1>
         {lead && <p className="text-lg sm:text-xl">{lead}</p>}
         <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Pick a mood">
-          {MOODS.map((m) => (
+          {moods.map((m) => (
             <button
               key={m.id}
               className="chip"

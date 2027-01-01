@@ -9,6 +9,7 @@ import type {
   ClusterPage,
   Game,
   PageSection,
+  SiteSettings,
   StandalonePage,
 } from "@/lib/cms";
 
@@ -27,6 +28,8 @@ export interface ShippedSite {
   /** The text of each page that is not saved in the CMS yet, by page key. */
   sections: Record<string, PageSection[]>;
   redirects: Record<string, string>;
+  /** Fills in the site settings that still hold the old texts. */
+  settings: (saved: SiteSettings) => SiteSettings;
 }
 
 // Long enough for one page to load, short enough that a saved change shows at once.

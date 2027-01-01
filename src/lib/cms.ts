@@ -1,12 +1,7 @@
 // Shared CMS types + read helpers. Backed by Lovable Cloud tables.
 import { supabase } from "@/integrations/supabase/client";
 import type { SiteIndex } from "@/lib/site";
-import {
-  RETIRED_CATEGORIES,
-  RETIRED_GAMES,
-  RETIRED_GUIDES,
-  withoutRetired,
-} from "@/lib/retired";
+import { RETIRED_CATEGORIES, RETIRED_GAMES, RETIRED_GUIDES, withoutRetired } from "@/lib/retired";
 import { shippedSite } from "@/lib/shipped";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -158,7 +153,10 @@ export async function fetchBlogPosts(): Promise<BlogPost[]> {
   return (data as BlogPost[]) ?? [];
 }
 /** Links to the published ones of these posts, in this order. */
-export async function fetchPostLinks(slugs: string[]): Promise<{ title: string; href: string }[]> {
+/** Links to the published articles named in a list like "fun-dilemmas strategy", in that order. */
+export async function fetchPostLinks(list: string): Promise<{ title: string; href: string }[]> {
+  const slugs = [...new Set(list.split(/[\s,]+/).filter(Boolean))];
+  if (!slugs.length) return [];
   const posts = (await fetchBlogPosts()).filter((p) => slugs.includes(p.slug));
   return slugs.flatMap((slug) =>
     posts.filter((p) => p.slug === slug).map((p) => ({ title: p.title, href: `/blog/${slug}` })),
@@ -239,15 +237,14 @@ export async function fetchClusterPage(
 }
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   const { data } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
-  return (
-    (data as SiteSettings | null) ?? {
-      site_name: "OMG Games",
-      site_tagline: "",
-      default_description: "",
-      social_image_url: "",
-      robots_txt: "User-agent: *\nAllow: /\nSitemap: /sitemap.xml",
-    }
-  );
+  const settings = (data as SiteSettings | null) ?? {
+    site_name: "OMG Games",
+    site_tagline: "",
+    default_description: "",
+    social_image_url: "",
+    robots_txt: "User-agent: *\nAllow: /\nSitemap: /sitemap.xml",
+  };
+  return (await shippedSite())?.settings(settings) ?? settings;
 }
 
 /** Where an old address now lives, if a page was moved in the CMS. */

@@ -14,7 +14,7 @@ import { contentRows, type PageDraft, type PageType } from "@/lib/cms-pages";
 import { readTime, resolvePageContent } from "@/lib/page-content";
 import { RETIRED_CATEGORIES, RETIRED_GAMES, RETIRED_GUIDES, withoutRetired } from "@/lib/retired";
 import type { ShippedSite } from "@/lib/shipped";
-import { fill, type PageText } from "@/lib/site-content";
+import { fill, newSettings, type PageText } from "@/lib/site-content";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
@@ -43,7 +43,7 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
   const redirects: ShippedSite["redirects"] = {};
 
   /** The row of one page with its shipped text, unless the page was saved in the CMS. */
-  function use<T extends { id: string }>(
+  function withText<T extends { id: string }>(
     type: PageType,
     saved: T | undefined,
     fresh: Record<string, unknown>,
@@ -85,7 +85,7 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
       sort_order: 100 + i,
       ...search,
     };
-    return use<Game>("game", saved, fresh, g as PageText, `game:${g.slug}`);
+    return withText<Game>("game", saved, fresh, g as PageText, `game:${g.slug}`);
   });
   const gameId = (slug: string) => games.find((g) => g.slug === slug)!.id;
 
@@ -98,7 +98,7 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
     const id = saved?.id ?? `shipped-${c.slug}`;
     const key = `category:${id}`;
     const text = { ...c, row: { ...c.row, slug: c.slug, sort_order: i } } as PageText;
-    const category = use<Category>(
+    const category = withText<Category>(
       "category",
       saved,
       { id, published: true, ...search },
@@ -121,7 +121,7 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
     const id = saved?.id ?? `shipped-${p.slug}`;
     const text = { ...p, row: { ...p.row, read_time: readTime(p.row.body_markdown) } } as PageText;
     const fresh = { id, slug: p.slug, image_url: "", published: true, ...search };
-    return use<BlogPost>("post", saved, fresh, text, `post:${id}`);
+    return withText<BlogPost>("post", saved, fresh, text, `post:${id}`);
   });
 
   const guides: ClusterPage[] = [];
@@ -134,16 +134,16 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
       const savedGuide = dbGuides.find((x) => x.cluster_id === id && x.slug === g.slug);
       const guideId = savedGuide?.id ?? `shipped-${c.slug}-${g.slug}`;
       guides.push(
-        use<ClusterPage>(
+        withText<ClusterPage>(
           "guide",
           savedGuide,
           { id: guideId, slug: g.slug, cluster_id: id, published: true, ...search },
-          { row: { ...g.row, sort_order: j } },
+          { ...g, row: { ...g.row, sort_order: j } },
           `guide:${guideId}`,
         ),
       );
     });
-    return use<Cluster>("cluster", saved, fresh, text, `cluster:${id}`);
+    return withText<Cluster>("cluster", saved, fresh, text, `cluster:${id}`);
   });
 
   const savedPages = dbSections.filter((s) => s.slot_key === "page").map(toStandalonePage);
@@ -154,13 +154,14 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
       .map((p) => {
         const key = `page:${p.slug}`;
         const fresh = { slug: p.slug, page_key: key, image_url: "", published: true };
-        use("page", undefined, { id: key, ...fresh }, p, key);
+        withText("page", undefined, { id: key, ...fresh }, p, key);
         return toStandalonePage(sections[key].find((s) => s.slot_key === "page")!);
       }),
   ];
 
   for (const [type, text] of Object.entries({ home: content.home, ...content.indexes }))
-    if (!managed.has(type)) use(type as PageType, undefined, { id: type }, text as PageText, type);
+    if (!managed.has(type))
+      withText(type as PageType, undefined, { id: type }, text as PageText, type);
 
   // Footer areas have no marker of their own: a saved one stays, a missing one is filled in.
   const footer = dbSections.filter((s) => s.page_key === "footer");
@@ -202,5 +203,6 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
     pages,
     sections,
     redirects,
+    settings: (saved) => ({ ...saved, ...newSettings(saved) }),
   };
 }

@@ -49,7 +49,7 @@ export function SettingsPanel({ setDirty }: { setDirty: (d: boolean) => void }) 
     return () => setDirty(false);
   }, [dirty, setDirty]);
 
-  if (error) return <p className="p-8 text-primary">{error}</p>;
+  if (error) return <p className="p-8 text-destructive">{error}</p>;
   if (!state) return <p className="p-8 text-muted-foreground">Loading…</p>;
   const { settings, footer } = state;
   const set = (patch: Partial<SiteSettings>) =>
@@ -77,7 +77,7 @@ export function SettingsPanel({ setDirty }: { setDirty: (d: boolean) => void }) 
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-extrabold">Site settings</h1>
+        <h1 className="title-2">Site settings</h1>
         <Button onClick={save} disabled={!dirty}>
           {dirty ? "Save" : "Saved"}
         </Button>

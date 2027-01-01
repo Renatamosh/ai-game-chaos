@@ -24,7 +24,9 @@ import {
   withBrand,
   type PageContent,
 } from "@/lib/page-content";
-import { PLAYER_GROUPS } from "@/lib/game-collections";
+import { MOODS } from "@/data/moods";
+import { CATEGORY_READING, HOME_READING } from "@/data/reading";
+import { PLAYER_GROUPS, POPULAR_GAMES } from "@/lib/game-collections";
 import { bankKind, type Bank, type BankItem } from "@/lib/question-banks";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -197,7 +199,7 @@ export interface PageDraft {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   row: Record<string, any>;
   content: PageContent;
-  /** Fixed homepage areas (banner, featured games…), by slot. */
+  /** The fixed areas of the page (banner, moods, articles…), by slot. See pageAreas. */
   areas: Record<string, PageSection>;
   /** Categories: ids of the games listed on the page. */
   gameIds: string[];
@@ -268,6 +270,7 @@ export async function loadDraft(
     draft.parentSlug = hub.slug;
     draft.row.body_markdown = fixDoubledApostrophes(draft.row.body_markdown ?? "");
   }
+  draft.areas = withDefaultAreas(draft).areas;
   // Until a page is saved here, a "# Heading" in its text is shown as an H2. Open it that way too.
   if (!draft.content.managed) {
     for (const field of ["body_markdown", "body", "description", "hero_copy"])
@@ -322,21 +325,20 @@ export function contentRows(d: PageDraft): SectionRow[] {
           }),
         ]
       : []),
-    ...(d.type === "home"
-      ? Object.entries(d.areas)
-          .filter(([slot]) => HOME_AREAS.some((a) => a.slot === slot))
-          .map(([slot, a]) =>
-            section(key, slot, {
-              title: a.title,
-              subtitle: a.subtitle,
-              body: a.body,
-              cta_label: a.cta_label,
-              cta_href: a.cta_href,
-              image_url: a.image_url,
-              sort_order: a.sort_order,
-            }),
-          )
-      : []),
+    ...pageAreas(d).flatMap(({ slot }) => {
+      const a = d.areas[slot];
+      return a
+        ? section(key, slot, {
+            title: a.title,
+            subtitle: a.subtitle,
+            body: a.body,
+            cta_label: a.cta_label,
+            cta_href: a.cta_href,
+            image_url: a.image_url,
+            sort_order: a.sort_order,
+          })
+        : [];
+    }),
     section(key, "answer", { title: c.answer.title, body: c.answer.body }),
     section(key, "seo", {
       title: seoInRow ? "" : c.seo.title.trim(),
@@ -601,7 +603,7 @@ export async function saveBank(slug: string, bank: Bank, items: BankItem[]) {
     );
 }
 
-// ---------- fixed areas of the homepage and footer ----------
+// ---------- fixed areas of the homepage, categories and footer ----------
 
 export type AreaField = "title" | "subtitle" | "body" | "cta_label" | "cta_href" | "image_url";
 export interface Area {
@@ -611,7 +613,7 @@ export interface Area {
   fields: {
     key: AreaField;
     label: string;
-    kind: "text" | "long" | "markdown" | "image" | "games";
+    kind: "text" | "long" | "markdown" | "image" | "games" | "posts";
     placeholder?: string;
   }[];
 }
@@ -651,6 +653,96 @@ export const HOME_AREAS: Area[] = [
     ],
   },
 ];
+
+/** Articles to read next. Shown beside the FAQs. */
+export const READING_AREA: Area = {
+  slot: "read",
+  name: "From the blog",
+  help: "The articles linked beside the questions. Drafts are left out until you publish them.",
+  fields: [{ key: "body", label: "Articles, in order", kind: "posts" }],
+};
+
+/** The three moods at the table of the question games page. */
+export const MOOD_AREAS: Area[] = MOODS.flatMap((m): Area[] => [
+  {
+    slot: `table:${m.id}`,
+    name: `At the table: ${m.label}`,
+    help: "The mood's button and the questions people tap an answer to.",
+    fields: [
+      { key: "title", label: "Name on the button", kind: "text", placeholder: m.label },
+      { key: "body", label: "Questions, one per line", kind: "long" },
+    ],
+  },
+  {
+    slot: `mood:${m.id}`,
+    name: `Under the table: ${m.label}`,
+    help: "Shown when this mood is picked.",
+    fields: [
+      { key: "title", label: "Heading (H2)", kind: "text" },
+      { key: "body", label: "Text", kind: "long" },
+      { key: "subtitle", label: "Games, in order", kind: "games" },
+      { key: "cta_label", label: "Link text", kind: "text" },
+      { key: "cta_href", label: "Link address", kind: "text" },
+    ],
+  },
+]);
+
+/** The fixed areas a page has, in the order of the page. */
+export function pageAreas(d: Pick<PageDraft, "type" | "row">): Area[] {
+  if (d.type === "home") return [...HOME_AREAS, READING_AREA];
+  if (d.type !== "category") return [];
+  return [...(d.row.slug === "question-games" ? MOOD_AREAS : []), READING_AREA];
+}
+
+/** What the site shows for an area nobody filled in, so the editor shows it too. */
+export function withDefaultAreas(draft: PageDraft): PageDraft {
+  const areas = { ...draft.areas };
+  for (const [slot, area] of Object.entries(defaultAreas(draft))) {
+    const own = areas[slot];
+    // An emptied list of articles stays empty.
+    if (own && slot === "read") continue;
+    const missing = Object.entries(area).filter(([field]) => !own?.[field as AreaField]);
+    areas[slot] = {
+      ...section(draft.key, slot, own),
+      ...Object.fromEntries(missing),
+    } as PageSection;
+  }
+  return { ...draft, areas };
+}
+
+function defaultAreas(
+  d: Pick<PageDraft, "type" | "row">,
+): Record<string, Partial<Record<AreaField, string>>> {
+  if (d.type === "home")
+    return {
+      ...Object.fromEntries(PLAYER_GROUPS.map((g) => [g.slot, { title: g.label, body: g.games }])),
+      categories: { title: "Pick a category" },
+      popular: { title: "Popular games", body: POPULAR_GAMES },
+      read: { body: HOME_READING },
+    };
+  if (d.type !== "category") return {};
+  const reading = CATEGORY_READING[d.row.slug];
+  const read = reading ? { read: { body: reading } } : undefined;
+  if (d.row.slug !== "question-games") return { ...read };
+  return {
+    ...read,
+    ...Object.fromEntries(
+      MOODS.flatMap((m) => [
+        [`table:${m.id}`, { title: m.label, body: m.questions.join("\n") }],
+        [
+          `mood:${m.id}`,
+          {
+            title: m.title,
+            body: m.text,
+            subtitle: m.games,
+            cta_label: m.more.label,
+            cta_href: m.more.href,
+          },
+        ],
+      ]),
+    ),
+  };
+}
 
 export const FOOTER_AREAS: Area[] = [
   {

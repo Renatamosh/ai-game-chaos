@@ -209,6 +209,20 @@
   &[aria-pressed="true"] { background: var(--color-plum); color: #fff; }
 }
 
+/* The admin: plum buttons and selected choices, as on the site. */
+@layer components {
+  .cms {
+    --primary: #26102b;
+    --radius: 0.9rem;
+    font-size: 16px;
+    & label { font-weight: 700; }
+  }
+}
+@utility full-band {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
 /* The lettering on the game posters. */
 @utility poster-tall { font-family: Anton, Impact, sans-serif; text-transform: uppercase; }
 @utility poster-serif { font-family: "Abril Fatface", Georgia, serif; }

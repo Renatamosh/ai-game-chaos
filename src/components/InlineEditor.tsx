@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { shippedSite } from "@/lib/shipped";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -209,6 +210,8 @@ async function buildGroups(pathname: string): Promise<EditGroup[]> {
 
 export function InlineEditor() {
   const [isAdmin, setIsAdmin] = useState(false);
+  // Before the new texts are in the CMS there is nothing to change in place.
+  const [ready, setReady] = useState(false);
   const [groups, setGroups] = useState<EditGroup[] | null>(null);
   const [draft, setDraft] = useState<Record<string, Record<string, string>>>({});
   const [saving, setSaving] = useState(false);
@@ -228,6 +231,10 @@ export function InlineEditor() {
       }
       const role = await getMyRole();
       if (active) setIsAdmin(role === "admin");
+      if (role === "admin") {
+        const shipped = await shippedSite();
+        if (active) setReady(!shipped);
+      }
     };
     void check();
     const { data: sub } = auth.onAuthStateChange(() => void check());
@@ -269,16 +276,24 @@ export function InlineEditor() {
     const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
     const findMatch = (el: HTMLElement) => {
-      const all = (groups ?? []).flatMap((g) =>
-        g.fields.map((f) => ({ groupId: g.id, field: f, value: (draft[g.id]?.[f.key] ?? g.values[f.key] ?? "") })),
-      ).filter((x) => norm(x.value).length > 1);
+      const all = (groups ?? [])
+        .flatMap((g) =>
+          g.fields.map((f) => ({
+            groupId: g.id,
+            field: f,
+            value: draft[g.id]?.[f.key] ?? g.values[f.key] ?? "",
+          })),
+        )
+        .filter((x) => norm(x.value).length > 1);
       let node: HTMLElement | null = el;
       for (let i = 0; i < 6 && node; i++) {
         const text = norm(node.innerText ?? node.textContent ?? "");
         if (text) {
           const exact = all.find((x) => norm(x.value) === text);
           if (exact) return exact;
-          const partial = all.find((x) => text.includes(norm(x.value)) && norm(x.value).length > text.length * 0.5);
+          const partial = all.find(
+            (x) => text.includes(norm(x.value)) && norm(x.value).length > text.length * 0.5,
+          );
           if (partial) return partial;
         }
         node = node.parentElement;
@@ -302,7 +317,7 @@ export function InlineEditor() {
       }
       if (node) {
         node.setAttribute("data-omg-hover", "1");
-        node.style.outline = "2px dashed hsl(var(--primary))";
+        node.style.outline = "3px dashed var(--primary)";
       }
     };
 
@@ -338,7 +353,11 @@ export function InlineEditor() {
     if (!group) return;
     setSaving(true);
     try {
-      await group.save({ ...group.values, ...(draft[group.id] ?? {}), [target.field.key]: target.value });
+      await group.save({
+        ...group.values,
+        ...(draft[group.id] ?? {}),
+        [target.field.key]: target.value,
+      });
       await queryClient.invalidateQueries();
       await router.invalidate();
       toast.success("Saved.");
@@ -356,6 +375,7 @@ export function InlineEditor() {
   return (
     <>
       <div data-omg-editor className="fixed bottom-5 right-5 z-50 flex items-center gap-2">
+        {ready && (
           <button
             onClick={() => {
               setPickMode((p) => !p);
@@ -363,19 +383,20 @@ export function InlineEditor() {
             }}
             title={pickMode ? "Stop editing text" : "Click any text to edit it"}
             aria-label="Edit text on the page"
-            className={`h-12 w-12 rounded-full border border-border text-lg font-black shadow-glow ${
+            className={`h-12 w-12 rounded-2xl border-2 border-border text-lg font-black ${
               pickMode ? "bg-primary text-primary-foreground" : "bg-card text-foreground"
             }`}
           >
             T
           </button>
-          <Link
-            to="/admin"
-            search={{ path: pathname === "/" ? "/" : pathname.replace(/\/+$/, "") }}
-            className="rounded-full bg-gradient-chaos px-5 py-3 text-sm font-bold text-primary-foreground shadow-glow"
-          >
-            ✏️ Edit page
-          </Link>
+        )}
+        <Link
+          to="/admin"
+          search={{ path: pathname === "/" ? "/" : pathname.replace(/\/+$/, "") }}
+          className="btn"
+        >
+          Edit page
+        </Link>
       </div>
       {pickMode && (
         <div
@@ -390,8 +411,14 @@ export function InlineEditor() {
           data-omg-editor
           className="fixed z-[60] w-80 rounded-xl border border-border bg-card p-3 shadow-xl"
           style={{
-            left: Math.min(Math.max(target.x - 160, 12), (typeof window !== "undefined" ? window.innerWidth : 1200) - 332),
-            top: Math.min(target.y + 16, (typeof window !== "undefined" ? window.innerHeight : 800) - 220),
+            left: Math.min(
+              Math.max(target.x - 160, 12),
+              (typeof window !== "undefined" ? window.innerWidth : 1200) - 332,
+            ),
+            top: Math.min(
+              target.y + 16,
+              (typeof window !== "undefined" ? window.innerHeight : 800) - 220,
+            ),
           }}
         >
           <Label className="text-xs text-muted-foreground">{target.field.label}</Label>
