@@ -1,6 +1,12 @@
 // Shared CMS types + read helpers. Backed by Lovable Cloud tables.
 import { supabase } from "@/integrations/supabase/client";
 import type { SiteIndex } from "@/lib/site";
+import {
+  RETIRED_CATEGORIES,
+  RETIRED_GAMES,
+  RETIRED_GUIDES,
+  withoutRetired,
+} from "@/lib/retired";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sb = supabase as any;
@@ -105,12 +111,12 @@ export async function fetchGames(): Promise<Game[]> {
     .eq("published", true)
     .order("sort_order");
   if (error) throw error;
-  return data ?? [];
+  return withoutRetired<Game>(data, RETIRED_GAMES);
 }
 export async function fetchAllGames(): Promise<Game[]> {
   const { data, error } = await sb.from("games").select("*").order("sort_order");
   if (error) throw error;
-  return data ?? [];
+  return withoutRetired<Game>(data, RETIRED_GAMES);
 }
 export async function fetchGame(slug: string): Promise<Game | null> {
   const { data } = await sb.from("games").select("*").eq("slug", slug).maybeSingle();
@@ -150,9 +156,10 @@ export async function fetchCategories(): Promise<Category[]> {
     .select("*")
     .eq("published", true)
     .order("sort_order");
-  return (data as Category[]) ?? [];
+  return withoutRetired<Category>(data, RETIRED_CATEGORIES);
 }
 export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
+  if (RETIRED_CATEGORIES.includes(slug)) return null;
   const { data } = await sb.from("categories").select("*").eq("slug", slug).maybeSingle();
   return (data as Category | null) ?? null;
 }
@@ -161,7 +168,8 @@ export async function fetchGamesForCategory(categoryId: string): Promise<Game[]>
     .from("games_categories")
     .select("games(*)")
     .eq("category_id", categoryId);
-  return ((data as Array<{ games: Game }>) ?? []).map((r) => r.games).filter(Boolean);
+  const games = ((data as Array<{ games: Game }>) ?? []).map((r) => r.games).filter(Boolean);
+  return withoutRetired(games, RETIRED_GAMES);
 }
 export async function fetchClusters(): Promise<Cluster[]> {
   const { data } = await sb.from("clusters").select("*").eq("published", true).order("sort_order");
@@ -177,7 +185,7 @@ export async function fetchClusterPages(clusterId: string): Promise<ClusterPage[
     .select("*")
     .eq("cluster_id", clusterId)
     .order("sort_order");
-  return (data as ClusterPage[]) ?? [];
+  return withoutRetired<ClusterPage>(data, RETIRED_GUIDES);
 }
 export async function fetchClusterPage(
   clusterId: string,

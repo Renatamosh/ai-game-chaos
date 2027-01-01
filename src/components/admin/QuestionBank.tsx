@@ -50,19 +50,6 @@ function FieldInput({
         ))}
       </select>
     );
-  if (field.type === "percent")
-    return (
-      <Input
-        type="number"
-        min={0}
-        max={100}
-        aria-label={field.label}
-        title={field.label}
-        className="w-24"
-        value={Number.isNaN(value) ? "" : String(value ?? "")}
-        onChange={(e) => onChange(e.target.value === "" ? NaN : Number(e.target.value))}
-      />
-    );
   if (field.type === "list") {
     const list = Array.from(
       { length: field.count },

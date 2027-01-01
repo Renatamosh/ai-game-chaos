@@ -12,12 +12,10 @@ export const Route = createFileRoute("/games/would-you-rather")({
   head: gameHead("would-you-rather", {
     title: "Would You Rather Infinite — Free Game | OMG Games",
     description:
-      "Vote on endless Would You Rather dilemmas online — funny, moral, extreme and weird — and see how the world split. Free, no signup, plays instantly.",
+      "Endless Would You Rather dilemmas online: funny, moral, extreme and weird. Pick a side and defend it. Free, no signup, plays instantly.",
   }),
   component: WYR,
 });
-
-type Votes = Record<string, { a: number; b: number; my?: "a" | "b" }>;
 
 function WYR() {
   const data = Route.useLoaderData();
@@ -32,48 +30,19 @@ function WYR() {
     [cat, DILEMMAS],
   );
   const [idx, setIdx] = useState(0);
-  const [votes, setVotes] = useState<Votes>({});
+  const [picked, setPicked] = useState<null | "a" | "b">(null);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("wyr-votes");
-      if (raw) setVotes(JSON.parse(raw));
-    } catch {}
-  }, []);
-  useEffect(() => {
     setIdx(Math.floor(Math.random() * pool.length));
+    setPicked(null);
   }, [pool]);
 
   const d = pool[idx];
-  const key = d ? `${d.a}__${d.b}` : "";
-  const v = votes[key];
-
-  function vote(side: "a" | "b") {
-    setVotes((prev) => {
-      const cur = prev[key] ?? { a: 0, b: 0 };
-      // Seed with pseudo-random "global" baseline so % feels alive
-      if (!prev[key]) {
-        const seed = Math.abs(hash(key));
-        cur.a = (seed % 87) + 13;
-        cur.b = ((seed * 7) % 87) + 13;
-      }
-      cur[side] += 1;
-      cur.my = side;
-      const next = { ...prev, [key]: cur };
-      try {
-        localStorage.setItem("wyr-votes", JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  }
 
   function next() {
     setIdx((i) => (i + 1) % pool.length);
+    setPicked(null);
   }
-
-  const total = v ? v.a + v.b : 0;
-  const pctA = total ? Math.round((v!.a / total) * 100) : 0;
-  const pctB = total ? 100 - pctA : 0;
 
   return (
     <GameLayout slug="would-you-rather" data={data}>
@@ -101,38 +70,30 @@ function WYR() {
             <div className="grid gap-4 sm:grid-cols-2">
               {(["a", "b"] as const).map((side) => {
                 const text = side === "a" ? d.a : d.b;
-                const pct = side === "a" ? pctA : pctB;
-                const mine = v?.my === side;
                 return (
                   <button
                     key={side}
-                    disabled={!!v}
-                    onClick={() => vote(side)}
-                    className={`relative overflow-hidden rounded-2xl border-2 p-6 text-left transition ${
-                      mine
+                    aria-pressed={picked === side}
+                    onClick={() => setPicked(side)}
+                    className={`rounded-2xl border-2 p-6 text-left transition ${
+                      picked === side
                         ? "border-primary bg-primary/10"
-                        : v
-                          ? "border-border bg-secondary"
-                          : "border-border bg-secondary hover:border-primary hover:-translate-y-0.5"
+                        : "border-border bg-secondary hover:border-primary hover:-translate-y-0.5"
                     }`}
                   >
-                    {v && (
-                      <div
-                        className="absolute inset-y-0 left-0 bg-gradient-chaos opacity-25"
-                        style={{ width: `${pct}%` }}
-                      />
-                    )}
-                    <div className="relative">
-                      <div className="text-xs font-bold uppercase text-muted-foreground">
-                        Option {side.toUpperCase()}
-                      </div>
-                      <div className="mt-2 text-xl font-bold">{text}</div>
-                      {v && <div className="mt-3 text-3xl font-black text-primary">{pct}%</div>}
+                    <div className="text-xs font-bold uppercase text-muted-foreground">
+                      {picked === side ? "Your pick" : `Option ${side.toUpperCase()}`}
                     </div>
+                    <div className="mt-2 text-xl font-bold">{text}</div>
                   </button>
                 );
               })}
             </div>
+            {picked && (
+              <p role="status" className="mt-5 font-semibold">
+                Now defend it: why not “{picked === "a" ? d.b : d.a}”?
+              </p>
+            )}
             <div className="mt-6 flex items-center justify-between">
               <span className="text-sm text-muted-foreground">
                 Category: <span className="capitalize text-foreground">{d.category}</span>
@@ -149,10 +110,4 @@ function WYR() {
       </div>
     </GameLayout>
   );
-}
-
-function hash(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return h;
 }

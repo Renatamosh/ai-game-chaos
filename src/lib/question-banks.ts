@@ -24,7 +24,6 @@ export type BankItem = Record<string, any>;
 type Choice = { value: string | number | boolean; label: string };
 export type BankField =
   | { key: string; label: string; type: "text"; optional?: boolean }
-  | { key: string; label: string; type: "percent" }
   | { key: string; label: string; type: "select"; choices: Choice[] }
   | { key: string; label: string; type: "list"; count: number }
   | { key: string; label: string; type: "answers"; count: number };
@@ -176,12 +175,11 @@ export const GAME_BANKS: Record<string, Bank[]> = {
       min: 2,
       fields: [
         { key: "text", label: "Opinion", type: "text" },
-        { key: "baselineAgree", label: "% who agree", type: "percent" },
       ],
       defaults: HOT_TAKES as unknown as BankItem[],
       legacy: {
         kind: "take",
-        read: (p) => ({ text: p.text, baselineAgree: p.baselineAgree ?? 50 }),
+        read: (p) => ({ text: p.text }),
       },
     },
   ],
@@ -235,7 +233,6 @@ export const GAME_BANKS: Record<string, Bank[]> = {
       fields: [
         { key: "a", label: "Option A", type: "text" },
         { key: "b", label: "Option B", type: "text" },
-        { key: "aPct", label: "% who pick A", type: "percent" },
         {
           key: "category",
           label: "Category",
@@ -356,41 +353,6 @@ export const GAME_BANKS: Record<string, Bank[]> = {
       defaults: MOST_LIKELY_TO.map((text) => ({ text })),
     },
   ],
-  "ai-game-master": [
-    {
-      id: "scenario",
-      label: "Story scenarios",
-      min: 1,
-      fields: [
-        { key: "label", label: "Name", type: "text" },
-        { key: "emoji", label: "Emoji", type: "text" },
-        { key: "blurb", label: "Teaser", type: "text" },
-      ],
-      check: (item) => (item.label.length <= 120 ? null : "Keep the name under 120 characters"),
-      defaults: [
-        {
-          label: "Zombie Apocalypse",
-          emoji: "🧟",
-          blurb: "A city overrun. You have 3 days of supplies and a strange ham radio signal.",
-        },
-        {
-          label: "Office Drama",
-          emoji: "💼",
-          blurb: "Monday. The Slack is on fire. HR called you in. Something about the printer.",
-        },
-        {
-          label: "Deep-Space Mission",
-          emoji: "🚀",
-          blurb:
-            "Three months from Earth. The AI just asked you a question it shouldn't know how to ask.",
-        },
-      ],
-      legacy: {
-        kind: "scenario",
-        read: (p) => ({ label: p.label, emoji: p.emoji, blurb: p.blurb }),
-      },
-    },
-  ],
 };
 
 export const bankKind = (bank: Bank) => `cms:${bank.id}`;
@@ -401,8 +363,6 @@ export function itemProblem(bank: Bank, item: BankItem): string | null {
   for (const f of bank.fields) {
     const v = item[f.key];
     if (f.type === "text" && !f.optional && !filled(v)) return `"${f.label}" is empty`;
-    if (f.type === "percent" && !(typeof v === "number" && v >= 0 && v <= 100))
-      return `"${f.label}" must be a number from 0 to 100`;
     if (f.type === "select" && !f.choices.some((c) => c.value === v))
       return `Choose a value for "${f.label}"`;
     if (f.type === "list" && !(Array.isArray(v) && v.length === f.count && v.every(filled)))
@@ -448,7 +408,6 @@ export function nextIndex(current: number, length: number): number {
 export function blankItem(bank: Bank): BankItem {
   return Object.fromEntries(
     bank.fields.map((f) => {
-      if (f.type === "percent") return [f.key, 50];
       if (f.type === "select") return [f.key, f.choices[0].value];
       if (f.type === "list") return [f.key, Array.from({ length: f.count }, () => "")];
       if (f.type === "answers")
@@ -536,7 +495,6 @@ export function importItems(
       }
       const cell = cells[at++] ?? "";
       if (f.type === "text") item[f.key] = cell;
-      if (f.type === "percent" && cell) item[f.key] = Number(cell.replace("%", ""));
       if (f.type === "select" && cell) {
         const choice = f.choices.find((c) => same(c.label, cell) || same(String(c.value), cell));
         if (choice) item[f.key] = choice.value;

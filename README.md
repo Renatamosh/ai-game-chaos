@@ -409,7 +409,7 @@ The site needs a Hostinger plan with Node.js apps. Import this repository there 
 | Output directory | `.output` |
 | Entry file | `server/index.mjs` |
 
-Environment variables: copy the six lines of `.env`. The AI Game Master also needs `AI_API_KEY` (a Google Gemini key, or any OpenAI-compatible service with `AI_BASE_URL` and `AI_MODEL`).
+Environment variables: copy the six lines of `.env`.
 
 The database, sign-in and uploaded images stay on the same Supabase project, so edits in `/admin` show on whichever host serves the site.
 

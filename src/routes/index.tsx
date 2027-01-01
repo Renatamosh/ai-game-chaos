@@ -28,12 +28,12 @@ export const Route = createFileRoute("/")({
       seo?.title ||
       hero?.title ||
       settings?.site_name ||
-      "OMG Games — Instant Fun, AI-Powered Browser Games";
+      "OMG Games — Free Party Games, Quizzes and Brain Teasers";
     const description =
       seo?.body ||
       hero?.subtitle ||
       settings?.default_description ||
-      "Play free online party games, AI story adventures, and daily challenges.";
+      "Play free online party games, quizzes, and daily challenges.";
     return pageHead({
       path: "/",
       title,
