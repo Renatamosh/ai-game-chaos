@@ -5,7 +5,7 @@
 export const CONTACT_EMAIL = "hello@omg-games.com";
 
 /** Who runs the site, as the privacy policy and the terms name them. */
-const OPERATOR = "OMG Games";
+const OPERATOR = "Renata, based in Switzerland";
 
 export interface BuiltInPage {
   slug: string;
@@ -105,7 +105,7 @@ Some of these companies process data outside your country, including in the Unit
 
 You can ask us for a copy of your data, and ask us to correct it, delete it, limit how we use it or move it to another service. You can also object to how we use it and withdraw consent at any time. Write to ${mail} and we will reply within one month.
 
-If you think we handle your data wrongly, you can complain to the data protection authority in your country.
+If you think we handle your data wrongly, you can complain to the data protection authority in your country. In Switzerland, that is the [Federal Data Protection and Information Commissioner](https://www.edoeb.admin.ch/en).
 
 ## Children
 
@@ -167,6 +167,10 @@ As far as the law allows, we are not responsible for loss or damage that comes f
 ## Your privacy
 
 Our [privacy policy](/privacy-policy) explains what data we collect and why.
+
+## Which law applies
+
+Swiss law applies to these terms. If you are a consumer, you also keep the protection of the laws of the country you live in.
 
 ## Changes to these terms
 
