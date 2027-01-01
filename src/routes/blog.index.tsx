@@ -2,13 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/Layout";
 import { PageBody } from "@/components/PageContent";
 import { PageHead, PostCard, PostGrid, Section } from "@/components/site/blocks";
-import {
-  fetchBlogPosts,
-  fetchClusterPages,
-  fetchClusters,
-  fetchSections,
-  getSection,
-} from "@/lib/cms";
+import { fetchBlogPosts, fetchGuides, fetchSections, getSection } from "@/lib/cms";
 import {
   crumbSchema,
   pageHead,
@@ -25,19 +19,12 @@ const CRUMBS = [
 
 export const Route = createFileRoute("/blog/")({
   loader: async () => {
-    const [posts, sections, clusters] = await Promise.all([
+    const [posts, sections, guides] = await Promise.all([
       fetchBlogPosts(),
       fetchSections("blog-index"),
-      fetchClusters(),
+      fetchGuides(),
     ]);
-    const guides = await Promise.all(clusters.map((c) => fetchClusterPages(c.id)));
-    return {
-      posts,
-      sections,
-      hubs: clusters
-        .map((hub, i) => ({ hub, guides: guides[i].filter((g) => g.published !== false) }))
-        .filter((h) => h.guides.length),
-    };
+    return { posts, sections, guides };
   },
   head: ({ loaderData }) => {
     const seo = getSection(loaderData?.sections ?? [], "seo");
@@ -77,7 +64,7 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function BlogIndex() {
-  const { posts, sections, hubs } = Route.useLoaderData();
+  const { posts, sections, guides } = Route.useLoaderData();
   const content = resolvePageContent("blog-index", sections);
   const { alt } = useSite();
   return (
@@ -105,28 +92,21 @@ function BlogIndex() {
         </PostGrid>
         {posts.length === 0 && <p className="text-muted-foreground">No posts yet.</p>}
       </Section>
-      {hubs.map(({ hub, guides }) => (
-        <Section
-          key={hub.id}
-          title={
-            <a href={`/clusters/${hub.slug}`} className="hover:text-primary">
-              {hub.title}
-            </a>
-          }
-        >
+      {guides.length > 0 && (
+        <Section title="Guides">
           <PostGrid>
             {guides.map((g) => (
               <PostCard
                 key={g.id}
-                href={`/clusters/${hub.slug}/${g.slug}`}
-                kicker={hub.title}
+                href={`/blog/${g.slug}`}
+                kicker="Guide"
                 title={g.title}
                 text={g.seo_description}
               />
             ))}
           </PostGrid>
         </Section>
-      ))}
+      )}
       <PageBody content={content} />
     </PageShell>
   );

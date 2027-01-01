@@ -40,9 +40,9 @@ export function GameInfoFields({
         help="The number of questions is added in front. The list itself comes from the Game questions tab."
       />
       <div>
-        <Label>Main category</Label>
+        <Label>Main game type</Label>
         <select
-          aria-label="Main category"
+          aria-label="Main game type"
           className={`mt-1.5 ${selectClass}`}
           value={info.category}
           onChange={(e) => onChange({ category: e.target.value })}
@@ -55,7 +55,7 @@ export function GameInfoFields({
           ))}
         </select>
         <p className="mt-1 text-xs text-muted-foreground">
-          Shown in the breadcrumbs. Add the game to a category on that category's page.
+          Shown in the breadcrumbs. Add the game to a game type on that game type's page.
         </p>
       </div>
       <GamePicker

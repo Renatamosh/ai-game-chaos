@@ -30,7 +30,7 @@ const COLORS: Record<string, string> = {
   "trivia-games": "#bfeccf",
   "personality-quizzes": "#d8cbff",
   "brain-games": "#ffb9ad",
-  "games-for-one": "#c5dcff",
+  "games-to-play-by-yourself": "#c5dcff",
 };
 export const categoryColor = (slug: string | undefined): string =>
   COLORS[slug ?? ""] ?? COLORS["question-games"];

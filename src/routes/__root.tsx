@@ -13,13 +13,9 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PageShell } from "@/components/Layout";
-import { NotFoundPage } from "@/components/site/blocks";
+import { NotFound } from "@/components/site/NotFound";
 import { useCountVisits } from "@/lib/visits";
-import { fetchClusters, fetchSections, fetchSiteIndex, fetchSiteSettings } from "@/lib/cms";
-
-function NotFoundComponent() {
-  return <PageShell head={<NotFoundPage title="We can’t find that page" />} />;
-}
+import { fetchSections, fetchSiteIndex, fetchSiteSettings } from "@/lib/cms";
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
@@ -63,13 +59,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   loader: async ({ context }) => {
     const get = <T,>(key: string[], queryFn: () => Promise<T>) =>
       context.queryClient.ensureQueryData({ queryKey: key, queryFn });
-    const [site, footerSections, siteSettings, clusters] = await Promise.all([
+    const [site, footerSections, siteSettings] = await Promise.all([
       get(["site-index"], fetchSiteIndex),
       get(["sections", "footer"], () => fetchSections("footer")),
       get(["site-settings"], fetchSiteSettings),
-      get(["clusters"], fetchClusters),
     ]);
-    return { site, footerSections, siteSettings, clusters };
+    return { site, footerSections, siteSettings };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -78,7 +73,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "OMG Games" },
       { name: "google-site-verification", content: "Q-26Sg_faQSGQpBV3Xo1M9hE9b4XlVGrG5Rby7Ypyd4" },
       { name: "msvalidate.01", content: "3F176DA9A2B0962E3A1F9C1694171755" },
-      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+      {
+        name: "robots",
+        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
       { name: "theme-color", content: "#ffffff" },
       { property: "og:site_name", content: "OMG Games" },
       { property: "og:locale", content: "en_US" },
@@ -94,7 +92,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bowlby+One&family=Gabarito:wght@400;500;600;700;800;900&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bowlby+One&family=Gabarito:wght@400;500;600;700;800;900&display=swap",
+      },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico" },
       { rel: "sitemap", type: "application/xml", href: "/sitemap.xml" },
@@ -139,7 +140,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   }),
   shellComponent: RootShell,
   component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  notFoundComponent: NotFound,
   errorComponent: ErrorComponent,
 });
 

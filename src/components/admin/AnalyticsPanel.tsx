@@ -648,7 +648,7 @@ function ReadingCard({ data, nameOf, pick }: Detail) {
       help="How many readers of a blog post or guide went on to play a game in the same visit."
     >
       <Table<PageRow>
-        rows={data.now.pages.filter((p) => /^\/(blog|clusters)\/./.test(p.path))}
+        rows={data.now.pages.filter((p) => /^\/blog\/./.test(p.path))}
         first="Post or guide"
         keyOf={(p) => p.path}
         empty="Nobody opened a post or guide in this period yet."

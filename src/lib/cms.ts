@@ -1,7 +1,14 @@
 // Shared CMS types + read helpers. Backed by Lovable Cloud tables.
 import { supabase } from "@/integrations/supabase/client";
-import type { SiteIndex } from "@/lib/site";
-import { RETIRED_CATEGORIES, RETIRED_GAMES, RETIRED_GUIDES, withoutRetired } from "@/lib/retired";
+import { FOOTER_ARTICLES, type SiteIndex } from "@/lib/site";
+import {
+  RENAMED_CATEGORIES,
+  RETIRED_CATEGORIES,
+  RETIRED_GAMES,
+  RETIRED_GUIDES,
+  withoutRetired,
+} from "@/lib/retired";
+import { currentText } from "@/lib/moved-text";
 import { shippedSite } from "@/lib/shipped";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,16 +78,6 @@ export interface Category {
   sort_order: number;
   published: boolean;
 }
-export interface Cluster {
-  id: string;
-  slug: string;
-  title: string;
-  hero_copy: string;
-  seo_title: string | null;
-  seo_description: string | null;
-  published: boolean;
-  sort_order: number;
-}
 export interface ClusterPage {
   id: string;
   cluster_id: string;
@@ -109,20 +106,20 @@ export async function fetchGames(): Promise<Game[]> {
     .eq("published", true)
     .order("sort_order");
   if (error) throw error;
-  return withoutRetired<Game>(data, RETIRED_GAMES);
+  return withoutRetired<Game>(currentText(data), RETIRED_GAMES);
 }
 export async function fetchAllGames(): Promise<Game[]> {
   const shipped = await shippedSite();
   if (shipped) return shipped.games;
   const { data, error } = await sb.from("games").select("*").order("sort_order");
   if (error) throw error;
-  return withoutRetired<Game>(data, RETIRED_GAMES);
+  return withoutRetired<Game>(currentText(data), RETIRED_GAMES);
 }
 export async function fetchGame(slug: string): Promise<Game | null> {
   const shipped = await shippedSite();
   if (shipped) return shipped.games.find((g) => g.slug === slug) ?? null;
   const { data } = await sb.from("games").select("*").eq("slug", slug).maybeSingle();
-  return (data as Game | null) ?? null;
+  return (currentText(data) as Game | null) ?? null;
 }
 export async function fetchGameContent(slug: string): Promise<GameContent[]> {
   const { data } = await sb
@@ -140,7 +137,7 @@ export async function fetchSections(pageKey: string): Promise<PageSection[]> {
     .select("*")
     .eq("page_key", pageKey)
     .order("sort_order");
-  return (data as PageSection[]) ?? [];
+  return (currentText(data) as PageSection[]) ?? [];
 }
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
   const shipped = await shippedSite();
@@ -150,7 +147,7 @@ export async function fetchBlogPosts(): Promise<BlogPost[]> {
     .select("*")
     .eq("published", true)
     .order("published_at", { ascending: false });
-  return (data as BlogPost[]) ?? [];
+  return (currentText(data) as BlogPost[]) ?? [];
 }
 /** Links to the published ones of these posts, in this order. */
 /** Links to the published articles named in a list like "fun-dilemmas strategy", in that order. */
@@ -166,7 +163,7 @@ export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
   const shipped = await shippedSite();
   if (shipped) return shipped.posts.find((p) => p.slug === slug) ?? null;
   const { data } = await sb.from("blog_posts").select("*").eq("slug", slug).maybeSingle();
-  return (data as BlogPost | null) ?? null;
+  return (currentText(data) as BlogPost | null) ?? null;
 }
 export async function fetchCategories(): Promise<Category[]> {
   const shipped = await shippedSite();
@@ -176,14 +173,20 @@ export async function fetchCategories(): Promise<Category[]> {
     .select("*")
     .eq("published", true)
     .order("sort_order");
-  return withoutRetired<Category>(data, RETIRED_CATEGORIES);
+  return withoutRetired<Category>(currentText(data), RETIRED_CATEGORIES);
 }
 export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
-  if (RETIRED_CATEGORIES.includes(slug)) return null;
+  if (RETIRED_CATEGORIES.includes(slug) || Object.hasOwn(RENAMED_CATEGORIES, slug)) return null;
   const shipped = await shippedSite();
   if (shipped) return shipped.categories.find((c) => c.slug === slug) ?? null;
-  const { data } = await sb.from("categories").select("*").eq("slug", slug).maybeSingle();
-  return (data as Category | null) ?? null;
+  // The row may still have the address ending from before it was renamed.
+  const names = Object.keys(RENAMED_CATEGORIES).filter((old) => RENAMED_CATEGORIES[old] === slug);
+  const { data } = await sb
+    .from("categories")
+    .select("*")
+    .in("slug", [slug, ...names])
+    .limit(1);
+  return (currentText(data)?.[0] as Category | undefined) ?? null;
 }
 export async function fetchGamesForCategory(categoryId: string): Promise<Game[]> {
   const shipped = await shippedSite();
@@ -195,45 +198,24 @@ export async function fetchGamesForCategory(categoryId: string): Promise<Game[]>
     .from("games_categories")
     .select("games(*)")
     .eq("category_id", categoryId);
-  const games = ((data as Array<{ games: Game }>) ?? []).map((r) => r.games).filter(Boolean);
+  const games = ((currentText(data) as Array<{ games: Game }>) ?? [])
+    .map((r) => r.games)
+    .filter(Boolean);
   return withoutRetired(games, RETIRED_GAMES);
 }
-export async function fetchClusters(): Promise<Cluster[]> {
+/** Articles kept in cluster_pages. They live at /blog/…, beside the blog posts. */
+export async function fetchGuides(): Promise<ClusterPage[]> {
   const shipped = await shippedSite();
-  if (shipped) return shipped.clusters.filter((c) => c.published);
-  const { data } = await sb.from("clusters").select("*").eq("published", true).order("sort_order");
-  return (data as Cluster[]) ?? [];
-}
-export async function fetchClusterBySlug(slug: string): Promise<Cluster | null> {
-  const shipped = await shippedSite();
-  if (shipped) return shipped.clusters.find((c) => c.slug === slug) ?? null;
-  const { data } = await sb.from("clusters").select("*").eq("slug", slug).maybeSingle();
-  return (data as Cluster | null) ?? null;
-}
-export async function fetchClusterPages(clusterId: string): Promise<ClusterPage[]> {
-  const shipped = await shippedSite();
-  if (shipped) return shipped.guides.filter((g) => g.cluster_id === clusterId);
+  if (shipped) return shipped.guides.filter((g) => g.published !== false);
   const { data } = await sb
     .from("cluster_pages")
     .select("*")
-    .eq("cluster_id", clusterId)
+    .eq("published", true)
     .order("sort_order");
-  return withoutRetired<ClusterPage>(data, RETIRED_GUIDES);
+  return withoutRetired<ClusterPage>(currentText(data), RETIRED_GUIDES);
 }
-export async function fetchClusterPage(
-  clusterId: string,
-  slug: string,
-): Promise<ClusterPage | null> {
-  const shipped = await shippedSite();
-  if (shipped)
-    return shipped.guides.find((g) => g.cluster_id === clusterId && g.slug === slug) ?? null;
-  const { data } = await sb
-    .from("cluster_pages")
-    .select("*")
-    .eq("cluster_id", clusterId)
-    .eq("slug", slug)
-    .maybeSingle();
-  return (data as ClusterPage | null) ?? null;
+export async function fetchGuide(slug: string): Promise<ClusterPage | null> {
+  return (await fetchGuides()).find((g) => g.slug === slug) ?? null;
 }
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   const { data } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
@@ -249,8 +231,6 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
 
 /** Where an old address now lives, if a page was moved in the CMS. */
 export async function fetchRedirect(path: string): Promise<string | null> {
-  const shipped = await shippedSite();
-  if (shipped?.redirects[path]) return shipped.redirects[path];
   const { data } = await sb
     .from("page_sections")
     .select("cta_href")
@@ -277,7 +257,7 @@ export async function fetchCrawlFlags(): Promise<Map<string, string>> {
 }
 /** The games, categories and card details shown on every page. */
 export async function fetchSiteIndex(): Promise<SiteIndex> {
-  const [shipped, games, categories, links, cards, privacy] = await Promise.all([
+  const [shipped, games, categories, links, cards, privacy, articles] = await Promise.all([
     shippedSite(),
     fetchGames(),
     fetchCategories(),
@@ -287,6 +267,14 @@ export async function fetchSiteIndex(): Promise<SiteIndex> {
       .select("page_key,slot_key,title")
       .in("slot_key", ["game", "alt:cover"]),
     fetchStandalonePage("privacy-policy"),
+    sb
+      .from("blog_posts")
+      .select("slug")
+      .eq("published", true)
+      .in(
+        "slug",
+        FOOTER_ARTICLES.map(([, slug]) => slug),
+      ),
   ]);
   const members: SiteIndex["members"] = shipped?.members ?? {};
   if (!shipped)
@@ -302,6 +290,9 @@ export async function fetchSiteIndex(): Promise<SiteIndex> {
     members,
     players: titles("game"),
     alts: titles("alt:cover"),
+    reading: (shipped?.posts.filter((p) => p.published) ?? (articles.data as BlogPost[]) ?? []).map(
+      (p) => p.slug,
+    ),
     hasPrivacyPolicy: Boolean(privacy),
   };
 }
@@ -337,7 +328,7 @@ export async function fetchStandalonePages(): Promise<StandalonePage[]> {
     .select("*")
     .eq("slot_key", "page")
     .eq("cta_label", "published");
-  return ((data as PageSection[]) ?? []).map(toStandalonePage);
+  return ((currentText(data) as PageSection[]) ?? []).map(toStandalonePage);
 }
 export async function fetchStandalonePage(slug: string): Promise<StandalonePage | null> {
   const shipped = await shippedSite();
@@ -349,7 +340,7 @@ export async function fetchStandalonePage(slug: string): Promise<StandalonePage 
     .eq("subtitle", slug)
     .eq("cta_label", "published")
     .limit(1);
-  const row = (data as PageSection[] | null)?.[0];
+  const row = (currentText(data) as PageSection[] | null)?.[0];
   return row ? toStandalonePage(row) : null;
 }
 

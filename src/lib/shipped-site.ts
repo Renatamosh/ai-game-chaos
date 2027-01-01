@@ -5,7 +5,6 @@ import {
   toStandalonePage,
   type BlogPost,
   type Category,
-  type Cluster,
   type ClusterPage,
   type Game,
   type PageSection,
@@ -13,6 +12,7 @@ import {
 import { contentRows, type PageDraft, type PageType } from "@/lib/cms-pages";
 import { readTime, resolvePageContent } from "@/lib/page-content";
 import { RETIRED_CATEGORIES, RETIRED_GAMES, RETIRED_GUIDES, withoutRetired } from "@/lib/retired";
+import { currentText } from "@/lib/moved-text";
 import type { ShippedSite } from "@/lib/shipped";
 import { fill, newSettings, type PageText } from "@/lib/site-content";
 
@@ -22,25 +22,22 @@ const sb = supabase as any;
 async function rows<T>(table: string): Promise<T[]> {
   const { data, error } = await sb.from(table).select("*");
   if (error) throw error;
-  return data ?? [];
+  return currentText(data) ?? [];
 }
 
 const bySortOrder = (a: { sort_order: number }, b: { sort_order: number }) =>
   a.sort_order - b.sort_order;
 
 export async function buildShippedSite(managed: Set<string>): Promise<ShippedSite> {
-  const [dbGames, dbCategories, links, dbPosts, dbClusters, dbGuides, dbSections] =
-    await Promise.all([
-      rows<Game>("games"),
-      rows<Category>("categories"),
-      rows<{ game_id: string; category_id: string }>("games_categories"),
-      rows<BlogPost>("blog_posts"),
-      rows<Cluster>("clusters"),
-      rows<ClusterPage>("cluster_pages"),
-      rows<PageSection>("page_sections"),
-    ]);
+  const [dbGames, dbCategories, links, dbPosts, dbGuides, dbSections] = await Promise.all([
+    rows<Game>("games"),
+    rows<Category>("categories"),
+    rows<{ game_id: string; category_id: string }>("games_categories"),
+    rows<BlogPost>("blog_posts"),
+    rows<ClusterPage>("cluster_pages"),
+    rows<PageSection>("page_sections"),
+  ]);
   const sections: ShippedSite["sections"] = {};
-  const redirects: ShippedSite["redirects"] = {};
 
   /** The row of one page with its shipped text, unless the page was saved in the CMS. */
   function withText<T extends { id: string }>(
@@ -60,7 +57,6 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
         content: resolvePageContent(key, own),
         areas: Object.fromEntries(own.map((s) => [s.slot_key, s])),
         gameIds: [],
-        parentSlug: "",
         unusedText: "",
       } satisfies PageDraft,
       text,
@@ -106,15 +102,8 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
       key,
     );
     if (sections[key]) members[id] = c.games.map(gameId);
-    if (old && category.slug !== old) redirects[`/categories/${old}`] = `/categories/${c.slug}`;
     return category;
   });
-  Object.assign(
-    redirects,
-    Object.fromEntries(
-      Object.entries(content.retired).map(([slug, to]) => [`/categories/${slug}`, to]),
-    ),
-  );
 
   const posts = content.posts.map((p) => {
     const saved = dbPosts.find((x) => x.slug === p.slug);
@@ -125,26 +114,20 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
   });
 
   const guides: ClusterPage[] = [];
-  const clusters = content.clusters.map((c, i) => {
-    const saved = dbClusters.find((x) => x.slug === c.slug);
-    const id = saved?.id ?? `shipped-${c.slug}`;
-    const text = { ...c, row: { ...c.row, sort_order: i } } as PageText;
-    const fresh = { id, slug: c.slug, published: true, ...search };
+  for (const c of content.clusters)
     c.guides.forEach((g, j) => {
-      const savedGuide = dbGuides.find((x) => x.cluster_id === id && x.slug === g.slug);
+      const savedGuide = dbGuides.find((x) => x.slug === g.slug);
       const guideId = savedGuide?.id ?? `shipped-${c.slug}-${g.slug}`;
       guides.push(
         withText<ClusterPage>(
           "guide",
           savedGuide,
-          { id: guideId, slug: g.slug, cluster_id: id, published: true, ...search },
+          { id: guideId, slug: g.slug, cluster_id: c.slug, published: true, ...search },
           { ...g, row: { ...g.row, sort_order: j } },
           `guide:${guideId}`,
         ),
       );
     });
-    return withText<Cluster>("cluster", saved, fresh, text, `cluster:${id}`);
-  });
 
   const savedPages = dbSections.filter((s) => s.slot_key === "page").map(toStandalonePage);
   const pages = [
@@ -186,7 +169,7 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
   // Pages made in the CMS that the shipped texts don't know stay on the site.
   const rest = <T extends { id: string }>(saved: T[], used: T[]) =>
     saved.filter((r) => !used.some((u) => u.id === r.id));
-  const gone = [...RETIRED_CATEGORIES, ...Object.keys(content.retired)];
+  const gone = [...RETIRED_CATEGORIES, "multiplayer"];
   return {
     games: withoutRetired([...games, ...rest(dbGames, games)], RETIRED_GAMES).sort(bySortOrder),
     categories: withoutRetired([...categories, ...rest(dbCategories, categories)], gone).sort(
@@ -196,13 +179,11 @@ export async function buildShippedSite(managed: Set<string>): Promise<ShippedSit
     posts: [...posts, ...rest(dbPosts, posts)].sort((a, b) =>
       b.published_at.localeCompare(a.published_at),
     ),
-    clusters: [...clusters, ...rest(dbClusters, clusters)].sort(bySortOrder),
     guides: withoutRetired([...guides, ...rest(dbGuides, guides)], RETIRED_GUIDES).sort(
       bySortOrder,
     ),
     pages,
     sections,
-    redirects,
     settings: (saved) => ({ ...saved, ...newSettings(saved) }),
   };
 }

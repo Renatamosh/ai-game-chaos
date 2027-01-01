@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { fetchGames, fetchBlogPosts, fetchCategories, fetchSiteSettings } from "@/lib/cms";
+import {
+  fetchGames,
+  fetchGuides,
+  fetchBlogPosts,
+  fetchCategories,
+  fetchSiteSettings,
+} from "@/lib/cms";
 
 const BASE_URL = "https://omg-games.com";
 
@@ -10,10 +16,11 @@ export const Route = createFileRoute("/llms.txt")({
   server: {
     handlers: {
       GET: async () => {
-        const [games, categories, posts, settings] = await Promise.all([
+        const [games, categories, posts, guides, settings] = await Promise.all([
           fetchGames(),
           fetchCategories(),
           fetchBlogPosts(),
+          fetchGuides(),
           fetchSiteSettings(),
         ]);
 
@@ -26,17 +33,22 @@ export const Route = createFileRoute("/llms.txt")({
           "",
           "OMG Games is a collection of free online browser games for playing alone, as a couple, with friends or with a team. All games run instantly in the browser with no downloads.",
           "",
-          "## Categories",
+          "## Types of games",
           "",
-          ...categories.map((c) => `- [${c.title}](${BASE_URL}/categories/${c.slug}): ${c.tagline}`),
+          ...categories.map((c) => `- [${c.title}](${BASE_URL}/${c.slug}): ${c.tagline}`),
           "",
           "## Games",
           "",
-          ...games.map((g) => `- [${g.title}](${BASE_URL}/games/${g.slug}): ${g.tagline || g.description}`),
+          ...games.map(
+            (g) => `- [${g.title}](${BASE_URL}/games/${g.slug}): ${g.tagline || g.description}`,
+          ),
           "",
           "## Blog",
           "",
           ...posts.map((p) => `- [${p.title}](${BASE_URL}/blog/${p.slug}): ${p.description}`),
+          ...guides.map(
+            (g) => `- [${g.title}](${BASE_URL}/blog/${g.slug}): ${g.seo_description ?? ""}`,
+          ),
           "",
           "## Key pages",
           "",
@@ -47,7 +59,10 @@ export const Route = createFileRoute("/llms.txt")({
         ];
 
         return new Response(lines.join("\n"), {
-          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "public, max-age=3600",
+          },
         });
       },
     },

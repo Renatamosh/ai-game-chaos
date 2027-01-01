@@ -1,10 +1,12 @@
 // The people on the sofa in the homepage banner. Who sits there follows "Who is playing?".
+// On the 404 page one person is left, next to an empty seat.
 import { arm, body, CAST, type Mood } from "@/components/site/people";
 import type { GroupId } from "@/lib/game-collections";
 
 type Holding = "phone" | "laptop" | "";
 type Seat = [person: number, x: number, mood: Mood, look: number, holding?: Holding];
-const SEATS: Record<GroupId, Seat[]> = {
+const SEATS: Record<GroupId | "lost", Seat[]> = {
+  lost: [[3, -190, "shock", 1, "phone"]],
   one: [[1, 0, "smile", 0, "phone"]],
   two: [
     [1, -82, "laugh", 1, "phone"],
@@ -36,7 +38,7 @@ function person([index, x, mood, look, holding = ""]: Seat): string {
   return `<g transform="translate(${381 + x} 238) scale(1.22)">${body(p, mood, look)}${holding === "phone" ? PHONE : ""}${arms}${holding === "laptop" ? LAPTOP : ""}</g>`;
 }
 
-export function Sofa({ group }: { group: GroupId }) {
+export function Sofa({ group }: { group: GroupId | "lost" }) {
   return (
     <svg viewBox="0 0 800 590" aria-hidden="true" className="block w-full overflow-visible">
       <circle cx="400" cy="262" r="250" fill="#fff" opacity=".5" />

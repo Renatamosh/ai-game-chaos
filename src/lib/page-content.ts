@@ -246,7 +246,6 @@ export function defaultSearchTitle(type: string, title: string): string {
     const label = gamesLabel(title).replace(/ games$/, " Games");
     return `${label} — Free Online Browser Games | OMG Games`;
   }
-  if (type === "cluster") return `${title} — Guides & Tips | OMG Games`;
   return withBrand(plainHeading(title));
 }
 

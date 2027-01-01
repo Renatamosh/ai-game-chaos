@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+// The page of one type of game, such as /party-games. The address is served by routes/$.tsx.
 import { useState } from "react";
 import { PageShell } from "@/components/Layout";
 import { Markdown, PageBody } from "@/components/PageContent";
@@ -7,7 +7,6 @@ import {
   GameGrid,
   GameRow,
   MoreCategories,
-  NotFoundPage,
   PageHead,
   Section,
 } from "@/components/site/blocks";
@@ -24,7 +23,6 @@ import {
   type Game,
 } from "@/lib/cms";
 import { pickGames } from "@/lib/game-collections";
-import { missingPage } from "@/lib/missing-page";
 import {
   crumbSchema,
   defaultSearchTitle,
@@ -40,57 +38,51 @@ import { useSite } from "@/lib/site";
 
 const crumbs = (c: Pick<Category, "title" | "slug">) => [
   { name: "Home", path: "/" },
-  { name: c.title, path: `/categories/${c.slug}` },
+  { name: c.title, path: `/${c.slug}` },
 ];
 
-export const Route = createFileRoute("/categories/$slug")({
-  loader: async ({ params }) => {
-    const cat = await fetchCategoryBySlug(params.slug);
-    if (!cat || cat.published === false) return missingPage(`/categories/${params.slug}`);
-    const key = `category:${cat.id}`;
-    const [games, sections] = await Promise.all([
-      fetchGamesForCategory(cat.id),
-      fetchSections(key),
-    ]);
-    const posts = await fetchPostLinks(
-      getSection(sections, "read")?.body ?? CATEGORY_READING[params.slug] ?? "",
-    );
-    return {
-      cat,
-      posts,
-      moods: params.slug === "question-games" ? savedMoods(sections) : [],
-      games: games.filter((g) => g.published).sort((a, b) => a.sort_order - b.sort_order),
-      page: resolvePageContent(key, sections),
-    };
-  },
-  head: ({ loaderData, params }) => {
-    if (!loaderData) return {};
-    const { cat, games, page } = loaderData;
-    const path = `/categories/${params.slug}`;
-    const title = cat.seo_title || defaultSearchTitle("category", cat.title);
-    const description =
-      cat.seo_description ||
-      plainText(cat.description) ||
-      cat.tagline ||
-      `Play free ${gamesLabel(cat.title).toLowerCase()} online in your browser — no downloads, no signup. Pick a title and start playing instantly.`;
-    return pageHead({
-      path,
-      title,
-      description,
-      content: page,
-      schema: [
-        { "@type": "CollectionPage", name: title, description, url: `${SITE_URL}${path}` },
-        crumbSchema(crumbs(cat)),
-        gameListSchema(cat.title, games),
-      ],
-    });
-  },
-  notFoundComponent: () => <PageShell head={<NotFoundPage title="Category not found" />} />,
-  component: CategoryPage,
-});
+/** What the page of this type of game needs, or null when there is no such type. */
+export async function loadCategory(slug: string) {
+  const cat = slug ? await fetchCategoryBySlug(slug) : null;
+  if (!cat || cat.published === false) return null;
+  const key = `category:${cat.id}`;
+  const [games, sections] = await Promise.all([fetchGamesForCategory(cat.id), fetchSections(key)]);
+  const posts = await fetchPostLinks(
+    getSection(sections, "read")?.body ?? CATEGORY_READING[cat.slug] ?? "",
+  );
+  return {
+    cat,
+    posts,
+    moods: cat.slug === "question-games" ? savedMoods(sections) : [],
+    games: games.filter((g) => g.published).sort((a, b) => a.sort_order - b.sort_order),
+    page: resolvePageContent(key, sections),
+  };
+}
+type Loaded = NonNullable<Awaited<ReturnType<typeof loadCategory>>>;
 
-function CategoryPage() {
-  const { cat, games, page, posts, moods } = Route.useLoaderData();
+export function categoryHead({ cat, games, page }: Loaded) {
+  const path = `/${cat.slug}`;
+  const title = cat.seo_title || defaultSearchTitle("category", cat.title);
+  const description =
+    cat.seo_description ||
+    plainText(cat.description) ||
+    cat.tagline ||
+    `Play free ${gamesLabel(cat.title).toLowerCase()} online in your browser — no downloads, no signup. Pick a title and start playing instantly.`;
+  return pageHead({
+    path,
+    title,
+    description,
+    content: page,
+    schema: [
+      { "@type": "CollectionPage", name: title, description, url: `${SITE_URL}${path}` },
+      crumbSchema(crumbs(cat)),
+      gameListSchema(cat.title, games),
+    ],
+  });
+}
+
+export function CategoryPage({ data }: { data: Loaded }) {
+  const { cat, games, page, posts, moods } = data;
   const { players } = useSite();
   const label = gamesLabel(cat.title);
   const table = cat.slug === "question-games";
@@ -119,7 +111,7 @@ function CategoryPage() {
         <Section>
           <GameGrid games={games} />
           {games.length === 0 && (
-            <p className="text-muted-foreground">No games in this category yet.</p>
+            <p className="text-muted-foreground">No games of this type yet.</p>
           )}
         </Section>
       )}

@@ -38,7 +38,7 @@ export function FirstTime({ children }: { children: ReactNode }) {
       <ul className="mt-4 max-w-2xl list-disc space-y-1 pl-5">
         <li>A backup of the old site downloads first. Settings → Backup puts it back.</li>
         <li>Pages you already saved here keep your text.</li>
-        <li>Old category addresses keep working and lead to the new ones.</li>
+        <li>Old addresses keep working and lead to the new ones.</li>
       </ul>
       <button
         className="btn mt-6"
