@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { chime, confetti } from "@/components/site/fun";
 import { arm, body, CAST, type Person } from "@/components/site/people";
 import type { Mood, MoodId } from "@/data/moods";
+import { countTap } from "@/lib/visits";
 
 const KEY = "omg-names";
 type Names = Record<string, string>;
@@ -75,6 +76,7 @@ export function QuestionTable({
   const people = mood.seats.map((i) => CAST[i]);
   const question = mood.questions[turn % mood.questions.length];
   const tap = (person: Person) => {
+    countTap();
     const lines = [...AGREE].sort(() => Math.random() - 0.5);
     setHit({
       person: person.id,
@@ -129,6 +131,7 @@ export function QuestionTable({
           <button
             className="btn"
             onClick={() => {
+              countTap();
               setTurn(turn + 1);
               setHit(null);
             }}

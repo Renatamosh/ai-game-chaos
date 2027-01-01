@@ -1,5 +1,5 @@
 // The page around every game: heading, the game itself, how to play, what to play next and the text.
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { PageShell } from "@/components/Layout";
 import { AccentText, PageBody } from "@/components/PageContent";
 import { GamePicture } from "@/components/GameCard";
@@ -17,6 +17,7 @@ import { gameCrumbs, type GamePageLoaderData } from "@/lib/game-page-loader";
 import { plainHeading } from "@/lib/page-content";
 import { questionLists } from "@/lib/question-lists";
 import { useSite } from "@/lib/site";
+import { countFinish, countTap } from "@/lib/visits";
 import type { Game } from "@/lib/cms";
 
 export function GameLayout({
@@ -24,6 +25,7 @@ export function GameLayout({
   data,
   labelSuffix,
   status,
+  finished = false,
   children,
 }: {
   slug: string;
@@ -31,10 +33,15 @@ export function GameLayout({
   /** Shown after the label in the bar above the game. */
   labelSuffix?: string;
   status?: ReactNode;
+  /** True once the game has been played to its end. Games that go on forever leave it out. */
+  finished?: boolean;
   children: ReactNode;
 }) {
   const { game, page, questions } = data;
   const site = useSite();
+  useEffect(() => {
+    if (finished) countFinish();
+  }, [finished]);
   const lists = useMemo(() => questionLists(slug, questions), [slug, questions]);
   const name = game?.title || plainHeading(page.h1);
   const main = game && mainCategory(game, page.game.category, site);
@@ -70,7 +77,10 @@ export function GameLayout({
                   <span>{status}</span>
                 </p>
               )}
-              <div className="play p-4 sm:p-7">
+              <div
+                className="play p-4 sm:p-7"
+                onClickCapture={(e) => (e.target as Element).closest("button") && countTap()}
+              >
                 <div className="min-w-0">{children}</div>
               </div>
             </div>

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, Check, report, TextField } from "@/components/admin/fields";
+import { SetupCard } from "@/components/admin/SetupCard";
 import { loadAreas, saveAreas } from "@/lib/cms-pages";
 import {
   deleteSignup,
@@ -35,32 +36,16 @@ export function NewsletterPanel({
     <div className="space-y-5">
       <h1 className="title-2">Newsletter</h1>
       {error && <p className="text-destructive">{error.message}</p>}
-      {signups === null && <SetupCard />}
+      {signups === null && (
+        <SetupCard
+          title="One step before the first signup"
+          help="The database needs a protected table for the addresses."
+          sql={setupSql}
+        />
+      )}
       <PopupCard ready={Boolean(signups)} setDirty={setDirty} onOpenPage={onOpenPage} />
       {signups && <SignupList signups={signups} />}
     </div>
-  );
-}
-
-function SetupCard() {
-  return (
-    <Card
-      title="One step before the first signup"
-      help="The database needs a protected table for the addresses. Copy the text below into the SQL editor of the site's database and run it once, or ask Lovable to run it as a migration. Then reload this page."
-    >
-      <Button
-        variant="outline"
-        onClick={() => report("Copied", () => navigator.clipboard.writeText(setupSql))}
-      >
-        Copy the setup text
-      </Button>
-      <details className="text-sm">
-        <summary className="cursor-pointer font-semibold">See it</summary>
-        <pre className="mt-2 max-h-80 overflow-auto rounded-xl bg-muted p-3 text-xs">
-          {setupSql}
-        </pre>
-      </details>
-    </Card>
   );
 }
 

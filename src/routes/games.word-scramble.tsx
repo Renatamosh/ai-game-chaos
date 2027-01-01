@@ -82,6 +82,7 @@ function WordScramble() {
     <GameLayout
       slug="word-scramble"
       data={data}
+      finished={done}
       status={
         <>
           Word {Math.min(index + 1, ROUND)}/{ROUND} · Score: {score} · Streak: {streak}

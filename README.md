@@ -413,6 +413,10 @@ Environment variables: copy the six lines of `.env`.
 
 The database, sign-in and uploaded images stay on the same Supabase project, so edits in `/admin` show on whichever host serves the site.
 
+## Analytics
+
+`/admin` → Analytics shows visits counted by the site itself, without cookies. `src/lib/visits.ts` sends page views to `/api/views`, which passes them to the database functions in `supabase/migrations/20270102090000_analytics.sql`. Run that file once on the database; until then nothing is counted and the Analytics page shows the setup step. Only visits on omg-games.com count. To try it elsewhere, set the environment variable `ANALYTICS_HOST` to that host name.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).

@@ -81,6 +81,7 @@ function MemoryMatch() {
     <GameLayout
       slug="memory-match"
       data={data}
+      finished={won}
       status={
         <>
           Moves: {moves} · Pairs: {found.length}/{cards.length / 2} · Best: {best ?? "–"}

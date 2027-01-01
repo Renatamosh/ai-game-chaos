@@ -135,7 +135,7 @@ function Daily() {
   }
 
   return (
-    <GameLayout slug="daily-challenge" data={data}>
+    <GameLayout slug="daily-challenge" data={data} finished={phase === "done"}>
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Your streak" value={`${streak} 🔥`} />
         <Stat label="Best avg" value={best != null ? `${best} ms` : "—"} />

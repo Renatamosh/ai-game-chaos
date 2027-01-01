@@ -17,6 +17,7 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDottxtRouteImport } from './routes/sitemap[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ApiViewsRouteImport } from './routes/api.views'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CategoriesSlugRouteImport } from './routes/categories.$slug'
@@ -79,6 +80,11 @@ const SitemapDottxtRoute = SitemapDottxtRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiViewsRoute = ApiViewsRouteImport.update({
+  id: '/api/views',
+  path: '/api/views',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
@@ -239,6 +246,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
@@ -273,6 +281,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
@@ -308,6 +317,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/views'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/games/daily-challenge'
@@ -341,6 +351,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/views'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/games/daily-challenge'
@@ -374,6 +385,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/views'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/games/daily-challenge'
@@ -408,6 +420,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDottxtRoute: typeof SitemapDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiViewsRoute: typeof ApiViewsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
@@ -489,6 +502,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/views': {
+      id: '/api/views'
+      path: '/api/views'
+      fullPath: '/api/views'
+      preLoaderRoute: typeof ApiViewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -664,6 +684,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDottxtRoute: SitemapDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiViewsRoute: ApiViewsRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,

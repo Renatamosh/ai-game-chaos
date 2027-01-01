@@ -66,7 +66,7 @@ function Page() {
   }
 
   return (
-    <GameLayout slug="vibe-check" data={data}>
+    <GameLayout slug="vibe-check" data={data} finished={done}>
       <div className="mt-5 first:mt-0">
         {!done && q ? (
           <div>
