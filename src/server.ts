@@ -37,12 +37,39 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   });
 }
 
+const MAIN_HOST = "omg-games.com";
+
+function requestHost(request: Request): string {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  return host.split(",")[0].trim().split(":")[0].toLowerCase();
+}
+
+/** Keeps Hostinger's temporary address out of search results. */
+function hideTemporaryAddress(response: Response, host: string): Response {
+  if (!host.endsWith(".hostingersite.com")) return response;
+  const headers = new Headers(response.headers);
+  headers.set("x-robots-tag", "noindex, nofollow");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const host = requestHost(request);
+    if (host === `www.${MAIN_HOST}`) {
+      const { pathname, search } = new URL(request.url);
+      return new Response(null, {
+        status: 301,
+        headers: { location: `https://${MAIN_HOST}${pathname}${search}` },
+      });
+    }
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return hideTemporaryAddress(await normalizeCatastrophicSsrResponse(response), host);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
