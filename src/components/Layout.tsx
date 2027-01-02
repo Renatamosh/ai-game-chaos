@@ -6,7 +6,7 @@ import { categoryColor, categoryPicture } from "@/lib/art";
 import { getSection, type PageSection, type SiteSettings } from "@/lib/cms";
 import { NewsletterPopup } from "@/components/site/NewsletterPopup";
 import { pickGames } from "@/lib/game-collections";
-import { popupSettings } from "@/lib/newsletter";
+import { popupSettings, PRIVACY_PATH } from "@/lib/newsletter";
 import { FOOTER_ARTICLES, useSite } from "@/lib/site";
 
 interface Shared {
@@ -130,7 +130,7 @@ function SiteHeader() {
 
 function SiteFooter() {
   const { siteSettings, footerSections = [] } = useShared();
-  const { games, categories, reading, legal } = useSite();
+  const { games, categories, reading, hasPrivacyPolicy } = useSite();
   const name = useSiteName();
   const intro = getSection(footerSections, "intro")?.body || siteSettings?.site_tagline;
   const column = (label: string, links: [string, string][]) => (
@@ -166,15 +166,15 @@ function SiteFooter() {
           ...pageLinks(footerSections),
         ])}
       </div>
-      <p className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-[15px] text-muted-foreground">
-        <span className="mr-auto max-sm:w-full">
+      <p className="mt-10 flex flex-wrap justify-between gap-3 text-[15px] text-muted-foreground">
+        <span>
           © {new Date().getFullYear()} {name}
         </span>
-        {legal.map((p) => (
-          <a key={p.slug} href={`/${p.slug}`} className="underline underline-offset-4">
-            {p.name}
+        {hasPrivacyPolicy && (
+          <a href={PRIVACY_PATH} className="underline underline-offset-4">
+            Privacy policy
           </a>
-        ))}
+        )}
         <a href="/domain-for-sale" className="underline underline-offset-4">
           This domain is for sale
         </a>

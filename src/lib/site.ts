@@ -22,13 +22,6 @@ export const FOOTER_ARTICLES: [name: string, slug: string][] = [
   ["Games to play at work", "games-to-play-at-work"],
 ];
 
-/** The last line of every page. */
-export const LEGAL_PAGES = [
-  { name: "Contact us", slug: "contact" },
-  { name: "Privacy policy", slug: "privacy-policy" },
-  { name: "Terms and conditions", slug: "terms-and-conditions" },
-];
-
 export interface SiteIndex {
   games: Game[];
   categories: Category[];
@@ -40,8 +33,8 @@ export interface SiteIndex {
   alts: Record<string, string>;
   /** The articles of FOOTER_ARTICLES that are published, by address ending. */
   reading: string[];
-  /** The pages of LEGAL_PAGES that are published. */
-  legal: { name: string; slug: string }[];
+  /** The page at /privacy-policy is published. */
+  hasPrivacyPolicy: boolean;
 }
 
 export function useSite() {
@@ -52,8 +45,7 @@ export function useSite() {
     games,
     categories,
     reading: data?.reading ?? [],
-    legal: data?.legal ?? [],
-    hasPrivacyPolicy: data?.legal.some((p) => p.slug === "privacy-policy") ?? false,
+    hasPrivacyPolicy: data?.hasPrivacyPolicy ?? false,
     alt: (key: string, fallback: string) => data?.alts[key] || fallback,
     players: (game: Game) => data?.players[`game:${game.slug}`] ?? "",
     gamesIn: (category: Category) => {

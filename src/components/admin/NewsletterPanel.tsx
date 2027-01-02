@@ -137,7 +137,7 @@ function PopupCard({
       {privacy === false && (
         <p className="rounded-xl bg-game-butter p-3 text-sm">
           The popup asks for personal data, so the site needs a live privacy policy at
-          /privacy-policy first. Publish that page.{" "}
+          /privacy-policy first. Fill in the highlighted details on that page and publish it.{" "}
           <button className="font-bold underline" onClick={() => onOpenPage("/privacy-policy")}>
             Open the privacy policy
           </button>

@@ -14,7 +14,6 @@ export function ArticlePage({
   image,
   text,
   content,
-  after,
   children,
 }: {
   crumbs: Crumb[];
@@ -25,8 +24,6 @@ export function ArticlePage({
   image?: string | null;
   text: string;
   content: PageContent;
-  /** Shown right below the text. */
-  after?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -55,7 +52,6 @@ export function ArticlePage({
         )}
         <QuickAnswer content={content} />
         <Markdown text={text} allowH1={content.managed} />
-        {after}
       </article>
       <PageBody content={content} answerShown />
       {children}
