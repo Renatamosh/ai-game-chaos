@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PageShell } from "@/components/Layout";
 import { NotFound } from "@/components/site/NotFound";
+import { useCountVisits } from "@/lib/visits";
 import { fetchSections, fetchSiteIndex, fetchSiteSettings } from "@/lib/cms";
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -162,6 +163,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useCountVisits();
 
   return (
     <QueryClientProvider client={queryClient}>

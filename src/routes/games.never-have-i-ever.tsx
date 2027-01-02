@@ -60,7 +60,7 @@ function Page() {
   }
 
   return (
-    <GameLayout slug="never-have-i-ever" data={data}>
+    <GameLayout slug="never-have-i-ever" data={data} finished={fingers === 0}>
       <div className="mt-5 first:mt-0">
         <div className="flex flex-wrap gap-2">
           {([1, 2, 3] as const).map((s) => (

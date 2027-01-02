@@ -54,7 +54,7 @@ function Page() {
   }
 
   return (
-    <GameLayout slug="red-flag-green-flag" data={data}>
+    <GameLayout slug="red-flag-green-flag" data={data} finished={done}>
       <div className="mt-5 first:mt-0">
         {!done && card ? (
           <div>

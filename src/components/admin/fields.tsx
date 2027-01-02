@@ -27,7 +27,7 @@ export function Card({
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-[22px] leading-tight">{title}</h2>
-            {help && <p className="mt-0.5 max-w-2xl text-muted-foreground">{help}</p>}
+            {help && <p className="mt-0.5 max-w-2xl text-muted-foreground [overflow-wrap:anywhere]">{help}</p>}
           </div>
           {action}
         </div>

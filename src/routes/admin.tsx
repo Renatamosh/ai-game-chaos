@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyRole } from "@/lib/cms-admin";
 import { listPages } from "@/lib/cms-pages";
+import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { MediaLibraryPanel } from "@/components/admin/MediaLibrary";
 import { PageEditor } from "@/components/admin/PageEditor";
 import { FirstTime } from "@/components/admin/SiteContent";
@@ -19,9 +20,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { leaveOwnVisitsOut } from "@/lib/visits";
 import { isAdminRole } from "@/lib/admin-access";
 
-type Tab = "pages" | "media" | "newsletter" | "settings";
+type Tab = "pages" | "analytics" | "media" | "newsletter" | "settings";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -31,7 +33,10 @@ export const Route = createFileRoute("/admin")({
   validateSearch: (search: Record<string, unknown>): { path?: string; tab?: Tab } => ({
     path: typeof search.path === "string" ? search.path : undefined,
     tab:
-      search.tab === "media" || search.tab === "newsletter" || search.tab === "settings"
+      search.tab === "analytics" ||
+      search.tab === "media" ||
+      search.tab === "newsletter" ||
+      search.tab === "settings"
         ? search.tab
         : undefined,
   }),
@@ -91,7 +96,7 @@ function Shell({ nav, children }: { nav?: React.ReactNode; children: React.React
         >
           OMG Games <span className="font-bold text-muted-foreground">admin</span>
         </a>
-        <div className="flex flex-1 flex-wrap items-center gap-x-6 text-[17px] font-bold max-lg:basis-full max-sm:gap-x-4">
+        <div className="flex flex-1 flex-wrap items-center gap-x-6 text-[17px] font-bold max-lg:basis-full max-sm:gap-x-4 max-sm:text-[15px]">
           {nav}
           <a href="/" className={`${headerLink} ${nav ? "" : "ml-auto"}`}>
             View the site
@@ -361,6 +366,7 @@ function Dashboard({ userId }: { userId: string }) {
 
 function Cms({ onSignOut }: { onSignOut: () => void }) {
   const { path, tab = "pages" } = Route.useSearch();
+  useEffect(leaveOwnVisitsOut, []);
   const navigate = useNavigate({ from: "/admin" });
   const { data: pages, error } = useQuery({ queryKey: ["cms-pages"], queryFn: listPages });
   const dirty = useRef(false);
@@ -391,11 +397,12 @@ function Cms({ onSignOut }: { onSignOut: () => void }) {
         <>
           <nav
             aria-label="Admin"
-            className="flex flex-wrap items-center gap-x-6 max-sm:w-full max-sm:justify-between max-sm:gap-x-3 lg:flex-1"
+            className="flex flex-wrap items-center gap-x-6 max-sm:w-full max-sm:justify-between max-sm:gap-x-2 lg:flex-1"
           >
             {(
               [
                 ["pages", "Pages"],
+                ["analytics", "Analytics"],
                 ["media", "Images"],
                 ["newsletter", "Newsletter"],
                 ["settings", "Settings"],
@@ -427,6 +434,9 @@ function Cms({ onSignOut }: { onSignOut: () => void }) {
       }
     >
       <div className="gutter py-6">
+        {tab === "analytics" && (
+          <AnalyticsPanel pages={pages} onOpenPage={(to) => go({ path: to })} />
+        )}
         {tab === "media" && <MediaLibraryPanel />}
         {tab === "newsletter" && (
           <NewsletterPanel setDirty={setDirty} onOpenPage={(to) => go({ path: to })} />

@@ -18,6 +18,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDottxtRouteImport } from './routes/sitemap[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiContactRouteImport } from './routes/api/contact'
+import { Route as ApiViewsRouteImport } from './routes/api/views'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
@@ -82,6 +83,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const ApiContactRoute = ApiContactRouteImport.update({
   id: '/api/contact',
   path: '/api/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiViewsRoute = ApiViewsRouteImport.update({
+  id: '/api/views',
+  path: '/api/views',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
   '/games/emoji-movie-decoder': typeof GamesEmojiMovieDecoderRoute
@@ -291,6 +300,7 @@ export interface FileRouteTypes {
     | '/sitemap.txt'
     | '/sitemap.xml'
     | '/api/contact'
+    | '/api/views'
     | '/blog/$slug'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -322,6 +332,7 @@ export interface FileRouteTypes {
     | '/sitemap.txt'
     | '/sitemap.xml'
     | '/api/contact'
+    | '/api/views'
     | '/blog/$slug'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -353,6 +364,7 @@ export interface FileRouteTypes {
     | '/sitemap.txt'
     | '/sitemap.xml'
     | '/api/contact'
+    | '/api/views'
     | '/blog/$slug'
     | '/games/daily-challenge'
     | '/games/emoji-movie-decoder'
@@ -385,6 +397,7 @@ export interface RootRouteChildren {
   SitemapDottxtRoute: typeof SitemapDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiContactRoute: typeof ApiContactRoute
+  ApiViewsRoute: typeof ApiViewsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
   GamesEmojiMovieDecoderRoute: typeof GamesEmojiMovieDecoderRoute
@@ -470,6 +483,13 @@ declare module '@tanstack/react-router' {
       path: '/api/contact'
       fullPath: '/api/contact'
       preLoaderRoute: typeof ApiContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/views': {
+      id: '/api/views'
+      path: '/api/views'
+      fullPath: '/api/views'
+      preLoaderRoute: typeof ApiViewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -625,6 +645,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDottxtRoute: SitemapDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiContactRoute: ApiContactRoute,
+  ApiViewsRoute: ApiViewsRoute,
   BlogSlugRoute: BlogSlugRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,
   GamesEmojiMovieDecoderRoute: GamesEmojiMovieDecoderRoute,

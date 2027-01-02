@@ -54,7 +54,7 @@ If a game isn't working, tell us which game it is and which phone or browser you
     },
     body: `Last updated: 2 January 2027
 
-This policy explains what omg-games.com collects when you visit, why, and what you can do about it. In short: you play without an account, your scores stay in your own browser, we measure visits with Google Analytics, and we only have your name and email address if you send them to us.
+This policy explains what omg-games.com collects when you visit, why, and what you can do about it. In short: you play without an account, your scores stay in your own browser, we measure visits with Google Analytics and with our own statistics, which use no cookies, and we only have your name and email address if you send them to us.
 
 ## Who is responsible
 
@@ -67,6 +67,8 @@ This site is run by ${OPERATOR}. For any question about your data, write to ${ma
 We use Google Analytics to see how many people visit, which pages they open and roughly where they come from. Google Analytics sets cookies and receives technical data, such as your IP address, browser, device type and the pages you view. We use this to understand which games people enjoy and to improve the site.
 
 You can stop this by blocking cookies in your browser or by installing the [Google Analytics opt-out add-on](https://tools.google.com/dlpage/gaoptout). The games keep working.
+
+We also keep our own visitor statistics in our own database. They use no cookies and save nothing in your browser. For each page view we store the page, the time and how long it was open, whether a game was played, the website or campaign link you came from, your type of device, and your time zone, which tells us the country. To count visitors, our server turns your IP address and browser type into a code, using a secret key that we delete and replace every day. We do not store your IP address, and once the key is deleted we can no longer link the code to you.
 
 Our fonts are loaded from Google Fonts, so your browser sends its IP address to Google when it downloads them. The services that host the site also keep short technical logs to deliver pages and to protect the site from misuse.
 
@@ -99,6 +101,7 @@ Some of these companies process data outside your country, including in the Unit
 - **Messages you send us:** as long as we need them to help you. Ask us to delete a message and we will.
 - **Newsletter data:** until you unsubscribe or ask us to delete it.
 - **Google Analytics data:** Google deletes it after the retention period set in our account. The cookies stay in your browser for up to two years, unless you remove them sooner.
+- **Our own visitor statistics:** 25 months.
 - **Data in your browser:** until you clear it.
 
 ## Your rights

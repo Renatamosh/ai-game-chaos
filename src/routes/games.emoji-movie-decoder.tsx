@@ -69,7 +69,7 @@ function Page() {
   }
 
   return (
-    <GameLayout slug="emoji-movie-decoder" data={data}>
+    <GameLayout slug="emoji-movie-decoder" data={data} finished={done}>
       <div className="mt-5 first:mt-0">
         {!done && card ? (
           <div className="text-center">
