@@ -17,7 +17,8 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDottxtRouteImport } from './routes/sitemap[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ApiViewsRouteImport } from './routes/api.views'
+import { Route as ApiContactRouteImport } from './routes/api/contact'
+import { Route as ApiViewsRouteImport } from './routes/api/views'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as GamesIndexRouteImport } from './routes/games.index'
@@ -77,6 +78,11 @@ const SitemapDottxtRoute = SitemapDottxtRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiContactRoute = ApiContactRouteImport.update({
+  id: '/api/contact',
+  path: '/api/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiViewsRoute = ApiViewsRouteImport.update({
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/contact': typeof ApiContactRoute
   '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
@@ -225,6 +232,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/contact': typeof ApiContactRoute
   '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.txt': typeof SitemapDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/contact': typeof ApiContactRoute
   '/api/views': typeof ApiViewsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/games/daily-challenge': typeof GamesDailyChallengeRoute
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/contact'
     | '/api/views'
     | '/blog/$slug'
     | '/games/daily-challenge'
@@ -321,6 +331,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/contact'
     | '/api/views'
     | '/blog/$slug'
     | '/games/daily-challenge'
@@ -352,6 +363,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.txt'
     | '/sitemap.xml'
+    | '/api/contact'
     | '/api/views'
     | '/blog/$slug'
     | '/games/daily-challenge'
@@ -384,6 +396,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDottxtRoute: typeof SitemapDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiContactRoute: typeof ApiContactRoute
   ApiViewsRoute: typeof ApiViewsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GamesDailyChallengeRoute: typeof GamesDailyChallengeRoute
@@ -463,6 +476,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/contact': {
+      id: '/api/contact'
+      path: '/api/contact'
+      fullPath: '/api/contact'
+      preLoaderRoute: typeof ApiContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/views': {
@@ -624,6 +644,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDottxtRoute: SitemapDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiContactRoute: ApiContactRoute,
   ApiViewsRoute: ApiViewsRoute,
   BlogSlugRoute: BlogSlugRoute,
   GamesDailyChallengeRoute: GamesDailyChallengeRoute,

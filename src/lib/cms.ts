@@ -1,6 +1,6 @@
 // Shared CMS types + read helpers. Backed by Lovable Cloud tables.
 import { supabase } from "@/integrations/supabase/client";
-import { FOOTER_ARTICLES, type SiteIndex } from "@/lib/site";
+import { FOOTER_ARTICLES, LEGAL_PAGES, type SiteIndex } from "@/lib/site";
 import {
   RENAMED_CATEGORIES,
   RETIRED_CATEGORIES,
@@ -8,6 +8,7 @@ import {
   RETIRED_GUIDES,
   withoutRetired,
 } from "@/lib/retired";
+import { builtInRows, withBuiltIn } from "@/lib/built-in";
 import { currentText } from "@/lib/moved-text";
 import { shippedSite } from "@/lib/shipped";
 
@@ -137,7 +138,7 @@ export async function fetchSections(pageKey: string): Promise<PageSection[]> {
     .select("*")
     .eq("page_key", pageKey)
     .order("sort_order");
-  return (currentText(data) as PageSection[]) ?? [];
+  return builtInRows(pageKey, (currentText(data) as PageSection[]) ?? []);
 }
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
   const shipped = await shippedSite();
@@ -257,7 +258,7 @@ export async function fetchCrawlFlags(): Promise<Map<string, string>> {
 }
 /** The games, categories and card details shown on every page. */
 export async function fetchSiteIndex(): Promise<SiteIndex> {
-  const [shipped, games, categories, links, cards, privacy, articles] = await Promise.all([
+  const [shipped, games, categories, links, cards, pages, articles] = await Promise.all([
     shippedSite(),
     fetchGames(),
     fetchCategories(),
@@ -266,7 +267,7 @@ export async function fetchSiteIndex(): Promise<SiteIndex> {
       .from("page_sections")
       .select("page_key,slot_key,title")
       .in("slot_key", ["game", "alt:cover"]),
-    fetchStandalonePage("privacy-policy"),
+    fetchStandalonePages(),
     sb
       .from("blog_posts")
       .select("slug")
@@ -293,7 +294,10 @@ export async function fetchSiteIndex(): Promise<SiteIndex> {
     reading: (shipped?.posts.filter((p) => p.published) ?? (articles.data as BlogPost[]) ?? []).map(
       (p) => p.slug,
     ),
-    hasPrivacyPolicy: Boolean(privacy),
+    legal: LEGAL_PAGES.flatMap(({ name, slug }) => {
+      const live = pages.some((p) => p.slug === slug);
+      return live ? { name, slug } : [];
+    }),
   };
 }
 
@@ -322,26 +326,18 @@ export function toStandalonePage(row: PageSection & { updated_at?: string }): St
 }
 export async function fetchStandalonePages(): Promise<StandalonePage[]> {
   const shipped = await shippedSite();
-  if (shipped) return shipped.pages;
-  const { data } = await sb
-    .from("page_sections")
-    .select("*")
-    .eq("slot_key", "page")
-    .eq("cta_label", "published");
-  return ((currentText(data) as PageSection[]) ?? []).map(toStandalonePage);
+  const { data } = shipped
+    ? { data: null }
+    : await sb.from("page_sections").select("*").eq("slot_key", "page");
+  const rows = withBuiltIn((currentText(data) as PageSection[]) ?? []);
+  const pages = rows.filter((r) => r.slot_key === "page").map(toStandalonePage);
+  const known = shipped?.pages ?? [];
+  return [...known, ...pages.filter((p) => !known.some((k) => k.slug === p.slug))].filter(
+    (p) => p.published,
+  );
 }
 export async function fetchStandalonePage(slug: string): Promise<StandalonePage | null> {
-  const shipped = await shippedSite();
-  if (shipped) return shipped.pages.find((p) => p.slug === slug) ?? null;
-  const { data } = await sb
-    .from("page_sections")
-    .select("*")
-    .eq("slot_key", "page")
-    .eq("subtitle", slug)
-    .eq("cta_label", "published")
-    .limit(1);
-  const row = (currentText(data) as PageSection[] | null)?.[0];
-  return row ? toStandalonePage(row) : null;
+  return (await fetchStandalonePages()).find((p) => p.slug === slug) ?? null;
 }
 
 export function getSection(rows: PageSection[], key: string): PageSection | undefined {
