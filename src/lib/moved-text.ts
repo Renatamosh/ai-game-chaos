@@ -2,6 +2,7 @@
 // link to /categories/… and /clusters/…, and hold the old search phrases. Everything that reads
 // the CMS, on the site and in /admin, passes its rows through here, so both show the same text
 // and saving a page in /admin stores the new one.
+import { BUILT_IN_PAGES } from "@/data/built-in-pages";
 import { CATEGORY_EDITS, TEXT_EDITS } from "@/data/moved-texts";
 import { currentPath, RENAMED_CATEGORIES } from "@/lib/retired";
 
@@ -52,5 +53,10 @@ export function currentText<T>(data: T): T {
     row.cta_href === "party-games"
   )
     next.cta_href = "question-games";
+  // The first privacy policy was a draft with gaps to fill in. The finished one takes its place.
+  if (row.slot_key === "page" && old && String(row.body).includes("==[")) {
+    const policy = BUILT_IN_PAGES.find((p) => p.slug === row.subtitle);
+    if (policy) Object.assign(next, { body: policy.body, cta_label: "published" });
+  }
   return next as T;
 }
