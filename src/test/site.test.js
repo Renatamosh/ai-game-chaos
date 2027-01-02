@@ -6,8 +6,6 @@ import { gameLength } from "../lib/site";
 import { readBackup } from "../lib/site-content";
 import { seeded, shuffled } from "../lib/utils";
 import { popupSettings, signupsCsv } from "../lib/newsletter";
-import { builtInRows, withBuiltIn } from "../lib/built-in";
-import { BUILT_IN_PAGES } from "../data/built-in-pages";
 import { currentText } from "../lib/moved-text";
 import { currentPath, OLD_PATHS, RETIRED_PATHS } from "../lib/retired";
 import { TEXT_EDITS } from "../data/moved-texts";
@@ -78,16 +76,13 @@ const livePaths = () => {
   content.categories.forEach((c) => paths.add(`/${c.slug}`));
   content.posts.forEach((p) => paths.add(`/blog/${p.slug}`));
   content.pages.forEach((p) => paths.add(`/${p.slug}`));
-  BUILT_IN_PAGES.forEach((p) => paths.add(`/${p.slug}`));
   content.clusters.forEach((c) => c.guides.forEach((g) => paths.add(`/blog/${g.slug}`)));
   return paths;
 };
 
 test("the new texts only link to pages that exist", () => {
   const paths = livePaths();
-  const links = [...JSON.stringify([content, BUILT_IN_PAGES]).matchAll(/\]\((\/[^)#]*)\)/g)].map(
-    (m) => m[1],
-  );
+  const links = [...JSON.stringify(content).matchAll(/\]\((\/[^)#]*)\)/g)].map((m) => m[1]);
   expect(links.length).toBeGreaterThan(50);
   expect(links.filter((l) => !paths.has(l))).toEqual([]);
 });
@@ -118,28 +113,6 @@ test("saved texts get the new addresses, and keep what was written since", () =>
   for (const [, text] of TEXT_EDITS)
     expect(currentText(row("2027-01-01T21:40:00Z", text)).body).toBe(text);
   expect(currentText({ slug: "games-for-one" }).slug).toBe("games-to-play-by-yourself");
-});
-
-test("contact and legal pages show their own text until one is saved", () => {
-  const saved = (slug, body, updated_at) => ({
-    page_key: `page:${slug}`,
-    slot_key: "page",
-    subtitle: slug,
-    body,
-    cta_label: "draft",
-    updated_at,
-  });
-  const contact = saved("contact", "Mine", "2027-03-01T10:00:00Z");
-  const pages = withBuiltIn([contact]).filter((r) => r.slot_key === "page");
-  expect(pages).toHaveLength(BUILT_IN_PAGES.length);
-  expect(pages.filter((p) => p.subtitle === "contact")).toEqual([contact]);
-  expect(builtInRows("page:contact", [contact])).toEqual([contact]);
-  // The unfinished privacy policy of December is replaced, one saved later is not.
-  const gaps = "Write to ==[contact email address]==.";
-  const old = currentText(saved("privacy-policy", gaps, "2027-01-01T21:40:00Z"));
-  expect(old.cta_label).toBe("published");
-  expect(old.body).not.toContain("==[");
-  expect(currentText(saved("privacy-policy", gaps, "2027-03-01T10:00:00Z")).body).toBe(gaps);
 });
 
 test("only a backup of this site can be restored", () => {

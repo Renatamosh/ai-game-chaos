@@ -3,9 +3,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArticlePage } from "@/components/site/ArticlePage";
 import { CategoryPage, categoryHead, loadCategory } from "@/components/site/CategoryPage";
-import { ContactForm } from "@/components/site/ContactForm";
 import { NotFound } from "@/components/site/NotFound";
-import { builtInKey } from "@/lib/built-in";
 import { fetchSections, fetchStandalonePage, type StandalonePage } from "@/lib/cms";
 import { missingPage } from "@/lib/missing-page";
 import {
@@ -16,7 +14,6 @@ import {
   SITE_URL,
   withBrand,
 } from "@/lib/page-content";
-import { useSite } from "@/lib/site";
 
 const crumbs = (page: Pick<StandalonePage, "title" | "slug">) => [
   { name: "Home", path: "/" },
@@ -50,14 +47,7 @@ export const Route = createFileRoute("/$")({
         `${name} — OMG Games, free browser games with no download and no signup.`,
       image: page.image_url,
       content,
-      schema: [
-        {
-          "@type": page.page_key === builtInKey("contact") ? "ContactPage" : "WebPage",
-          name,
-          url,
-        },
-        crumbSchema(crumbs(page)),
-      ],
+      schema: [{ "@type": "WebPage", name, url }, crumbSchema(crumbs(page))],
     });
   },
   notFoundComponent: NotFound,
@@ -66,7 +56,6 @@ export const Route = createFileRoute("/$")({
 
 function TopLevelPage() {
   const data = Route.useLoaderData();
-  const { hasPrivacyPolicy } = useSite();
   if (data.category) return <CategoryPage data={data.category} />;
   const { page, content } = data;
   return (
@@ -76,9 +65,6 @@ function TopLevelPage() {
       image={page.image_url}
       text={page.body}
       content={content}
-      after={
-        page.page_key === builtInKey("contact") && <ContactForm privacyLink={hasPrivacyPolicy} />
-      }
     />
   );
 }
