@@ -23,6 +23,7 @@ import {
   withBrand,
   type PageContent,
 } from "@/lib/page-content";
+import { builtInKey, builtInRows, isBuiltIn, withBuiltIn } from "@/lib/built-in";
 import { currentText } from "@/lib/moved-text";
 import { currentPath, RENAMED_CATEGORIES, RETIRED_GUIDES } from "@/lib/retired";
 import { MOODS } from "@/data/moods";
@@ -106,7 +107,7 @@ export function searchTitle(type: PageType, written: string, title: string): str
 type Dated<T> = T & { updated_at?: string };
 
 export async function listPages(): Promise<PageSummary[]> {
-  const [games, posts, categories, guides, sections] = await Promise.all([
+  const [games, posts, categories, guides, saved] = await Promise.all([
     must<Dated<Game>[]>(sb.from("games").select("*").order("sort_order")),
     must<Dated<BlogPost>[]>(
       sb.from("blog_posts").select("*").order("published_at", { ascending: false }),
@@ -117,6 +118,7 @@ export async function listPages(): Promise<PageSummary[]> {
       sb.from("page_sections").select("*").in("slot_key", ["seo", "hero", "page"]),
     ),
   ]);
+  const sections: Dated<PageSection>[] = withBuiltIn(saved);
   const slot = (key: string, name: string) =>
     sections.find((s) => s.page_key === key && s.slot_key === name);
   const make = (
@@ -224,12 +226,13 @@ export async function loadDraft(
   page: Pick<PageSummary, "type" | "id" | "key">,
 ): Promise<PageDraft> {
   const { type, id, key } = page;
-  const [row, sections] = await Promise.all([
+  const [row, saved] = await Promise.all([
     hasTable(type)
       ? must<Record<string, unknown>>(sb.from(TABLE[type]).select("*").eq("id", id).single())
       : {},
     must<PageSection[]>(sb.from("page_sections").select("*").eq("page_key", key)),
   ]);
+  const sections = builtInRows(key, saved);
   const draft: PageDraft = {
     type,
     key,
@@ -372,7 +375,8 @@ async function checkAddress(type: PageType, slug: string, ownKey = "") {
   const top = type === "page" || type === "category";
   if (!top && type !== "post" && type !== "guide") return;
   const path = top ? `/${slug}` : `/blog/${slug}`;
-  if ((top && RESERVED.includes(slug)) || currentPath(path) !== path)
+  const builtIn = isBuiltIn(slug) && ownKey !== builtInKey(slug);
+  if ((top && (builtIn || RESERVED.includes(slug))) || currentPath(path) !== path)
     throw new Error(`${path} is used by the site itself.`);
   const keys = async (table: string, prefix: string, slugs: string[]) =>
     (await must<{ id: string }[]>(sb.from(table).select("id").in("slug", slugs))).map(
@@ -534,6 +538,9 @@ export async function createPage(
 }
 
 export async function deletePage(d: PageDraft) {
+  // It would come straight back with its first text.
+  if (d.type === "page" && isBuiltIn(d.key.slice("page:".length)))
+    throw new Error("This page is part of the site. Turn off “Published” to hide it.");
   if (hasTable(d.type)) await must(sb.from(TABLE[d.type]).delete().eq("id", d.row.id));
   await must(sb.from("page_sections").delete().eq("page_key", d.key));
 }
