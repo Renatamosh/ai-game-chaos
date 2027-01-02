@@ -44,11 +44,25 @@ function requestHost(request: Request): string {
   return host.split(",")[0].trim().split(":")[0].toLowerCase();
 }
 
-/** Keeps Hostinger's temporary address out of search results. */
-function hideTemporaryAddress(response: Response, host: string): Response {
-  if (!host.endsWith(".hostingersite.com")) return response;
+const SECURITY_HEADERS = {
+  "strict-transport-security": "max-age=31536000",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  // Stops other sites from showing ours (and /admin) in a frame.
+  "content-security-policy": "frame-ancestors 'self'",
+};
+
+/** Adds security headers on the live address and keeps Hostinger's temporary one out of search. */
+function withHostHeaders(response: Response, host: string): Response {
+  const extra =
+    host === MAIN_HOST
+      ? SECURITY_HEADERS
+      : host.endsWith(".hostingersite.com")
+        ? { "x-robots-tag": "noindex, nofollow" }
+        : null;
+  if (!extra) return response;
   const headers = new Headers(response.headers);
-  headers.set("x-robots-tag", "noindex, nofollow");
+  for (const [name, value] of Object.entries(extra)) headers.set(name, value);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -69,7 +83,7 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return hideTemporaryAddress(await normalizeCatastrophicSsrResponse(response), host);
+      return withHostHeaders(await normalizeCatastrophicSsrResponse(response), host);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

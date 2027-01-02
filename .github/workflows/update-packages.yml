@@ -1,0 +1,56 @@
+# Looks for known vulnerabilities every morning. When there is one, and every Monday, it installs
+# the newest compatible packages, runs all checks and offers the result as a pull request.
+# A failed run means a person has to look: GitHub sends the repository owner an email.
+name: Update packages
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency: update-packages
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: auto/package-updates
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g bun@1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Is an update needed?
+        id: need
+        run: |
+          if ! bun audit || [ "$(date +%u)" = 1 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "update=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Update and check
+        if: steps.need.outputs.update
+        run: |
+          bun update
+          bun run check
+      - name: Offer the update
+        if: steps.need.outputs.update
+        run: |
+          git diff --quiet -- package.json bun.lock && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -m "Update packages" -- package.json bun.lock
+          git push --force origin "$BRANCH"
+          [ "$(gh pr list --head "$BRANCH" --json number --jq length)" = 0 ] || exit 0
+          text="Newest compatible packages. Type check, lint, tests, build and a visit to every page passed."
+          gh pr create --head "$BRANCH" --title "Update packages" --body "$text" || {
+            link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+            [ "$(gh issue list --search 'Package updates are ready in:title' --json number --jq length)" != 0 ] ||
+              gh issue create --title "Package updates are ready" --body "$text Open the pull request: $link"
+          }
+      - name: Anything left that could not be fixed?
+        run: bun audit
