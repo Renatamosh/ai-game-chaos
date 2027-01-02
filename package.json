@@ -69,6 +69,7 @@
   },
   "overrides": {
     "esbuild": "^0.28.1",
+    "js-yaml": "file:./stubs/js-yaml",
     "seroval": "^1.9.14",
     "seroval-plugins": "^1.9.4",
     "srvx": "^1.0.11"

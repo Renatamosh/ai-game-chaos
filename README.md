@@ -415,9 +415,10 @@ The database, sign-in and uploaded images stay on the same Supabase project, so 
 
 ## Keeping packages safe
 
-Hostinger reports every installed package that has a published vulnerability, including tools that only build the site. Two things keep that list short:
+Hostinger reports every installed package that has a published vulnerability, including tools that only build the site. These keep that list short:
 
 - Only install what the site uses. Remove a package when its last use goes.
+- `stubs/js-yaml` is an empty stand-in for a package that the build tools ask for but this site never uses.
 - The **Update packages** workflow checks every morning, updates what it can, tests it and opens a pull request. Packages published less than 24 hours ago are held back (`bunfig.toml`), so a brand new report can stay for a day.
 
 `bun run check` runs the type check, lint, tests and build, then starts the site as Hostinger does and opens every page.
