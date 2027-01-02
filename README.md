@@ -413,6 +413,15 @@ Environment variables: copy the six lines of `.env`.
 
 The database, sign-in and uploaded images stay on the same Supabase project, so edits in `/admin` show on whichever host serves the site.
 
+## Keeping packages safe
+
+Hostinger reports every installed package that has a published vulnerability, including tools that only build the site. Two things keep that list short:
+
+- Only install what the site uses. Remove a package when its last use goes.
+- The **Update packages** workflow checks every morning, updates what it can, tests it and opens a pull request. Packages published less than 24 hours ago are held back (`bunfig.toml`), so a brand new report can stay for a day.
+
+`bun run check` runs the type check, lint, tests and build, then starts the site as Hostinger does and opens every page.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
